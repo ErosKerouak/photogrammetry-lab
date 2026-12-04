@@ -10,7 +10,7 @@ from __future__ import annotations
 from contextlib import redirect_stdout
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from collections import Counter
+from functools import lru_cache
 import io
 import json
 import warnings
@@ -21,21 +21,24 @@ from PIL import Image
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.colors import ListedColormap
-from matplotlib.patches import Polygon as PolygonPatch
 from shapely import wkt
 from shapely.geometry import Point
 
-from fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, load_eop, plane_intersection
+from fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, load_eop, orientation, pixel_rays, plane_intersection
+from dados_selecao import (
+    CONFIRMED, KEY, PLAN_COLUMNS, SUGGESTION_COLUMNS, VERTEX_COLUMNS, ReviewLog,
+    archive_legacy, contour_error, load_vertices, proposal_signature, read_csv, save_json,
+    save_table as _save_table, sensor_point,
+)
+from prontidao_intersecao import SIGMA_OBSERVACAO_PX, ray_diagnostics
 from latex_utils import save_variable_as_tex
 from build_variables_tex import build_variables_tex
 
 CANDIDATE_COLUMNS = ["building_id", "ref_image", "col_ref_px", "row_ref_px", "z_assumido_m", "x_aprox_m", "y_aprox_m", "inside_triagem", "observacoes"]
-VERTEX_COLUMNS = ["building_id", "vertex_id", "image", "col_obs", "row_obs", "observacoes"]
 VISIBILITY_COLUMNS = ["building_id", "image", "status", "observacoes"]
-PLAN_COLUMNS = ["building_id", "vertex_id", "image", "col_obs", "row_obs", "status", "observacoes"]
-SUGGESTION_COLUMNS = ["building_id", "vertex_id", "image", "col_suggested", "row_suggested", "epipolar_distance_px", "feature_matches", "inliers", "reproj_rmse_px", "method", "status"]
-SUMMARY_COLUMNS = ["building_id", "inside_triagem", "vertex_count", "verified_images", "pending_images", "approved"]
+SUMMARY_COLUMNS = ["building_id", "inside_triagem", "vertex_count", "verified_images", "pending_images", "approved", "contorno_concluido", "diagnostico_contorno"]
 VALID_STATUSES = ("pendente", "sim", "duvida", "nao")
+_ACTIVE_SESSION = None
 VIEW_COLORS = {"pendente": "#7a8492", "sim": "#0b8b67", "duvida": "#cf9224", "nao": "#c84b48"}
 
 
@@ -47,22 +50,6 @@ def find_repository_root(start=None):
     raise FileNotFoundError("Não encontrei a raiz: esperados code/, data/ e paper/.")
 
 
-def read_csv(path, columns):
-    path = Path(path)
-    if path.is_file() and path.stat().st_size > 0:
-        try:
-            result = pd.read_csv(path, dtype={"building_id": "string", "vertex_id": "string", "image": "string", "status": "string", "observacoes": "string"})
-            result = result.reindex(columns=columns)
-            if "observacoes" in result:
-                result["observacoes"] = result["observacoes"].fillna("").astype("string")
-            if "status" in result:
-                result["status"] = result["status"].fillna("pendente").astype("string")
-            return result
-        except pd.errors.EmptyDataError:
-            pass
-    return pd.DataFrame(columns=columns)
-
-
 def _combine(old, new):
     """Concatena sem coerções/avisos gerados por DataFrames vazios."""
     if old.empty:
@@ -70,11 +57,6 @@ def _combine(old, new):
     if new.empty:
         return old.copy()
     return pd.concat([old,new],ignore_index=True)
-
-
-def _save_table(df, path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(path, index=False)
 
 
 def _valid_click(event, ax):
@@ -108,11 +90,13 @@ def _line_distance(point, polyline):
     """Distância em pixels à polilinha estimada por cenários de cota."""
     pt = np.asarray(point, float)
     seg = np.asarray(polyline, float)
-    if len(seg) == 1:
-        return float(np.linalg.norm(pt - seg[0]))
-    a, b = seg[:-1], seg[1:]
+    left, right = seg[:-1], seg[1:]
+    valid = np.isfinite(left).all(axis=1) & np.isfinite(right).all(axis=1)
+    a, b = left[valid], right[valid]
     v = b - a
     den = np.sum(v * v, axis=1)
+    if not len(den) or den.max() <= 1e-14:
+        return float("nan")
     t = np.clip(np.sum((pt - a) * v, axis=1) / np.maximum(den, 1e-14), 0, 1)
     closest = a + t[:, None] * v
     return float(np.linalg.norm(closest - pt, axis=1).min())
@@ -123,19 +107,19 @@ class SelectionSettings:
     reference_image: str = "I_357"
     inspection_z_m: float = 10.0
     required_buildings: int = 5
-    vertices_per_building: int = 4
     vertex_crop_radius_px: int = 360
     search_crop_radius_px: int = 560
     thumbnail_max_px: int = 950
     height_search_m: tuple[float, float] = (0.0, 20.0)
     min_sift_inliers: int = 8
     max_epipolar_distance_px: float = 20.0
+    min_intersection_angle_deg: float = 1.0
 
     def validate(self, eop):
         if self.reference_image not in IMAGE_IDS:
             raise ValueError("Imagem de referência inválida.")
-        if self.required_buildings < 1 or self.vertices_per_building < 3:
-            raise ValueError("São necessários ao menos uma edificação e três vértices.")
+        if self.required_buildings < 1:
+            raise ValueError("É necessária ao menos uma edificação.")
         if self.vertex_crop_radius_px < 20 or self.search_crop_radius_px < 30:
             raise ValueError("Raios de recorte inválidos.")
         if self.thumbnail_max_px < 50:
@@ -145,8 +129,10 @@ class SelectionSettings:
             raise ValueError("Intervalo de cotas inválido.")
         if max(b, self.inspection_z_m) >= float(eop.Z0.min()):
             raise ValueError("Cotas hipotéticas precisam estar abaixo das câmeras.")
-        if self.min_sift_inliers < 4 or self.max_epipolar_distance_px <= 0:
+        if self.min_sift_inliers < 4 or not np.isfinite(self.max_epipolar_distance_px) or self.max_epipolar_distance_px <= 0:
             raise ValueError("Critérios de correspondência inválidos.")
+        if not 0 < self.min_intersection_angle_deg <= 90:
+            raise ValueError("A abertura mínima dos raios deve estar entre 0° e 90°.")
 
 
 class SelecaoEdificacoes:
@@ -157,6 +143,8 @@ class SelecaoEdificacoes:
         self.settings = settings or SelectionSettings()
         self.raw_dir = self.root / "data" / "raw"
         self.eop = load_eop(self.raw_dir)
+        if not np.isfinite(self.eop.to_numpy(float)).all():
+            raise ValueError("Os parâmetros de orientação exterior devem ser finitos.")
         self.settings.validate(self.eop)
         self.processed_dir = self.root / "data" / "processed" / "06_selecao_edificacoes"
         self.results_dir = self.root / "data" / "results" / "06_selecao_edificacoes"
@@ -177,6 +165,9 @@ class SelecaoEdificacoes:
         self.visibility_file = self.processed_dir / "visibilidade_edificacoes.csv"
         self.plan_file = self.processed_dir / "plano_medicoes_vertices.csv"
         self.suggestion_file = self.processed_dir / "propostas_correspondencia.csv"
+        self.review_log = ReviewLog(self.processed_dir / "historico_revisao.json")
+        self.confirmed_file = self.processed_dir / "observacoes_confirmadas.csv"
+        self.readiness_file = self.results_dir / "prontidao_intersecao.csv"
         self.summary_file = self.results_dir / "resumo_selecao.csv"
         self.approved_file = self.results_dir / "edificacoes_aprovadas.csv"
         self.jpeg_paths = {
@@ -196,16 +187,168 @@ class SelecaoEdificacoes:
         return read_csv(self.candidate_file, CANDIDATE_COLUMNS)
 
     def vertices_df(self):
-        return read_csv(self.vertex_file, VERTEX_COLUMNS)
+        return self._all_vertices().loc[lambda table: table.ativo.astype(bool)].reset_index(drop=True)
+
+    def _all_vertices(self):
+        vertices = load_vertices(self.vertex_file)
+        if not vertices.image.eq(self.ref).all():
+            raise ValueError("A imagem de referência configurada diverge dos vértices já gravados.")
+        return vertices
 
     def visibility_df(self):
         return read_csv(self.visibility_file, VISIBILITY_COLUMNS)
 
-    def suggestions_df(self):
+    def _raw_suggestions(self):
         return read_csv(self.suggestion_file, SUGGESTION_COLUMNS)
 
+    def _ensure_migrated(self):
+        if self.review_log.path.exists():
+            return
+        vertices = self._all_vertices()
+        legacy = read_csv(self.plan_file, PLAN_COLUMNS)
+        if legacy.duplicated(KEY).any():
+            raise ValueError("Chaves duplicadas no plano legado; revise o CSV antes de migrar.")
+        anchors = {(v.building_id, v.vertex_id): v for v in vertices.itertuples()}
+        original = self._raw_suggestions()
+        if original.duplicated(KEY).any():
+            raise ValueError("Chaves duplicadas no CSV de propostas legado.")
+        automatic = original.copy()
+        for i, proposal in automatic.iterrows():
+            anchor = anchors.get((proposal.building_id, proposal.vertex_id))
+            if anchor is not None and pd.isna(proposal.col_ref) and pd.isna(proposal.row_ref):
+                automatic.loc[i, ["col_ref", "row_ref"]] = [anchor.col_obs, anchor.row_obs]
+
+        proposals = {tuple(r[k] for k in KEY): r for r in automatic.to_dict("records")}
+        events = []
+        for row in legacy.to_dict("records"):
+            key = tuple(row[k] for k in KEY)
+            anchor = anchors.get(key[:2])
+            confirmed = row["status"] in CONFIRMED
+            if confirmed and not sensor_point(row["col_obs"], row["row_obs"]):
+                raise ValueError(f"Coordenada confirmada inválida no plano legado: {key}.")
+            if key[2] == self.ref and anchor is not None:
+                if confirmed and not np.allclose(
+                    (row["col_obs"], row["row_obs"]), (anchor.col_obs, anchor.row_obs), atol=1e-8, rtol=0
+                ):
+                    raise ValueError(f"Medições de referência divergentes para {key}; confira os dois CSVs antes de migrar.")
+                # A coordenada de referência é mantida na tabela de vértices.
+                if row["status"] == "medido" and not row["observacoes"] and not row["origem"]:
+                    continue
+            elif not confirmed and row["status"] == "pendente" and not row["observacoes"]:
+                continue
+            proposal = proposals.get(key, {})
+            notes = str(row["observacoes"]).lower()
+            origin = row["origem"]
+            if confirmed and not origin:
+                if key[2] == self.ref:
+                    origin = "referencia"
+                elif proposal.get("status") == "aceita_usuario" or "proposta sift/epipolar aceita" in notes:
+                    origin = "proposta_aceita"
+                elif proposal.get("status") == "corrigida_usuario" or "manualmente" in notes:
+                    origin = "manual"
+                else:
+                    origin = "medicao_legada"
+            events.append({
+                **{k: row[k] for k in KEY}, "status": row["status"], "origem": origin,
+                "observacoes": row["observacoes"], "acao": "legado",
+                "col_obs": float(row["col_obs"]) if pd.notna(row["col_obs"]) else None,
+                "row_obs": float(row["row_obs"]) if pd.notna(row["row_obs"]) else None,
+            })
+        baseline = ReviewLog.current(events)
+        for key, proposal in proposals.items():
+            if proposal["status"] == "rejeitada_usuario" and all(
+                pd.notna(proposal[k]) for k in ("col_suggested", "row_suggested", "col_ref", "row_ref")
+            ):
+                if key in baseline and baseline[key]["status"] in CONFIRMED:
+                    continue
+                events.append({
+                    **dict(zip(KEY, key)), "status": "pendente", "origem": "", "acao": "rejeitar",
+                    "col_obs": None, "row_obs": None, "observacoes": "", "proposta": proposal_signature(proposal),
+                })
+        backup = self.processed_dir / "backups" / "legado_06"
+        for path in (self.plan_file, self.suggestion_file):
+            archive_legacy(path, backup)
+        if not automatic.equals(original):
+            _save_table(automatic, self.suggestion_file)
+        self.review_log.save(events)
+
+    def _decisions(self):
+        self._ensure_migrated()
+        return ReviewLog.current(self.review_log.load())
+
+    def suggestions_df(self):
+        decisions = self._decisions()
+        vertices = self.vertices_df()
+        proposals = self._raw_suggestions()
+        anchors = vertices[KEY[:2] + ["col_obs", "row_obs"]]
+        proposals = proposals.merge(anchors, on=KEY[:2], how="inner")
+        stale = proposals.col_ref.ne(proposals.col_obs) | proposals.row_ref.ne(proposals.row_obs)
+        proposals.loc[stale, "status"] = "desatualizada"
+        proposals.loc[stale, ["col_suggested", "row_suggested"]] = np.nan
+        # As decisões pertencem à observação ou à proposta exata rejeitada.
+        for i, row in proposals.loc[~stale].iterrows():
+            decision = decisions.get(tuple(row[k] for k in KEY))
+            has_position = sensor_point(row.col_suggested, row.row_suggested)
+            if row["status"] in {"aceita_usuario", "rejeitada_usuario", "corrigida_usuario"}:
+                proposals.at[i, "status"] = "revisar" if has_position else "sem_proposta"
+            elif row["status"] == "revisar" and not has_position:
+                proposals.at[i, "status"] = "rejeitada_geometria"
+            if not decision or not has_position:
+                continue
+            same_proposal = decision.get("proposta") == proposal_signature(row)
+            if decision["acao"] == "rejeitar" and same_proposal:
+                proposals.at[i, "status"] = "rejeitada_usuario"
+            elif decision["origem"] == "proposta_aceita" and (same_proposal or (
+                decision["acao"] == "legado"
+                and (decision["col_obs"], decision["row_obs"]) == (row.col_suggested, row.row_suggested)
+            )):
+                proposals.at[i, "status"] = "aceita_usuario"
+            elif decision["origem"] == "manual":
+                proposals.at[i, "status"] = "corrigida_usuario"
+        return proposals[SUGGESTION_COLUMNS]
+
     def plan_df(self):
-        return read_csv(self.plan_file, PLAN_COLUMNS)
+        decisions = self._decisions()
+        rows = []
+        for vertex in self.vertices_df().itertuples():
+            for image in IMAGE_IDS:
+                bid, vid = str(vertex.building_id), str(vertex.vertex_id)
+                key = (bid, vid, image)
+                record = dict(
+                    building_id=bid, vertex_id=vid, image=image, col_obs=np.nan, row_obs=np.nan,
+                    status="pendente", observacoes="", origem="",
+                )
+                decision = decisions.get(key, {})
+                if image == self.ref:
+                    record.update(
+                        col_obs=vertex.col_obs, row_obs=vertex.row_obs, status=decision["status"] if decision.get("status") in CONFIRMED else "medido",
+                        origem=decision.get("origem") or "referencia",
+                        observacoes=vertex.observacoes or decision.get("observacoes", ""),
+                    )
+                elif decision:
+                    record.update({k: decision[k] for k in ("col_obs", "row_obs", "status", "observacoes", "origem")})
+                rows.append(record)
+        return pd.DataFrame.from_records(rows, columns=PLAN_COLUMNS)
+
+    def confirmed_observations(self, plan=None):
+        plan = self.plan_df() if plan is None else plan
+        confirmed = plan.loc[plan.status.isin(CONFIRMED)].copy()
+        if any(not sensor_point(r.col_obs, r.row_obs) for r in confirmed.itertuples()):
+            raise ValueError("Há coordenadas confirmadas fora do sensor.")
+        return confirmed.reset_index(drop=True)
+
+    def intersection_diagnostics(self, confirmed=None):
+        confirmed = self.confirmed_observations() if confirmed is None else confirmed
+        return ray_diagnostics(self.eop, self.vertices_df(), confirmed, self.settings.min_intersection_angle_deg)
+
+    def _sync_observation_exports(self):
+        plan = self.plan_df()
+        confirmed = self.confirmed_observations(plan)
+        diagnostics = self.intersection_diagnostics(confirmed)
+        _save_table(plan, self.plan_file)
+        _save_table(confirmed, self.confirmed_file)
+        _save_table(diagnostics, self.readiness_file)
+        return plan
 
     def _candidate(self, bid):
         row = self.candidates_df().loc[lambda d: d.building_id.astype(str).eq(str(bid))]
@@ -238,6 +381,7 @@ class SelecaoEdificacoes:
             im.thumbnail((self.settings.thumbnail_max_px, self.settings.thumbnail_max_px))
             return np.asarray(im.convert("RGB"))
 
+    @lru_cache(maxsize=8)
     def _crop(self, image_id, bounds, grayscale=False):
         path = self.jpeg_paths[image_id]
         if path is None:
@@ -263,6 +407,16 @@ class SelecaoEdificacoes:
         ax.set_ylabel("Linha (px)")
         return (left,top,right,bottom)
 
+    def reference_bounds(self, bid, radius=None):
+        candidate = self._candidate(bid)
+        cx, cy = candidate.col_ref_px, candidate.row_ref_px
+        radius = self.settings.vertex_crop_radius_px if radius is None else radius
+        vertices = self._vertices(bid)
+        if vertices.empty:
+            return (cx-radius, cy-radius, cx+radius, cy+radius)
+        return (min(cx-radius, vertices.col_obs.min()-25), min(cy-radius, vertices.row_obs.min()-25),
+                max(cx+radius, vertices.col_obs.max()+25), max(cy+radius, vertices.row_obs.max()+25))
+
     def save_candidate(self, building_id, col, row, notes="", replace=False):
         bid = str(building_id).strip()
         existing = self.candidates_df()
@@ -285,20 +439,99 @@ class SelecaoEdificacoes:
             warnings.warn(f"{bid}: centro aproximado fora da zona de triagem.", stacklevel=2)
         return data
 
-    def save_vertex(self, building_id, vertex_id, col, row, notes="", replace=False):
+    def save_vertex(self, building_id, vertex_id, col, row, notes=None, replace=False, *, after=None):
         bid, vid = str(building_id), str(vertex_id).upper()
         self._candidate(bid)
-        if not (0 <= col < CAM.width and 0 <= row < CAM.height):
+        if not sensor_point(col, row):
             raise ValueError("Vértice fora da fotografia.")
-        data = self.vertices_df()
-        mask = data.building_id.astype(str).eq(bid) & data.vertex_id.astype(str).eq(vid)
-        if mask.any() and not replace:
-            raise ValueError(f"{bid}-{vid} já existe; use replace=True para correção deliberada.")
-        data = data.loc[~mask]
-        row_data = dict(building_id=bid, vertex_id=vid, image=self.ref,
-                        col_obs=float(col), row_obs=float(row), observacoes=notes)
-        _save_table(_combine(data,pd.DataFrame([row_data])), self.vertex_file)
-        return row_data
+        if not vid.startswith("V") or not vid[1:].isdigit() or len(vid) < 3:
+            raise ValueError("Use um identificador como V01.")
+        self._ensure_migrated()
+        data = self._all_vertices()
+        mask = data.building_id.eq(bid) & data.vertex_id.eq(vid)
+        active = self._vertices(bid)
+        if mask.any() and (not replace or vid not in set(active.vertex_id)):
+            raise ValueError(f"{bid}-{vid} já foi atribuído.")
+        if replace and not mask.any():
+            raise ValueError(f"{bid}-{vid} ainda não existe.")
+        others = active.loc[active.vertex_id.ne(vid)]
+        if ((others.col_obs == col) & (others.row_obs == row)).any():
+            raise ValueError("Já existe um vértice nessas coordenadas.")
+        # IDs identificam cantos físicos. Uma correção de pixel mantém a identidade.
+        if mask.any():
+            old = data.loc[mask].iloc[0]
+            data.loc[mask, ["col_obs", "row_obs"]] = [float(col), float(row)]
+            if notes is not None:
+                data.loc[mask, "observacoes"] = notes
+            if (col, row) != (old.col_obs, old.row_obs):
+                data.loc[data.building_id.eq(bid), "contorno_concluido"] = False
+        else:
+            order = list(active.vertex_id)
+            if after is not None and after not in order:
+                raise ValueError(f"Vértice de inserção inválido: {after}.")
+            index = order.index(after) + 1 if after is not None else len(order)
+            order.insert(index, vid)
+            record = dict(building_id=bid, vertex_id=vid, image=self.ref, col_obs=float(col),
+                          row_obs=float(row), observacoes=notes or "", ordem=0,
+                          ativo=True, contorno_concluido=False)
+            data = _combine(data, pd.DataFrame([record], columns=VERTEX_COLUMNS))
+            self._assign_order(data, bid, order)
+        _save_table(data, self.vertex_file)
+        self._sync_observation_exports()
+        return self._vertices(bid).loc[lambda table: table.vertex_id.eq(vid)].iloc[0].to_dict()
+
+    def add_vertex(self, building_id, col, row, *, after=None):
+        bid = str(building_id)
+        data = self._all_vertices()
+        reserved = data.loc[data.building_id.eq(bid), "vertex_id"]
+        next_id = max((int(vid[1:]) for vid in reserved), default=0) + 1
+        return self.save_vertex(bid, f"V{next_id:02d}", col, row, after=after)
+
+    @staticmethod
+    def _assign_order(data, bid, order):
+        building = data.building_id.eq(bid)
+        active = building & data.ativo.astype(bool)
+        ranks = {vid: i for i, vid in enumerate(order, 1)}
+        data.loc[active, "ordem"] = data.loc[active, "vertex_id"].map(ranks)
+        data.loc[building, "contorno_concluido"] = False
+
+    def reorder_vertices(self, building_id, order):
+        bid = str(building_id)
+        vertices = self._vertices(bid)
+        original = list(vertices.vertex_id)
+        if not original or len(order) != len(original) or set(order) != set(original):
+            raise ValueError("Informe cada vértice ativo exatamente uma vez.")
+        if list(order) == original:
+            return
+        self._ensure_migrated()
+        data = self._all_vertices()
+        self._assign_order(data, bid, order)
+        _save_table(data, self.vertex_file)
+        self._sync_observation_exports()
+
+    def delete_vertex(self, building_id, vertex_id):
+        bid, vid = str(building_id), str(vertex_id)
+        self._ensure_migrated()
+        data = self._all_vertices()
+        mask = data.building_id.eq(bid) & data.vertex_id.eq(vid) & data.ativo.astype(bool)
+        if not mask.any():
+            raise ValueError("Selecione um vértice ativo.")
+        data.loc[mask, "ativo"] = False
+        remaining = list(self._vertices(bid).loc[lambda table: table.vertex_id.ne(vid), "vertex_id"])
+        self._assign_order(data, bid, remaining)
+        _save_table(data, self.vertex_file)
+        self._sync_observation_exports()
+
+    def finish_contour(self, building_id):
+        bid = str(building_id)
+        error = contour_error(self._vertices(bid))
+        if error:
+            raise ValueError(error)
+        self._ensure_migrated()
+        data = self._all_vertices()
+        data.loc[data.building_id.eq(bid) & data.ativo.astype(bool), "contorno_concluido"] = True
+        _save_table(data, self.vertex_file)
+        self._sync_observation_exports()
 
     def _init_visibility(self):
         data = self.visibility_df()
@@ -329,14 +562,35 @@ class SelecaoEdificacoes:
         return np.asarray(pixel[0],float), bool(inside[0])
 
     def _vertex_epipolar_band(self, image_id, col, row, z_range=None, n=11):
-        za,zb = self.settings.height_search_m if z_range is None else z_range
-        zs=np.linspace(za,zb,n)
-        projected=[]
-        for z in zs:
-            xyz=plane_intersection(self.eop,self.ref,float(col),float(row),z=z,mode="direct",lens=True)
-            pixels,_=ground_to_pixels(self.eop,image_id,np.asarray(xyz).reshape(1,3),mode="direct",lens=True)
-            projected.append(pixels[0])
-        return np.asarray(projected)
+        za, zb = self.settings.height_search_m if z_range is None else z_range
+        center, _ = orientation(self.eop, self.ref)
+        target, rotation = orientation(self.eop, image_id)
+        ray = pixel_rays(self.eop, self.ref, col, row)
+        band = np.full((n, 2), np.nan)
+        if abs(ray[2]) < 1e-12:
+            return band
+        distance = (np.linspace(za, zb, n) - center[2]) / ray[2]
+        xyz = center + distance[:, None] * ray
+        depth = (xyz - target) @ rotation[2]
+        forward = (distance > 0) & (depth < -1e-12)
+        # Pontos fora do quadro ainda definem a trajetória que pode cruzar o sensor.
+        if forward.any():
+            band[forward], _ = ground_to_pixels(self.eop, image_id, xyz[forward])
+        return band
+
+    @staticmethod
+    def close_session():
+        global _ACTIVE_SESSION
+        session, _ACTIVE_SESSION = _ACTIVE_SESSION, None
+        if isinstance(session, Figure):
+            plt.close(session)
+        elif session is not None:
+            session.close()
+
+    @staticmethod
+    def _set_session(session):
+        global _ACTIVE_SESSION
+        _ACTIVE_SESSION = session
 
     def show_eight_overviews(self):
         """Visualização diagnóstica; nunca confirma visibilidade."""
@@ -369,6 +623,7 @@ class SelecaoEdificacoes:
         pixels=np.vstack(self.zone_pixels(self.ref))
         pad=200
         bounds=(pixels[:,0].min()-pad,pixels[:,1].min()-pad,pixels[:,0].max()+pad,pixels[:,1].max()+pad)
+        self.close_session()
         fig,ax=plt.subplots(figsize=(11,8),layout="constrained")
         self._draw_crop(ax,self.ref,bounds)
         for line in self.zone_pixels(self.ref):
@@ -404,164 +659,25 @@ class SelecaoEdificacoes:
                 fig.canvas.mpl_disconnect(cid)
         cid=fig.canvas.mpl_connect("button_press_event",click)
         fig.canvas.mpl_connect("key_press_event",key)
+        self._set_session(fig)
         plt.show()
         return fig
 
-    def open_vertices_session(self, building_id, n_vertices=None, radius=None):
-        """Quatro ou mais vértices com cliques sequenciais na MESMA janela."""
-        bid=str(building_id)
-        p=self._candidate(bid)
-        total=self.settings.vertices_per_building if n_vertices is None else int(n_vertices)
-        if total < 3:
-            raise ValueError("Informe pelo menos três vértices.")
-        radius=self.settings.vertex_crop_radius_px if radius is None else int(radius)
-        done=set(self._vertices(bid).vertex_id.astype(str))
-        missing=[f"V{i:02d}" for i in range(1,total+1) if f"V{i:02d}" not in done]
-        if not missing:
-            print(f"{bid}: V01..V{total:02d} já estão marcados. Nada a repetir.")
-            return None
-        cx,cy = float(p.col_ref_px),float(p.row_ref_px)
-        fig,ax=plt.subplots(figsize=(9,8),layout="constrained")
-        self._draw_crop(ax,self.ref,(cx-radius,cy-radius,cx+radius,cy+radius))
-        ax.plot(cx,cy,"+",color="#f9de64",ms=10,mew=1.5)
-        for v in self._vertices(bid).itertuples():
-            ax.plot(float(v.col_obs),float(v.row_obs),"o",color="#16ad8b",ms=5)
-            ax.annotate(str(v.vertex_id),(float(v.col_obs),float(v.row_obs)),xytext=(6,-7),textcoords="offset points",color="white",fontsize=9,bbox={"facecolor":"black","alpha":.5,"pad":1})
-        state={"index":0}
-        def label():
-            ax.set_title(f"{bid} — clique em {missing[state['index']]} · {state['index']+1}/{len(missing)} · Esc encerra" if state["index"]<len(missing) else f"{bid}: todos os vértices registrados")
-        label()
-        def click(event):
-            if not _valid_click(event,ax) or state["index"]>=len(missing):
-                return
-            vid=missing[state["index"]]
-            self.save_vertex(bid,vid,event.xdata,event.ydata)
-            ax.plot(event.xdata,event.ydata,"o",color="#16ad8b",ms=5)
-            ax.annotate(vid,(event.xdata,event.ydata),xytext=(6,-7),textcoords="offset points",color="white",fontsize=9,bbox={"facecolor":"black","alpha":.5,"pad":1})
-            state["index"]+=1
-            label()
-            fig.canvas.draw_idle()
-            if state["index"]==len(missing):
-                fig.canvas.mpl_disconnect(cid)
-        def key(event):
-            if event.key=="escape":
-                fig.canvas.mpl_disconnect(cid)
-        cid=fig.canvas.mpl_connect("button_press_event",click)
-        fig.canvas.mpl_connect("key_press_event",key)
-        plt.show()
-        return fig
+    def open_vertices_session(self, building_id, radius=None):
+        return self.open_vertices_workflow([str(building_id)], radius=radius)
 
     def open_visibility_reviewer(self, building_id, radius=None):
-        """Uma grade de oito fotos. Clique em cada painel para alternar o estado.
+        self._candidate(str(building_id))
+        return self.open_visibility_workflow([str(building_id)], radius=radius)
 
-        O clique é uma decisão HUMANA, não uma classificação automática.
-        Ciclo: pendente → sim → duvida → nao → pendente.
-        """
-        bid=str(building_id)
-        self._candidate(bid)
-        radius=self.settings.search_crop_radius_px if radius is None else int(radius)
-        self._init_visibility()
-        states={str(r.image):str(r.status) for r in self.visibility_df().loc[lambda d:d.building_id.astype(str).eq(bid)].itertuples()}
-        fig,axes=plt.subplots(2,4,figsize=(17,9),layout="constrained")
-        axis_to_image={}
-        headers={}
-        for ax,image_id in zip(axes.flat,IMAGE_IDS):
-            axis_to_image[ax]=image_id
-            pixels,inside=self._center_in(bid,image_id)
-            if self.jpeg_paths[image_id] is None or not inside:
-                ax.text(.5,.5,"JPEG ausente" if self.jpeg_paths[image_id] is None else "Centro projetado fora",ha="center",transform=ax.transAxes)
-                ax.axis("off")
-                continue
-            cx,cy=map(float,pixels)
-            try:
-                self._draw_crop(ax,image_id,(cx-radius,cy-radius,cx+radius,cy+radius))
-                ax.plot(cx,cy,"+",color="#fce15b",mew=1.7,ms=11)
-                ax.set(xlabel="",ylabel="")
-                ax.tick_params(labelsize=6)
-            except ValueError:
-                ax.axis("off")
-            headers[ax]=ax.set_title("",fontsize=10)
-        def redraw_status(ax):
-            status=states.get(axis_to_image[ax],"pendente")
-            headers[ax].set_text(f"{axis_to_image[ax]} · {status.upper()}")
-            headers[ax].set_color(VIEW_COLORS[status])
-        for ax in headers: redraw_status(ax)
-        fig.suptitle(f"{bid} · clique nos painéis para alternar status. 'sim' exige vértices identificáveis.",fontsize=11)
-        def click(event):
-            ax=event.inaxes
-            if ax not in headers or not _valid_click(event,ax): return
-            image_id=axis_to_image[ax]
-            current=states.get(image_id,"pendente")
-            new=VALID_STATUSES[(VALID_STATUSES.index(current)+1)%len(VALID_STATUSES)]
-            states[image_id]=new
-            self.record_visibility(bid,image_id,new)
-            redraw_status(ax)
-            fig.canvas.draw_idle()
-        fig.canvas.mpl_connect("button_press_event",click)
-        plt.show()
-        return fig
+    def open_vertices_workflow(self, ids=None, radius=None):
+        from interface_contornos import ContourEditor
 
-
-    def open_vertices_workflow(self, ids=None, n_vertices=None, radius=None):
-        """Uma única janela para todos os telhados; avança após o último vértice.
-
-        Preserva vértices existentes e abre só os pontos que ainda faltam.
-        Esc interrompe. Pode executar novamente para retomar.
-        """
-        cands=self.candidates_df()
-        all_ids=list(cands.building_id.astype(str))
-        target_ids=list(ids) if ids is not None else all_ids
-        total=self.settings.vertices_per_building if n_vertices is None else int(n_vertices)
-        radius=self.settings.vertex_crop_radius_px if radius is None else int(radius)
-        pending=[]
-        for bid in target_ids:
-            if bid not in all_ids: continue
-            known=set(self._vertices(bid).vertex_id.astype(str))
-            for i in range(1,total+1):
-                vid=f"V{i:02d}"
-                if vid not in known: pending.append((bid,vid))
-        if not pending:
-            print("Vértices solicitados já estão registrados; nenhuma repetição necessária.")
-            return None
-        if self.jpeg_paths[self.ref] is None:
-            raise FileNotFoundError(f"JPEG ausente: {self.ref}")
-        fig,ax=plt.subplots(figsize=(9,8),layout="constrained")
-        state={"idx":0,"current_bid":None}
-        def draw():
-            if state["idx"]>=len(pending):
-                ax.set_title("Todos os vértices marcados. Execute a célula de resumo.")
-                fig.canvas.mpl_disconnect(cid)
-                fig.canvas.draw_idle()
-                return
-            bid,vid=pending[state["idx"]]
-            if state["current_bid"]!=bid:
-                state["current_bid"]=bid
-                ax.clear()
-                p=self._candidate(bid)
-                cx,cy=float(p.col_ref_px),float(p.row_ref_px)
-                self._draw_crop(ax,self.ref,(cx-radius,cy-radius,cx+radius,cy+radius))
-                ax.plot(cx,cy,"+",color="#f9de64",ms=11,mew=1.5)
-                for v in self._vertices(bid).itertuples():
-                    x,y=float(v.col_obs),float(v.row_obs)
-                    ax.plot(x,y,"o",color="#1bd1b1",ms=5)
-                    ax.annotate(str(v.vertex_id),(x,y),xytext=(5,-8),textcoords="offset points",color="white",fontsize=9,bbox={"facecolor":"black","alpha":.55,"pad":1})
-            ax.set_title(f"{bid} — {vid} · clique {state['idx']+1}/{len(pending)} · Esc interrompe")
-            fig.canvas.draw_idle()
-        def click(event):
-            if not _valid_click(event,ax) or state["idx"]>=len(pending):return
-            bid,vid=pending[state["idx"]]
-            self.save_vertex(bid,vid,event.xdata,event.ydata)
-            ax.plot(event.xdata,event.ydata,"o",color="#1bd1b1",ms=5)
-            ax.annotate(vid,(event.xdata,event.ydata),xytext=(5,-8),textcoords="offset points",color="white",fontsize=9,bbox={"facecolor":"black","alpha":.55,"pad":1})
-            state["idx"]+=1
-            draw()
-        def key(event):
-            if event.key=="escape":fig.canvas.mpl_disconnect(cid)
-        cid=fig.canvas.mpl_connect("button_press_event",click)
-        fig.canvas.mpl_connect("key_press_event",key)
-        draw()
-        plt.show()
-        return fig
+        self.close_session()
+        editor = ContourEditor(self, ids, radius)
+        editor.show()
+        self._set_session(editor)
+        return editor
 
     def open_visibility_workflow(self, ids=None, radius=None):
         """Uma janela de oito fotos que percorre todas as edificações.
@@ -576,6 +692,7 @@ class SelecaoEdificacoes:
             return None
         radius=self.settings.search_crop_radius_px if radius is None else int(radius)
         self._init_visibility()
+        self.close_session()
         fig,axes=plt.subplots(2,4,figsize=(17,9),layout="constrained")
         state={"idx":0,"headers":{},"axis_to_image":{},"statuses":{}}
         def draw():
@@ -630,57 +747,41 @@ class SelecaoEdificacoes:
         cid=fig.canvas.mpl_connect("button_press_event",click)
         kid=fig.canvas.mpl_connect("key_press_event",key)
         draw()
+        self._set_session(fig)
         plt.show()
         return fig
 
     def build_summary_and_plan(self):
-        """Atualiza resumos e plano sem descartar medições já confirmadas.
-
-        `approved` é somente elegibilidade visual PROVISÓRIA, nunca prova
-        de correspondência epipolar.
-        """
-        cands=self.candidates_df()
-        verts=self.vertices_df()
-        vis=self._init_visibility()
-        summary=[]
+        cands = self.candidates_df()
+        vis = self._init_visibility()
+        summary = []
         for p in cands.itertuples():
-            bid=str(p.building_id)
-            v=verts.loc[verts.building_id.astype(str).eq(bid)]
-            views=vis.loc[vis.building_id.astype(str).eq(bid)]
-            yes=int(views.status.eq("sim").sum())
-            pending=int(views.status.eq("pendente").sum())
-            inside=str(p.inside_triagem).lower() in {"true","1"}
-            n=int(v.vertex_id.nunique())
-            summary.append(dict(building_id=bid,inside_triagem=inside,vertex_count=n,verified_images=yes,
-                                pending_images=pending,approved=bool(inside and yes==len(IMAGE_IDS) and n>=3)))
-        summary=pd.DataFrame(summary,columns=SUMMARY_COLUMNS)
-        _save_table(summary,self.summary_file)
-        approved=summary.loc[summary.approved].copy()
-        _save_table(approved,self.approved_file)
-        old=self.plan_df()
-        # Respeita medidas existentes e as vincula ao candidato/vértice aprovado.
-        expected={(str(v.building_id),str(v.vertex_id),image): v
-                  for v in verts.itertuples() if str(v.building_id) in set(approved.building_id.astype(str))
-                  for image in IMAGE_IDS}
-        # Nunca elimina linhas já existentes: podem conter medições manuais valiosas.
-        # O arquivo de resumo informa separadamente quais edifícios estão aprovados.
-        keys=set(zip(old.building_id.astype(str),old.vertex_id.astype(str),old.image.astype(str)))
-        rows=[]
-        for key,v in expected.items():
-            bid,vid,image=key
-            if key in keys:
-                continue
-            source=image==self.ref
-            rows.append(dict(building_id=bid,vertex_id=vid,image=image,
-                             col_obs=float(v.col_obs) if source else np.nan,
-                             row_obs=float(v.row_obs) if source else np.nan,
-                             status="medido" if source else "pendente",observacoes=""))
-        plan=_combine(old,pd.DataFrame(rows,columns=PLAN_COLUMNS))
-        if not plan.empty:
-            plan=plan.drop_duplicates(subset=["building_id","vertex_id","image"],keep="last")
-            plan=plan.sort_values(["building_id","vertex_id","image"],ignore_index=True)
-        _save_table(plan,self.plan_file)
-        return summary,plan
+            bid = str(p.building_id)
+            vertices = self._vertices(bid)
+            views = vis.loc[vis.building_id.eq(bid)]
+            yes = int(views.status.eq("sim").sum())
+            pending = int(views.status.eq("pendente").sum())
+            inside = str(p.inside_triagem).lower() in {"true", "1"}
+            error = contour_error(vertices)
+            closed = bool(not error and vertices.contorno_concluido.all())
+            summary.append(dict(
+                building_id=bid, inside_triagem=inside, vertex_count=len(vertices), verified_images=yes,
+                pending_images=pending, approved=bool(inside and yes == len(IMAGE_IDS) and not error),
+                contorno_concluido=closed, diagnostico_contorno=error or ("concluído" if closed else "aguarda conclusão"),
+            ))
+        summary = pd.DataFrame(summary, columns=SUMMARY_COLUMNS)
+        _save_table(summary, self.summary_file)
+        _save_table(summary.loc[summary.approved.astype(bool)], self.approved_file)
+        plan = self._sync_observation_exports()
+        settings = {
+            **asdict(self.settings),
+            "geometric_convention": "direct",
+            "calibration": "lens correction enabled",
+            "selection_does_not_determine_roof_elevation": True,
+            "nominal_measurement_sigma_px": SIGMA_OBSERVACAO_PX,
+        }
+        save_json(settings, self.processed_dir / "configuracao.json")
+        return summary, plan
 
     def suggest_correspondences(self, building_id, *, overwrite=False, crop_radius=580):
         """SIFT + homografia local e filtro epipolar (sugestões, não medições).
@@ -688,36 +789,47 @@ class SelecaoEdificacoes:
         Requer opencv-python com SIFT. Se faltarem características, registra
         `sem_proposta` e deixa o ponto para medição manual.
         """
+        bid = str(building_id)
+        anchor = self._candidate(bid)
+        vertices = self._vertices(bid)
+        if vertices.empty:
+            raise ValueError("Marque os vértices de referência antes das sugestões.")
+        self._ensure_migrated()
+        old = self._raw_suggestions()
+        current = self.suggestions_df().loc[lambda table: table.building_id.eq(bid)]
+        usable = set(zip(current.loc[current.status.ne("desatualizada"), "vertex_id"],
+                         current.loc[current.status.ne("desatualizada"), "image"]))
+        photos = [image for image in IMAGE_IDS if image != self.ref and self.jpeg_paths[image] is not None]
+        pending = {
+            image: [v for v in vertices.itertuples() if overwrite or (v.vertex_id, image) not in usable]
+            for image in photos
+        }
+        if not any(pending.values()):
+            return current
         try:
             import cv2
         except ImportError as exc:
-            raise ImportError("Para correspondências assistidas: instale opencv-python (cv2).") from exc
-        if not hasattr(cv2,"SIFT_create"):
+            raise ImportError("Para correspondências assistidas, instale OpenCV com SIFT.") from exc
+        if not hasattr(cv2, "SIFT_create"):
             raise ImportError("Sua instalação OpenCV não oferece SIFT_create.")
-        bid=str(building_id)
-        anchor=self._candidate(bid)
-        vertices=self._vertices(bid)
-        if vertices.empty:
-            raise ValueError("Marque os vértices de referência antes das sugestões.")
-        if self.missing_jpegs:
-            raise FileNotFoundError("Faltam JPEGs em data/raw/: "+", ".join(self.missing_jpegs))
-        old=self.suggestions_df()
-        if not overwrite and (old.building_id.astype(str)==bid).any():
-            print("Sugestões já registradas; reutilizando. Use overwrite=True para recalcular.")
-            return old.loc[old.building_id.astype(str).eq(bid)]
-        radius=int(crop_radius)
-        refcx,refcy=float(anchor.col_ref_px),float(anchor.row_ref_px)
-        ref_image,ref_bounds=self._crop(self.ref,(refcx-radius,refcy-radius,refcx+radius,refcy+radius),grayscale=True)
+        radius = int(crop_radius)
+        if radius < 30:
+            raise ValueError("O raio do recorte SIFT deve ser de ao menos 30 pixels.")
+        refcx, refcy = float(anchor.col_ref_px), float(anchor.row_ref_px)
+        left = min(refcx - radius, vertices.col_obs.min() - 20)
+        top = min(refcy - radius, vertices.row_obs.min() - 20)
+        right = max(refcx + radius, vertices.col_obs.max() + 20)
+        bottom = max(refcy + radius, vertices.row_obs.max() + 20)
+        ref_image, ref_bounds = self._crop(self.ref, (left, top, right, bottom), grayscale=True)
         detector=cv2.SIFT_create(nfeatures=3600)
         key_ref,desc_ref=detector.detectAndCompute(ref_image,None)
         if desc_ref is None or len(key_ref)<8:
             warnings.warn("Sem características suficientes na imagem de referência.")
         matcher=cv2.BFMatcher(cv2.NORM_L2)
         rows=[]
-        for image_id in IMAGE_IDS:
-            if image_id==self.ref:
+        for image_id, requested in pending.items():
+            if not requested:
                 continue
-            key_target=desc_target=None
             H=None
             n_matches=0
             n_inliers=0
@@ -725,26 +837,33 @@ class SelecaoEdificacoes:
             target_bounds=None
             if desc_ref is not None and len(key_ref)>=8:
                 try:
-                    za,zb=self.settings.height_search_m
-                    center_bands=[]
-                    for z in (za,zb,self.settings.inspection_z_m):
-                        xyz=plane_intersection(self.eop,self.ref,refcx,refcy,z=z,mode="direct",lens=True)
-                        pix,_=ground_to_pixels(self.eop,image_id,np.asarray(xyz).reshape(1,3),mode="direct",lens=True)
-                        center_bands.append(pix[0])
-                    center_bands=np.array(center_bands)
-                    xmin,ymin=center_bands.min(axis=0)-radius
-                    xmax,ymax=center_bands.max(axis=0)+radius
+                    center_band = self._vertex_epipolar_band(image_id, refcx, refcy)
+                    center_band = center_band[np.isfinite(center_band).all(axis=1)]
+                    corner_bands = np.vstack([
+                        self._vertex_epipolar_band(image_id, v.col_obs, v.row_obs) for v in requested
+                    ])
+                    corner_bands = corner_bands[np.isfinite(corner_bands).all(axis=1)]
+                    if not len(center_band) and not len(corner_bands):
+                        raise ValueError("Nenhuma posição prevista à frente da câmera.")
+                    anchor_band = center_band if len(center_band) else corner_bands
+                    low = anchor_band.min(axis=0) - radius
+                    high = anchor_band.max(axis=0) + radius
+                    if len(corner_bands):
+                        low = np.minimum(low, corner_bands.min(axis=0) - 20)
+                        high = np.maximum(high, corner_bands.max(axis=0) + 20)
+                    xmin, ymin = low
+                    xmax, ymax = high
                     target_image,target_bounds=self._crop(image_id,(xmin,ymin,xmax,ymax),grayscale=True)
                     key_target,desc_target=detector.detectAndCompute(target_image,None)
                     if desc_target is not None and len(desc_target)>2:
                         pairs=matcher.knnMatch(desc_ref,desc_target,k=2)
-                        good=[m for m,n in pairs if m.distance < .74*n.distance]
+                        good = [pair[0] for pair in pairs if len(pair) == 2 and pair[0].distance < .74 * pair[1].distance]
                         n_matches=len(good)
                         if len(good)>=8:
                             p1=np.asarray([key_ref[m.queryIdx].pt for m in good],np.float32)
                             p2=np.asarray([key_target[m.trainIdx].pt for m in good],np.float32)
                             H,mask=cv2.findHomography(p1,p2,cv2.RANSAC,4.0)
-                            if H is not None and mask is not None:
+                            if H is not None and mask is not None and np.isfinite(H).all() and np.linalg.matrix_rank(H) == 3:
                                 inlier=mask.ravel().astype(bool)
                                 n_inliers=int(inlier.sum())
                                 if n_inliers>=4:
@@ -752,47 +871,89 @@ class SelecaoEdificacoes:
                                     rmse=float(np.sqrt(np.mean(np.sum((transform-p2[inlier])**2,axis=1))))
                 except (ValueError,cv2.error) as exc:
                     warnings.warn(f"Correspondência {bid}/{image_id}: {exc}")
-            for v in vertices.itertuples():
+            for v in requested:
                 col=row=epi=float("nan")
                 status="sem_proposta"
                 if H is not None and n_inliers>=self.settings.min_sift_inliers and target_bounds is not None:
-                    pixel=np.asarray([[[float(v.col_obs)-ref_bounds[0],float(v.row_obs)-ref_bounds[1]]]],np.float32)
-                    local=cv2.perspectiveTransform(pixel,H)[0,0]
-                    col=float(local[0]+target_bounds[0])
-                    row=float(local[1]+target_bounds[1])
-                    band=self._vertex_epipolar_band(image_id,float(v.col_obs),float(v.row_obs))
-                    epi=_line_distance((col,row),band)
-                    if (np.isfinite([col,row,epi,rmse]).all() and
-                        0<=col<CAM.width and 0<=row<CAM.height and
-                        epi<=self.settings.max_epipolar_distance_px):
-                        status="revisar"
+                    xy = np.array([v.col_obs - ref_bounds[0], v.row_obs - ref_bounds[1], 1.0])
+                    mapped = H @ xy
+                    with np.errstate(invalid="ignore", divide="ignore"):
+                        col, row = mapped[:2] / mapped[2] + target_bounds[:2]
+                    if np.isfinite([col, row]).all():
+                        band = self._vertex_epipolar_band(image_id, v.col_obs, v.row_obs)
+                        epi = _line_distance((col, row), band)
+                    in_crop = target_bounds[0] <= col < target_bounds[2] and target_bounds[1] <= row < target_bounds[3]
+                    if (in_crop and sensor_point(col, row) and np.isfinite([epi, rmse]).all()
+                            and epi <= self.settings.max_epipolar_distance_px):
+                        status = "revisar"
                     else:
-                        col=row=float("nan")
-                        status="rejeitada_geometria"
-                rows.append(dict(building_id=bid,vertex_id=str(v.vertex_id),image=image_id,
-                                 col_suggested=col,row_suggested=row,epipolar_distance_px=epi,
-                                 feature_matches=n_matches,inliers=n_inliers,reproj_rmse_px=rmse,
-                                 method="SIFT + homografia local + banda epipolar",status=status))
-        old=old.loc[~old.building_id.astype(str).eq(bid)]
-        result=pd.DataFrame(rows,columns=SUGGESTION_COLUMNS)
-        _save_table(_combine(old,result),self.suggestion_file)
-        return result
+                        col = row = float("nan")
+                        status = "rejeitada_geometria"
+                rows.append(dict(building_id=bid, vertex_id=str(v.vertex_id), image=image_id,
+                                 col_suggested=col, row_suggested=row, epipolar_distance_px=epi,
+                                 feature_matches=n_matches, inliers=n_inliers, reproj_rmse_px=rmse,
+                                 method="SIFT + homografia local + banda epipolar", status=status,
+                                 col_ref=v.col_obs, row_ref=v.row_obs))
+        result = pd.DataFrame.from_records(rows, columns=SUGGESTION_COLUMNS)
+        replaced = pd.MultiIndex.from_frame(old[KEY]).isin(pd.MultiIndex.from_frame(result[KEY]))
+        if replaced.any():
+            path = self.processed_dir / "propostas_anteriores.csv"
+            history = read_csv(path, SUGGESTION_COLUMNS)
+            versions = _combine(history, old.loc[replaced]).drop_duplicates(ignore_index=True)
+            _save_table(versions, path)
+        _save_table(_combine(old.loc[~replaced], result), self.suggestion_file)
+        return self.suggestions_df().loc[lambda table: table.building_id.eq(bid)]
 
-    def record_confirmed_point(self, bid, vertex_id, image_id, col, row, notes="revisão visual"):
-        """Só um humano deve chamar após verificar visualmente a correspondência."""
-        if image_id not in IMAGE_IDS:
-            raise ValueError("Imagem inválida.")
-        if not (0 <= col < CAM.width and 0 <= row < CAM.height):
+    def record_confirmed_point(self, bid, vertex_id, image_id, col, row, notes="revisão visual", *,
+                               replace=False, proposal=None):
+        """Grava uma coordenada confirmada explicitamente por inspeção visual."""
+        self._validate_review_key(bid, vertex_id, image_id)
+        if not sensor_point(col, row):
             raise ValueError("Observação fora do sensor.")
-        summary,plan=self.build_summary_and_plan()
-        sel=(plan.building_id.astype(str).eq(str(bid)) & plan.vertex_id.astype(str).eq(str(vertex_id)) & plan.image.astype(str).eq(image_id))
-        if not sel.any():
-            raise ValueError("O vértice não está no plano; conclua a aprovação visual da edificação antes.")
-        plan.loc[sel,"col_obs"]=float(col)
-        plan.loc[sel,"row_obs"]=float(row)
-        plan.loc[sel,"status"]="medido_revisado"
-        plan.loc[sel,"observacoes"]=notes
-        _save_table(plan,self.plan_file)
+        previous = self._decisions().get((bid, vertex_id, image_id), {})
+        if previous.get("status") in CONFIRMED and not replace:
+            raise ValueError("Este vértice já está confirmado. Use Corrigir para alterá-lo.")
+        event = dict(
+            building_id=bid, vertex_id=vertex_id, image=image_id,
+            col_obs=float(col), row_obs=float(row), status="medido_revisado", observacoes=notes,
+            origem="manual" if proposal is None else "proposta_aceita",
+            acao="corrigir" if proposal is None else "aceitar",
+            proposta=None if proposal is None else proposal_signature(proposal),
+        )
+        self.review_log.save([*self.review_log.load(), event])
+        self._sync_observation_exports()
+
+    def _validate_review_key(self, bid, vid, image):
+        if image not in IMAGE_IDS or image == self.ref:
+            raise ValueError("Use uma fotografia adicional; corrija a referência no editor de contornos.")
+        if vid not in set(self._vertices(bid).vertex_id):
+            raise ValueError("O vértice não está ativo no plano.")
+        self._ensure_migrated()
+
+    def reject_suggestion(self, bid, vid, image, proposal):
+        self._validate_review_key(bid, vid, image)
+        existing = self._decisions().get((bid, vid, image), {})
+        if existing.get("status") in CONFIRMED:
+            raise ValueError("Já existe medição confirmada.")
+        event = dict(
+            building_id=bid, vertex_id=vid, image=image, col_obs=None, row_obs=None,
+            status="pendente", observacoes=existing.get("observacoes", ""), origem="",
+            acao="rejeitar", proposta=proposal_signature(proposal),
+        )
+        self.review_log.save([*self.review_log.load(), event])
+
+    def undo_review(self, bid, vid, image):
+        self._validate_review_key(bid, vid, image)
+        entries = self.review_log.load()
+        for i in range(len(entries) - 1, -1, -1):
+            entry = entries[i]
+            if tuple(entry[k] for k in KEY) == (bid, vid, image):
+                if entry["acao"] == "legado":
+                    break
+                self.review_log.save(entries[:i] + entries[i+1:])
+                self._sync_observation_exports()
+                return
+        raise ValueError("Não há decisão da revisão para desfazer neste vértice.")
 
     def open_match_review_session(self, building_id, image_ids=None, radius=None):
         """Compatibilidade: substitui a antiga janela isolada pelo painel seguro.
@@ -817,10 +978,12 @@ class SelecaoEdificacoes:
         persistente permite retomar a última foto após fechar o notebook.
         Requer ipywidgets + ipympl (%matplotlib widget) no VS Code/Jupyter.
         """
+        self.close_session()
         reviewer = SequentialMatchReviewer(
             self, building_ids=building_ids, image_ids=image_ids, resume=resume
         )
         reviewer.show()
+        self._set_session(reviewer)
         return reviewer
 
     def export_outputs(self):
@@ -877,11 +1040,13 @@ class SelecaoEdificacoes:
                 bid=str(p.building_id)
                 v=self._vertices(bid)
                 if v.empty: continue
-                cx,cy=float(p.col_ref_px),float(p.row_ref_px)
-                radius=self.settings.vertex_crop_radius_px
                 fig=Figure(figsize=(6.2,6.0),layout="constrained")
                 ax=fig.subplots()
-                self._draw_crop(ax,self.ref,(cx-radius,cy-radius,cx+radius,cy+radius))
+                self._draw_crop(ax, self.ref, self.reference_bounds(bid))
+                xy = v[["col_obs", "row_obs"]].to_numpy()
+                if v.contorno_concluido.all() and not contour_error(v):
+                    xy = np.vstack((xy, xy[0]))
+                ax.plot(*xy.T, color="#1ed1ab", lw=1.3)
                 for point in v.itertuples():
                     x,y=float(point.col_obs),float(point.row_obs)
                     ax.plot(x,y,"o",color="#1ed1ab",markeredgecolor="black",ms=5)
@@ -901,42 +1066,30 @@ class SelecaoEdificacoes:
             "selection_suggested_match_count": int(suggestions.status.eq("revisar").sum()),
             "selection_confirmed_measurement_count": int(plan.status.astype(str).isin(("medido","medido_revisado")).sum()) if not plan.empty else 0,
             "selection_user_rejected_match_count": int(suggestions.status.eq("rejeitada_usuario").sum()),
-            "selection_user_accepted_match_count": int(suggestions.status.eq("aceita_usuario").sum()),
-            "selection_user_corrected_match_count": int(suggestions.status.eq("corrigida_usuario").sum()),
+            "selection_user_accepted_match_count": int(plan.origem.eq("proposta_aceita").sum()),
+            "selection_user_corrected_match_count": int(plan.origem.eq("manual").sum()),
+            "selection_measurement_plan_count": len(plan),
+            "selection_completed_contour_count": int(summary.contorno_concluido.sum()),
         }
-        # Exclui macros antigas desta etapa para evitar valores obsoletos se a configuração mudar.
         for name,value in macros.items():
             with redirect_stdout(io.StringIO()):
                 save_variable_as_tex(name,value,self.variables_dir/f"06_{name}.tex",rebuild=False)
         build_variables_tex(self.variables_dir,self.root/"paper"/"variables_all.tex")
-        settings=asdict(self.settings)
-        settings["geometric_convention"]="direct"
-        settings["calibration"]="lens correction enabled"
-        settings["selection_does_not_determine_roof_elevation"]=True
-        (self.processed_dir/"configuracao.json").write_text(json.dumps(settings,ensure_ascii=False,indent=2),encoding="utf8")
         return summary,plan
 
 
 class SequentialMatchReviewer:
-    """Controlador da revisão sequencial, separado da interface gráfica.
+    """Controlador persistente da fila de edificações e fotografias adicionais."""
 
-    A persistência é imediata: observações em plano_medicoes_vertices.csv,
-    decisões sobre sugestões em propostas_correspondencia.csv e a vista atual
-    em estado_revisor_sequencial.json. Não converte propostas em medições por si só.
-    """
-
-    CONFIRMED = frozenset(("medido", "medido_revisado"))
+    CONFIRMED = CONFIRMED
 
     def __init__(self, selection, building_ids=None, image_ids=None, *, resume=True):
         self.selection = selection
-        summary, _ = selection.build_summary_and_plan()
-        approved = list(summary.loc[summary.approved, "building_id"].astype(str))
-        wanted = approved if building_ids is None else list(map(str, building_ids))
-        missing = [bid for bid in wanted if bid not in approved]
-        if missing:
-            raise ValueError(f"Edificações não aprovadas: {', '.join(missing)}")
-        if len(set(wanted)) != len(wanted):
-            raise ValueError("Há edificações duplicadas na fila.")
+        _, plan = selection.build_summary_and_plan()
+        available = list(plan.building_id.unique())
+        wanted = available if building_ids is None else list(map(str, building_ids))
+        if len(set(wanted)) != len(wanted) or not set(wanted).issubset(available):
+            raise ValueError("Escolha edificações distintas com vértices ativos.")
         photos = [i for i in (IMAGE_IDS if image_ids is None else image_ids) if i != selection.ref]
         if len(set(photos)) != len(photos) or any(i not in IMAGE_IDS for i in photos):
             raise ValueError("IDs de fotografias inválidos ou duplicados.")
@@ -950,10 +1103,8 @@ class SequentialMatchReviewer:
         self.correct_mode = False
         self.widget = None
         self.figure = None
-        self.axes = None
-        self._click_id = None
         self._rendering = False
-        self._message = "Selecione um vértice e confira a posição sugerida."
+        self._message = "Confira o mesmo canto nas duas fotografias."
         if resume and self.cursor_file.exists():
             try:
                 cursor = json.loads(self.cursor_file.read_text(encoding="utf8"))
@@ -961,9 +1112,11 @@ class SequentialMatchReviewer:
                 if slot in self.slots:
                     self.index = self.slots.index(slot)
                     self.finished = bool(cursor.get("finished", False))
+                    self.selected = cursor.get("vertex_id")
             except (OSError, json.JSONDecodeError, AttributeError):
                 warnings.warn("Cursor de revisão inválido: iniciando na primeira vista.")
-        self._select_first_actionable()
+        if self.selected not in self.vertex_ids:
+            self._select_first_actionable()
         self._save_cursor()
 
     @property
@@ -972,236 +1125,188 @@ class SequentialMatchReviewer:
 
     @property
     def vertex_ids(self):
-        return sorted(self.selection._vertices(self.slot[0]).vertex_id.astype(str).unique())
+        return list(self.selection._vertices(self.slot[0]).vertex_id)
 
     def _save_cursor(self):
         bid, image = self.slot
-        self.cursor_file.parent.mkdir(parents=True, exist_ok=True)
-        self.cursor_file.write_text(json.dumps({
-            "building_id": bid, "image": image,
-            "finished": self.finished,
-            "current_position": self.index + 1,
-            "total_positions": len(self.slots),
-        }, ensure_ascii=False, indent=2), encoding="utf8")
+        save_json(dict(building_id=bid, image=image, vertex_id=self.selected, finished=self.finished,
+                       current_position=self.index + 1, total_positions=len(self.slots)), self.cursor_file)
 
-    def _plan_entry(self, vid):
+    def _current_rows(self):
         bid, image = self.slot
-        plan = self.selection.plan_df()
-        item = plan.loc[
-            plan.building_id.astype(str).eq(bid)
-            & plan.vertex_id.astype(str).eq(str(vid))
-            & plan.image.astype(str).eq(image)
-        ]
-        if item.empty:
-            raise KeyError(f"{bid}/{vid}/{image} não consta no plano.")
-        return item.iloc[0]
+        selection = self.selection
+        plan = selection.plan_df().loc[lambda d: d.building_id.eq(bid) & d.image.eq(image)]
+        suggestions = selection.suggestions_df().loc[lambda d: d.building_id.eq(bid) & d.image.eq(image)]
+        return plan.set_index("vertex_id"), suggestions.set_index("vertex_id")
 
-    def _suggestion_entry(self, vid):
-        bid, image = self.slot
-        proposals = self.selection.suggestions_df()
-        item = proposals.loc[
-            proposals.building_id.astype(str).eq(bid)
-            & proposals.vertex_id.astype(str).eq(str(vid))
-            & proposals.image.astype(str).eq(image)
-        ]
-        return None if item.empty else item.iloc[-1]
-
-    def status(self, vid):
-        observation = self._plan_entry(vid)
-        if str(observation.status) in self.CONFIRMED and np.isfinite([observation.col_obs, observation.row_obs]).all():
+    @staticmethod
+    def _vertex_status(vid, plan, proposals):
+        if plan.at[vid, "status"] in CONFIRMED:
             return "confirmado"
-        proposal = self._suggestion_entry(vid)
-        if proposal is None:
+        if vid not in proposals.index:
             return "sem proposta"
         return {
             "revisar": "proposta",
             "rejeitada_usuario": "rejeitada",
             "rejeitada_geometria": "incompatível",
+            "desatualizada": "desatualizada",
             "sem_proposta": "sem proposta",
-        }.get(str(proposal.status), str(proposal.status))
+        }.get(proposals.at[vid, "status"], "sem proposta")
+
+    def status(self, vid):
+        return self._vertex_status(vid, *self._current_rows())
 
     def _select_first_actionable(self):
-        vids = self.vertex_ids
-        actionable = [v for v in vids if self.status(v) == "proposta"]
-        other = [v for v in vids if self.status(v) in ("incompatível", "sem proposta")]
-        self.selected = (actionable or other or vids or [None])[0]
+        plan, proposals = self._current_rows()
+        states = {vid: self._vertex_status(vid, plan, proposals) for vid in plan.index}
+        self.selected = next((vid for vid, state in states.items() if state == "proposta"), None)
+        if self.selected is None:
+            self.selected = next((vid for vid, state in states.items() if state != "confirmado"), plan.index[0])
 
-    def _select_next_actionable(self):
-        vids = self.vertex_ids
-        if self.selected not in vids:
-            self._select_first_actionable()
-            return
-        start = vids.index(self.selected)
-        for step in range(1, len(vids) + 1):
-            candidate = vids[(start + step) % len(vids)]
-            if self.status(candidate) == "proposta":
-                self.selected = candidate
-                return
-        # Permanecer no mesmo vértice se não houver novas propostas.
+    def select(self, vid):
+        if vid not in self.vertex_ids:
+            raise ValueError("Selecione um vértice válido.")
+        self.selected = vid
+        self.correct_mode = False
+        self._save_cursor()
 
-    def _change_proposal_status(self, vid, status):
-        bid, image = self.slot
-        table = self.selection.suggestions_df()
-        mask = (table.building_id.astype(str).eq(bid)
-                & table.vertex_id.astype(str).eq(str(vid))
-                & table.image.astype(str).eq(image))
-        if mask.any():
-            table.loc[mask, "status"] = status
-            _save_table(table, self.selection.suggestion_file)
+    def _checked_vertex(self, vid):
+        vid = self.selected if vid is None else str(vid)
+        if self.finished:
+            raise ValueError("Use Voltar para retomar a revisão.")
+        if vid not in self.vertex_ids:
+            raise ValueError("Selecione um vértice válido.")
+        return vid
+
+    def _after_action(self, vid, message):
+        self.correct_mode = False
+        self._message = f"{self.slot[0]}/{self.slot[1]}/{vid} · {message}"
+        plan, proposals = self._current_rows()
+        ids = list(plan.index)
+        i = ids.index(vid) + 1
+        self.selected = next(
+            (v for v in ids[i:] + ids[:i] if self._vertex_status(v, plan, proposals) == "proposta"), vid
+        )
+        self._save_cursor()
+
+    def _pending_proposal(self, vid):
+        plan, proposals = self._current_rows()
+        if self._vertex_status(vid, plan, proposals) != "proposta":
+            raise ValueError("Selecione uma proposta pendente ou use Corrigir.")
+        return proposals.loc[vid]
 
     def accept(self, vid=None):
-        """Confirma APENAS a proposta do vértice selecionado."""
-        vid = str(self.selected if vid is None else vid)
-        if vid not in self.vertex_ids:
-            raise ValueError("Selecione um vértice válido.")
-        if self.status(vid) == "confirmado":
-            raise ValueError("Este vértice já está confirmado. Use Corrigir para alterá-lo.")
-        row = self._suggestion_entry(vid)
-        if row is None or str(row.status) != "revisar":
-            raise ValueError("Este vértice não possui proposta válida para aceitar; use Corrigir.")
-        x, y = float(row.col_suggested), float(row.row_suggested)
-        if not (np.isfinite([x, y]).all() and 0 <= x < CAM.width and 0 <= y < CAM.height):
-            raise ValueError("A proposta tem coordenadas inválidas.")
+        vid = self._checked_vertex(vid)
+        proposal = self._pending_proposal(vid)
         bid, image = self.slot
         self.selection.record_confirmed_point(
-            bid, vid, image, x, y, notes="Proposta SIFT/epipolar aceita após conferência visual"
+            bid, vid, image, proposal.col_suggested, proposal.row_suggested,
+            notes="Proposta SIFT/epipolar aceita após conferência visual", proposal=proposal,
         )
-        self._change_proposal_status(vid, "aceita_usuario")
-        self.correct_mode = False
-        self._message = f"{bid}/{image}/{vid}: proposta confirmada e salva."
-        self._select_next_actionable()
-        self._save_cursor()
+        self._after_action(vid, "proposta confirmada e salva.")
 
     def reject(self, vid=None):
-        """Rejeita uma sugestão SEM inventar medição ou alterar medições existentes."""
-        vid = str(self.selected if vid is None else vid)
-        if vid not in self.vertex_ids:
-            raise ValueError("Selecione um vértice válido.")
-        if self.status(vid) == "confirmado":
-            raise ValueError("Existe medição confirmada; use Corrigir se a posição estiver errada.")
-        row = self._suggestion_entry(vid)
-        if row is None or str(row.status) != "revisar":
-            raise ValueError("Não há sugestão pendente para rejeitar.")
-        self._change_proposal_status(vid, "rejeitada_usuario")
-        self.correct_mode = False
-        bid, image = self.slot
-        self._message = f"{bid}/{image}/{vid}: sugestão rejeitada; medição continua pendente."
-        self._select_next_actionable()
-        self._save_cursor()
+        vid = self._checked_vertex(vid)
+        proposal = self._pending_proposal(vid)
+        self.selection.reject_suggestion(self.slot[0], vid, self.slot[1], proposal)
+        self._after_action(vid, "proposta rejeitada.")
 
     def correct(self, col, row, vid=None):
-        """Grava uma medição HUMANA, inclusive quando não existia proposta."""
-        vid = str(self.selected if vid is None else vid)
-        if vid not in self.vertex_ids:
-            raise ValueError("Selecione um vértice válido.")
-        x, y = float(col), float(row)
-        if not (np.isfinite([x, y]).all() and 0 <= x < CAM.width and 0 <= y < CAM.height):
-            raise ValueError("Clique fora da área do sensor.")
+        vid = self._checked_vertex(vid)
         bid, image = self.slot
         self.selection.record_confirmed_point(
-            bid, vid, image, x, y, notes="Vértice medido/corrigido manualmente na revisão sequencial"
+            bid, vid, image, col, row, notes="Vértice medido manualmente na revisão sequencial", replace=True,
         )
-        self._change_proposal_status(vid, "corrigida_usuario")
-        self.correct_mode = False
-        self._message = f"{bid}/{image}/{vid}: coordenada corrigida e salva."
-        self._select_next_actionable()
-        self._save_cursor()
+        self._after_action(vid, "medição manual salva.")
+
+    def undo(self, vid=None):
+        vid = self._checked_vertex(vid)
+        self.selection.undo_review(self.slot[0], vid, self.slot[1])
+        self.select(vid)
+        self._message = f"Última decisão de {vid} desfeita."
 
     def next(self):
         self.correct_mode = False
         if self.index < len(self.slots) - 1:
             self.index += 1
-            self.finished = False
             self._select_first_actionable()
-            self._message = "Próxima fotografia carregada; nenhuma proposta foi aceita automaticamente."
+            self._message = "Próxima vista."
         else:
             self.finished = True
-            self._message = "Fim da fila. Revise os dados e execute a exportação."
+            self._message = "Fim da fila. Use Voltar para continuar a revisão."
         self._save_cursor()
 
     def previous(self):
         self.correct_mode = False
-        was_finished = self.finished
-        self.finished = False
-        if not was_finished:
+        if not self.finished:
             self.index = max(0, self.index - 1)
+        self.finished = False
         self._select_first_actionable()
         self._message = "Vista anterior carregada."
         self._save_cursor()
 
     def progress(self):
         plan = self.selection.plan_df()
-        selected = set(self.slots)
-        subset = plan.loc[
-            [ (str(b), str(i)) in selected for b, i in zip(plan.building_id, plan.image)]
-        ]
-        confirmed = int(subset.status.astype(str).isin(self.CONFIRMED).sum())
-        proposals = self.selection.suggestions_df()
-        subset_p = proposals.loc[
-            [ (str(b), str(i)) in selected for b, i in zip(proposals.building_id, proposals.image)]
-        ]
-        rejected = int(subset_p.status.astype(str).eq("rejeitada_usuario").sum())
-        return {"confirmed": confirmed, "target": len(subset), "rejected": rejected,
-                "position": self.index + 1, "photos": len(self.slots)}
+        suggestions = self.selection.suggestions_df()
+        slots = pd.MultiIndex.from_tuples(self.slots)
+        plan = plan.loc[pd.MultiIndex.from_frame(plan[["building_id", "image"]]).isin(slots)]
+        suggestions = suggestions.loc[pd.MultiIndex.from_frame(suggestions[["building_id", "image"]]).isin(slots)]
+        return dict(confirmed=int(plan.status.isin(CONFIRMED).sum()), target=len(plan),
+                    rejected=int(suggestions.status.eq("rejeitada_usuario").sum()),
+                    position=self.index + 1, photos=len(self.slots))
 
     def show(self):
-        """Monta o painel único no Jupyter, sem exibir várias figuras."""
-        try:
-            import ipywidgets as widgets
-            from IPython.display import display
-        except ImportError as exc:
-            raise ImportError("Instale ipywidgets e ipympl no ambiente do notebook.") from exc
+        from interface_contornos import widget_figure
+        from IPython.display import display
+        import ipywidgets as widgets
 
-        if self.widget is not None:
-            display(self.widget)
-            return self.widget
-        with plt.ioff():
-            fig, ax = plt.subplots(figsize=(9.5, 7), layout="constrained")
-        if not isinstance(fig.canvas, widgets.Widget):
-            plt.close(fig)
-            raise RuntimeError("Ative %matplotlib widget antes de abrir o revisor (ipympl).")
-        self.figure, self.axes = fig, ax
-        if hasattr(fig.canvas, "toolbar_visible"):
-            fig.canvas.toolbar_visible = "fade-in-fade-out"
+        self.figure, (self.reference_axes, self.axes) = widget_figure(columns=2)
         self._info = widgets.HTML()
         self._message_widget = widgets.HTML()
-        self._vertex = widgets.Dropdown(description="Vértice:", layout=widgets.Layout(width="360px"))
+        self._vertex = widgets.Dropdown(description="Vértice", layout=widgets.Layout(width="260px"))
         self._vertex.observe(self._on_select, names="value")
-        self._accept_button = widgets.Button(description="Aceitar", button_style="success", icon="check")
-        self._reject_button = widgets.Button(description="Rejeitar", button_style="danger", icon="times")
-        self._correct_button = widgets.Button(description="Corrigir", button_style="warning", icon="pencil")
-        self._next_button = widgets.Button(description="Avançar", button_style="primary", icon="arrow-right")
-        self._prev_button = widgets.Button(description="Voltar", icon="arrow-left")
-        self._accept_button.on_click(lambda _: self._do(self.accept))
-        self._reject_button.on_click(lambda _: self._do(self.reject))
-        self._correct_button.on_click(lambda _: self._toggle_correct())
-        self._next_button.on_click(lambda _: self._do(self.next))
-        self._prev_button.on_click(lambda _: self._do(self.previous))
+        self._accept_button = widgets.Button(description="Aceitar", button_style="success")
+        self._reject_button = widgets.Button(description="Rejeitar", button_style="danger")
+        self._correct_button = widgets.Button(description="Corrigir", button_style="warning")
+        self._undo_button = widgets.Button(description="Desfazer vértice")
+        self._next_button = widgets.Button(description="Avançar", button_style="primary")
+        self._prev_button = widgets.Button(description="Voltar")
+        close = widgets.Button(description="Fechar")
+        self._wider_crop = widgets.ToggleButton(description="Ampliar área")
+        self._wider_crop.observe(lambda _: self._render(), names="value")
+        for button, fn in (
+            (self._accept_button, self.accept), (self._reject_button, self.reject),
+            (self._correct_button, self._toggle_correct), (self._undo_button, self.undo),
+            (self._next_button, self.next), (self._prev_button, self.previous),
+        ):
+            button.on_click(lambda _, action=fn: self._do(action))
+        close.on_click(lambda _: self.selection.close_session())
         help_text = widgets.HTML(
-            "<small><b>Operação:</b> selecione V01–V04. Aceitar registra apenas o vértice selecionado. "
-            "Rejeitar descarta a <i>sugestão</i> (não a foto). Corrigir habilita um clique no canto real. "
-            "Avançar não confirma pontos pendentes. Verde = medido; laranja = sugestão; "
-            "vermelho = rejeitada; amarelo = faixa geométrica hipotética.</small>"
+            "<small>● verde: medição confirmada · × laranja: proposta · × vermelho: rejeição · "
+            "amarelo: geometria prevista para cotas hipotéticas.</small>"
         )
-        buttons = widgets.HBox([
-            self._accept_button, self._reject_button,
-            self._correct_button, self._prev_button, self._next_button
-        ])
         self.widget = widgets.VBox([
-            self._info, help_text, self._vertex, buttons, self._message_widget, fig.canvas
+            self._info, help_text,
+            widgets.HBox([self._vertex, self._accept_button, self._reject_button, self._correct_button],
+                         layout=widgets.Layout(flex_flow="row wrap")),
+            widgets.HBox([self._undo_button, self._prev_button, self._next_button, self._wider_crop, close],
+                         layout=widgets.Layout(flex_flow="row wrap")),
+            self._message_widget, self.figure.canvas,
         ])
-        self._click_id = fig.canvas.mpl_connect("button_press_event", self._on_click)
+        self._click_id = self.figure.canvas.mpl_connect("button_press_event", self._on_click)
         self._render()
         display(self.widget)
-        return self.widget
+
+    def close(self):
+        if self.widget is not None:
+            self.figure.canvas.mpl_disconnect(self._click_id)
+            plt.close(self.figure)
+            self.widget.close()
+            self.widget = None
 
     def _on_select(self, change):
-        if self._rendering or change["new"] is None:
-            return
-        self.selected = str(change["new"])
-        self.correct_mode = False
-        self._message = f"{self.selected} selecionado. Confira a marcação antes de aceitar."
-        self._render()
+        if not self._rendering and change["new"] is not None:
+            self._do(lambda: self.select(str(change["new"])))
 
     def _do(self, fn):
         try:
@@ -1213,127 +1318,95 @@ class SequentialMatchReviewer:
     def _toggle_correct(self):
         self.correct_mode = not self.correct_mode
         self._message = (
-            f"Clique na posição REAL do {self.selected} dentro do recorte."
+            f"Clique no canto {self.selected} na fotografia à direita."
             if self.correct_mode else "Correção cancelada."
         )
-        self._render()
 
     def _on_click(self, event):
-        if not self.correct_mode or not _valid_click(event, self.axes):
-            return
-        self._do(lambda: self.correct(event.xdata, event.ydata))
+        if self.correct_mode and self._target_available and _valid_click(event, self.axes):
+            self._do(lambda: self.correct(event.xdata, event.ydata))
 
     def _render(self):
-        if self.widget is None:
-            return
         from html import escape
+
         self._rendering = True
         try:
-            bid, image_id = self.slot
-            n = self.progress()
+            bid, image = self.slot
+            progress = self.progress()
             self._info.value = (
-                f"<b>{escape(bid)} · {escape(image_id)}</b> &nbsp; "
-                f"vista <b>{n['position']}/{n['photos']}</b> &nbsp; | &nbsp; "
-                f"medidas adicionais <b>{n['confirmed']}/{n['target']}</b> &nbsp; | &nbsp; "
-                f"sugestões rejeitadas <b>{n['rejected']}</b>"
+                f"<b>{escape(bid)} · {escape(image)}</b> · vista {progress['position']}/{progress['photos']} · "
+                f"medições adicionais {progress['confirmed']}/{progress['target']}"
             )
-            options = [(f"{v} — {self.status(v)}", v) for v in self.vertex_ids]
+            plan, proposals = self._current_rows()
+            options = [(f"{vid} — {self._vertex_status(vid, plan, proposals)}", vid) for vid in plan.index]
             self._vertex.options = options
-            if self.selected not in self.vertex_ids:
-                self._select_first_actionable()
             self._vertex.value = self.selected
-            state = self.status(self.selected) if self.selected else ""
-            self._accept_button.disabled = bool(self.finished or state != "proposta")
-            self._reject_button.disabled = bool(self.finished or state != "proposta")
-            self._correct_button.disabled = bool(self.finished or self.selection.jpeg_paths.get(image_id) is None)
-            self._next_button.description = "Concluir" if self.index == len(self.slots)-1 else "Avançar"
+            self._draw_current(plan, proposals)
+            has_proposal = self._vertex_status(self.selected, plan, proposals) == "proposta"
+            self._accept_button.disabled = self.finished or not has_proposal or not self._target_available
+            self._reject_button.disabled = self.finished or not has_proposal
+            self._correct_button.disabled = self.finished or not self._target_available
+            event = self.selection._decisions().get((bid, self.selected, image), {})
+            self._undo_button.disabled = self.finished or event.get("acao") in (None, "legado")
+            self._vertex.disabled = self.finished
+            self._next_button.description = "Concluir fila" if self.index == len(self.slots)-1 else "Avançar"
             self._next_button.disabled = self.finished
             self._prev_button.disabled = self.index == 0 and not self.finished
-            msg = escape(self._message)
-            suffix = " <b>(modo correção: clique na imagem)</b>" if self.correct_mode else ""
-            self._message_widget.value = f"<small>{msg}{suffix}</small>"
-            self._draw_current()
+            self._message_widget.value = f"<small>{escape(self._message)}</small>"
         finally:
             self._rendering = False
 
-    def _draw_current(self):
-        ax = self.axes
-        ax.clear()
-        bid, image_id = self.slot
-        if self.finished:
-            ax.axis("off")
-            n = self.progress()
-            ax.text(.5,.5, f"Fim da fila de revisão\n{n['confirmed']} medições confirmadas\n"
-                    "Execute a exportação do notebook 06.", ha="center", va="center",
-                    transform=ax.transAxes, fontsize=14)
-            self.figure.canvas.draw_idle()
-            return
+    def _draw_current(self, plan, proposals):
+        from interface_contornos import plot_vertices
+
         s = self.selection
-        verts = s._vertices(bid)
-        proposal = s.suggestions_df()
-        proposal = proposal.loc[proposal.building_id.astype(str).eq(bid)
-                                & proposal.image.astype(str).eq(image_id)]
-        plan = s.plan_df()
-        plan = plan.loc[plan.building_id.astype(str).eq(bid)
-                        & plan.image.astype(str).eq(image_id)
-                        & plan.status.astype(str).isin(self.CONFIRMED)]
-        coords = []
+        bid, image = self.slot
+        vertices = s._vertices(bid)
+        ref_ax, ax = self.reference_axes, self.axes
+        ref_ax.clear()
+        ax.clear()
         try:
-            anchor, _ = s._center_in(bid, image_id)
-            coords.append(np.asarray(anchor,float))
-        except (ValueError, KeyError):
-            anchor = None
-        for p in proposal.itertuples():
-            xy = np.array([p.col_suggested, p.row_suggested], dtype=float)
-            if np.isfinite(xy).all():
-                coords.append(xy)
-        for p in plan.itertuples():
-            xy = np.array([p.col_obs, p.row_obs], dtype=float)
-            if np.isfinite(xy).all():
-                coords.append(xy)
-        coords = [pt for pt in coords if np.isfinite(pt).all()]
-        if coords:
-            center = np.nanmean(np.vstack(coords), axis=0)
-        else:
-            center = np.array([CAM.width/2,CAM.height/2],float)
-        radius = int(s.settings.search_crop_radius_px)
+            s._draw_crop(ref_ax, s.ref, s.reference_bounds(bid))
+            plot_vertices(ref_ax, vertices, self.selected)
+        except (ValueError, OSError) as exc:
+            ref_ax.text(.5, .5, str(exc), ha="center", transform=ref_ax.transAxes)
+        ref_ax.set_title(f"Referência · {s.ref}")
+        confirmed = plan.loc[plan.status.isin(CONFIRMED)]
+        shown = proposals.loc[proposals.status.isin(("revisar", "rejeitada_usuario"))
+                              & ~proposals.index.isin(confirmed.index)]
+        selected = vertices.loc[vertices.vertex_id.eq(self.selected)].iloc[0]
+        band = s._vertex_epipolar_band(image, selected.col_obs, selected.row_obs)
         try:
-            s._draw_crop(ax,image_id,(
-                center[0]-radius,center[1]-radius,
-                center[0]+radius,center[1]+radius
-            ))
-        except (ValueError, FileNotFoundError) as exc:
-            ax.text(.5,.5,f"Imagem indisponível: {exc}",ha="center",va="center",transform=ax.transAxes)
-        if anchor is not None and np.isfinite(anchor).all():
-            ax.plot(anchor[0],anchor[1],"+",color="#e7ce4f",ms=12,mew=1.5)
-        for v in verts.itertuples():
-            try:
-                band = s._vertex_epipolar_band(image_id,float(v.col_obs),float(v.row_obs))
-                ax.plot(band[:,0],band[:,1],color="#e7ce4f",ls="--",lw=1,alpha=.8)
-            except ValueError:
-                pass
-        confirmed_ids = set(plan.vertex_id.astype(str))
-        for v in proposal.itertuples():
-            vid = str(v.vertex_id)
-            if vid in confirmed_ids:
-                continue
-            xy = np.array([v.col_suggested,v.row_suggested],float)
-            if not np.isfinite(xy).all():
-                continue
-            color = "#e04848" if str(v.status) == "rejeitada_usuario" else "#ffb149"
-            marker = "x"
-            ax.scatter(xy[0],xy[1],s=78 if vid==self.selected else 55,
-                       color=color,marker=marker,linewidths=1.8,zorder=7)
-            ax.annotate(vid,(xy[0],xy[1]),xytext=(5,-14),textcoords="offset points",
-                        color="white",fontsize=9,bbox={"facecolor":"black","alpha":.7})
-        for v in plan.itertuples():
-            x,y = float(v.col_obs),float(v.row_obs)
-            ax.scatter(x,y,s=80 if str(v.vertex_id)==self.selected else 55,
-                       color="#1bb999",marker="o",edgecolor="white",zorder=8)
-            ax.annotate(str(v.vertex_id),(x,y),xytext=(5,5),textcoords="offset points",
-                        color="white",fontsize=9,bbox={"facecolor":"black","alpha":.65})
-        if self.correct_mode:
-            ax.set_title(f"{bid}/{image_id} · CLIQUE no {self.selected} para medir/corrigir",fontsize=11)
-        else:
-            ax.set_title(f"{bid}/{image_id} · {self.selected}: {self.status(self.selected)}",fontsize=11)
+            anchor, _ = s._center_in(bid, image)
+        except ValueError:
+            anchor = np.full(2, np.nan)
+        positions = np.vstack((anchor, band, confirmed[["col_obs", "row_obs"]].to_numpy(),
+                              shown[["col_suggested", "row_suggested"]].to_numpy()))
+        bounded = positions[(positions[:, 0] >= 0) & (positions[:, 0] < CAM.width)
+                            & (positions[:, 1] >= 0) & (positions[:, 1] < CAM.height)]
+        center = np.array([CAM.width / 2, CAM.height / 2])
+        if not len(bounded):
+            bounded = np.asarray([np.clip(anchor, 0, [CAM.width - 1, CAM.height - 1])
+                                  if np.isfinite(anchor).all() else center])
+        radius = s.settings.search_crop_radius_px * (2 if self._wider_crop.value else 1)
+        middle = (bounded.min(axis=0) + bounded.max(axis=0)) / 2
+        lo = np.minimum(middle - radius, bounded.min(axis=0) - 30)
+        hi = np.maximum(middle + radius, bounded.max(axis=0) + 30)
+        try:
+            s._draw_crop(ax, image, (*lo, *hi))
+            self._target_available = True
+        except (ValueError, OSError) as exc:
+            self._target_available = False
+            ax.text(.5, .5, str(exc), ha="center", transform=ax.transAxes)
+        if self._target_available:
+            ax.plot(*anchor, "+", color="#f5db4c", ms=12)
+            ax.plot(*band.T, "--", color="#f5db4c", lw=1.5)
+            for vid, row in shown.iterrows():
+                color = "#ef5c5c" if row.status == "rejeitada_usuario" else "#ffb149"
+                xy = (row.col_suggested, row.row_suggested)
+                ax.plot(*xy, "x", c=color, mew=2, ms=13 if vid == self.selected else 8)
+                ax.annotate(vid, xy, xytext=(6, -7), textcoords="offset points", color="white",
+                            bbox={"facecolor": "black", "alpha": .55, "pad": 1})
+            plot_vertices(ax, confirmed.reset_index(), self.selected, connect=False)
+        ax.set_title(f"{image} · {self.selected}" + (" · clique para medir" if self.correct_mode else ""))
         self.figure.canvas.draw_idle()
