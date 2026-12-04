@@ -35,7 +35,7 @@ def load_observations(path: str | Path) -> pd.DataFrame:
     if not path.is_file():
         return pd.DataFrame(columns=COLUMNS)
 
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, float_precision="round_trip")
     missing = set(COLUMNS) - set(df.columns)
     if missing:
         raise ValueError(f"Colunas ausentes em {path}: {sorted(missing)}")
@@ -60,8 +60,8 @@ def load_observations(path: str | Path) -> pd.DataFrame:
     if df.duplicated(["image", "point_id"]).any():
         raise ValueError("Há observações duplicadas para o mesmo par fotografia/ponto.")
     if not (
-        df["col_obs"].between(0, CAM.width - 1)
-        & df["row_obs"].between(0, CAM.height - 1)
+        df["col_obs"].between(0, CAM.width, inclusive="left")
+        & df["row_obs"].between(0, CAM.height, inclusive="left")
     ).all():
         raise ValueError("Observação fora do domínio do JPEG original.")
     return df.sort_values(["image", "point_id"]).reset_index(drop=True)
@@ -93,7 +93,7 @@ def save_observation(
     updated = updated.sort_values(["image", "point_id"])
     temp_path = path.with_name(path.name + ".part")
     try:
-        updated.to_csv(temp_path, index=False, float_format="%.6f")
+        updated.to_csv(temp_path, index=False)
         temp_path.replace(path)
     finally:
         temp_path.unlink(missing_ok=True)
