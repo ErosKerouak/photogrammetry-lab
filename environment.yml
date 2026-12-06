@@ -1,9 +1,8 @@
-name: REPLACE_WITH_REPO_NAME
+name: photogrammetry
 channels:
   - conda-forge
   - defaults
 dependencies:
-  # Should be on every project
   - python==3.12.*
   - pip
   - conda-lock
@@ -13,13 +12,10 @@ dependencies:
   - matplotlib
   - jupyterlab
   - black
-  # For building latex documents
   - make
   - tectonic
-  # Project specific dependencies
-  - pooch
-  - verde
-  - harmonica
-  # Things that need to come from pip
-  - pip:
-    - black[jupyter]
+  - ipympl
+  - scikit-image
+  - shapely
+  - nbstripout
+  - opencv
