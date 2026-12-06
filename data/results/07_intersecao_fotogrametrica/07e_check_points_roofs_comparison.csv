@@ -1,0 +1,4 @@
+sample,reference,n_vertices,n_buildings,n_configurations,n_intersections,n_residuals,minimum_rays,maximum_rays,aggregation,rmse_2d_px,median_prior_sigma_z_m,pooled_empirical_sigma_px,median_max_acute_angle_deg,median_median_acute_angle_deg,median_geometric_condition,median_jacobian_condition
+check_points,external,3,0,3,3,16,3,7,pooled_residual_rmse_and_median_formal_sigma,0.5522158206100664,0.032949877853558955,0.4605798330702188,37.723502338767155,28.187812732035713,9.866342948238046,3.1285005337888045
+roofs,all_available_rays,15,3,11,15,88,4,7,pooled_residual_rmse_and_median_formal_sigma,8.084654727689832,0.034099713557119105,6.626240054939257,41.621009122473524,26.817546789015395,10.564271780655831,3.170128263985516
+roofs,eight_rays,38,5,1,38,304,8,8,pooled_residual_rmse_and_median_formal_sigma,15.518812336597952,0.027459195771172736,12.173957989553445,43.67576654370754,28.195376824515627,9.069700116864716,2.9415936411615515

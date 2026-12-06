@@ -1,0 +1,11 @@
+configuration_id,prior_sigma_z_m,variance_factor,delta_3d_m,experiment_id,sequence,n_images,shared_with_sfm,n_vertices,n_buildings,n_configurations,n_intersections,sample,reference,aggregation
+K02_015,0.05797785814595287,3.2712932658387346,0.09212573158549955,C02,B,2,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K02_025,0.11137181208213723,1.81482663113875,0.16433892529168986,C01,A,2,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K03_042,0.054448631793336394,3.4686552613991637,0.07041413685193515,C04,B,3,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K03_049,0.1020021027168532,2.8111071008774173,0.16891142298315265,C03,A,3,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K04_041,0.04601927685712033,3.614920831068705,0.046498483772450284,C06,B,4,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K04_067,0.06310295520541012,3.003496545710368,0.16926028018187755,C05,A,4,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K05_006,0.03801876726793556,3.723808845298846,0.04953138977209912,C07,B,5,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K06_002,0.032192701975485696,4.781097755776585,0.03334187966125217,C08,B,6,True,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K07_003,0.03067547540724326,4.733739494225388,0.03137617331707922,C09,B,7,False,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex
+K08_001,0.027472737922434348,4.525452473687935,,C10,B,8,False,36,5,1,36,balanced_selected_chain,eight_rays_when_distinct,equal_vertex

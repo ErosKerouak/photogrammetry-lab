@@ -1,0 +1,19 @@
+{
+  "reference_image": "I_357",
+  "inspection_z_m": 10.0,
+  "required_buildings": 5,
+  "vertex_crop_radius_px": 360,
+  "search_crop_radius_px": 560,
+  "thumbnail_max_px": 950,
+  "height_search_m": [
+    0.0,
+    20.0
+  ],
+  "min_sift_inliers": 8,
+  "max_epipolar_distance_px": 20.0,
+  "min_intersection_angle_deg": 1.0,
+  "geometric_convention": "direct",
+  "calibration": "lens correction enabled",
+  "selection_does_not_determine_roof_elevation": true,
+  "nominal_measurement_sigma_px": 0.5
+}

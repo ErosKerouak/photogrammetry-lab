@@ -1,0 +1,29 @@
+{
+  "campaign": "initial",
+  "observation_scope": "initial_three_pairs",
+  "targets": [
+    {
+      "image": "I_357",
+      "point_id": 33
+    },
+    {
+      "image": "I_357",
+      "point_id": 36
+    },
+    {
+      "image": "I_574",
+      "point_id": 33
+    }
+  ],
+  "rotation_modes": [
+    "direct",
+    "transposed"
+  ],
+  "primary_rotation": "direct",
+  "lens_correction": true,
+  "eop_fixed": true,
+  "zero_based_native_pixels": true,
+  "warning_threshold_px": 3.0,
+  "source_observations": "data/processed/02_orientacao_exterior/medidas_pontos_verificacao.csv",
+  "observation_count_used": 3
+}

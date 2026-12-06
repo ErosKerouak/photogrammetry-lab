@@ -1,0 +1,11 @@
+{
+  "execution_status": "finished",
+  "execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5",
+  "products_current": true,
+  "committed": 10371,
+  "expected": 10371,
+  "plan_version": "195901a541a80c55eb34866768fe3d451badf5ede8152d3b510c75bac6c37544",
+  "checkpoint": "data/processed/07_intersecao_fotogrametrica/.07d-checkpoints/6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5.sqlite3",
+  "previous_published_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5",
+  "manifest": "data/processed/07_intersecao_fotogrametrica/07d_reconstruction_config.json"
+}

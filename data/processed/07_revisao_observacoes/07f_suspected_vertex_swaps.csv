@@ -1,0 +1,2 @@
+building_id,vertex_id,image,other_vertex_id,original_cost_px2,swap_cost_px2,gain_pct,original_a_px,original_b_px,cross_a_px,cross_b_px,fit_rmse_a_px,fit_rmse_b_px
+E03,V03,I_574,V04,87201.06143874311,7.588021521037698,99.9912982463793,209.04198858364646,208.57254960262085,1.1913771157533048,2.483675117461427,1.5582379735258867,1.5441426588477754

@@ -1,0 +1,10 @@
+x,y,n,r,classificacao
+col_normalizada,delta_col_px,16,-0.12371004025221949,exploratoria
+col_normalizada,delta_row_px,16,-0.2774526848533738,exploratoria
+col_normalizada,error_2d_px,16,-0.14012940319344053,exploratoria
+row_normalizada,delta_col_px,16,-0.044576211964570935,exploratoria
+row_normalizada,delta_row_px,16,-0.08558565545020186,exploratoria
+row_normalizada,error_2d_px,16,-0.144934855910261,exploratoria
+distancia_borda_frac,delta_col_px,16,0.005624911444329149,exploratoria
+distancia_borda_frac,delta_row_px,16,0.21737598115011383,exploratoria
+distancia_borda_frac,error_2d_px,16,0.08747148942182581,exploratoria

@@ -1,0 +1,4 @@
+point_id,photo_count,coordinate_count,expected_dof,images
+33,7,14,11,I_264 I_265 I_266 I_356 I_357 I_358 I_574
+35,6,12,9,I_264 I_265 I_357 I_358 I_574 I_575
+36,3,6,3,I_356 I_357 I_358

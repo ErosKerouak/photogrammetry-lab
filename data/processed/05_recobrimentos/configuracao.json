@@ -1,0 +1,31 @@
+{
+  "rotation_mode": "direct",
+  "lens_correction": true,
+  "z_ref_m": 3.0,
+  "z_levels_m": [
+    0.0,
+    3.0,
+    10.0,
+    20.0,
+    40.0
+  ],
+  "z_candidate_m": [
+    0.0,
+    3.0,
+    10.0,
+    20.0
+  ],
+  "margin_m": 10.0,
+  "grid_step_m": 5.0,
+  "samples_per_side": 80,
+  "coordinate_reference": "local XY in meters; CRS unspecified",
+  "observational_validation": "Notebooks 03 and 04; not recomputed here",
+  "limitations": "Horizontal plane projections; no DEM, building heights or occlusions",
+  "reference_common_area_m2": 34740.86870548091,
+  "candidate_intersection_area_m2": 29366.71188244933,
+  "triage_area_m2": 22797.276033315804,
+  "geometry_checks_passed": 24,
+  "results_dir": "data/results/05_recobrimentos",
+  "figures_dir": "paper/figures",
+  "variables_dir": "paper/variables"
+}

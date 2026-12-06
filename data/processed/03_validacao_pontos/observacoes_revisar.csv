@@ -1,0 +1,1 @@
+mode,image,point_id,col_pred,row_pred,inside,col_obs,row_obs,delta_col_px,delta_row_px,error_two_d_px,review_reason

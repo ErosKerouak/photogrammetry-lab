@@ -1,0 +1,46 @@
+{
+  "building_id": "E01",
+  "vertex_id": "V01",
+  "image_ids": [
+    "I_264",
+    "I_265",
+    "I_266",
+    "I_356",
+    "I_357",
+    "I_358",
+    "I_574",
+    "I_575"
+  ],
+  "adjustment": {
+    "sigma_px": 0.5,
+    "finite_difference_step_m": 0.001,
+    "parameter_tolerance_m": 1e-06,
+    "objective_relative_tolerance": 1e-10,
+    "optimality_tolerance_px": 1e-06,
+    "max_iterations": 30,
+    "max_backtracks": 12,
+    "condition_limit": 8192.0
+  },
+  "projection_mode": "direct",
+  "distortion_enabled": true,
+  "eop_fixed": true,
+  "iop_fixed": true,
+  "independent_observations": true,
+  "homoscedastic_observations": true,
+  "parameter_count": 3,
+  "degrees_of_freedom": 13,
+  "convergence_status": "converged",
+  "convergence_reason": "Proposta integral, estacionariedade e variação do objetivo dentro das tolerâncias.",
+  "accepted_iterations": 1,
+  "global_significance": 0.05,
+  "seeds": {
+    "linear_ray_perturbations": 7004,
+    "synthetic_noise": 7005,
+    "monte_carlo": 7006
+  },
+  "monte_carlo_enabled": true,
+  "monte_carlo_trials": 200,
+  "monte_carlo_converged": 200,
+  "monte_carlo_failures": 0,
+  "global_test_status": "rejeitado"
+}

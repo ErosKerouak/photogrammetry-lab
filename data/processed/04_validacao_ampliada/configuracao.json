@@ -1,0 +1,23 @@
+{
+  "notebook": "04-validacao_ampliada.ipynb",
+  "observation_source": "data/processed/02_orientacao_exterior/medidas_pontos_verificacao.csv",
+  "eop_source": "data/raw/Pa_exte_trabalho.txt",
+  "camera_source": "code/fotogrametria.py",
+  "modes": [
+    "direct",
+    "transposed"
+  ],
+  "primary_mode": "direct",
+  "eop_fixed": true,
+  "lens_correction": true,
+  "image_pixel_origin": "zero_based",
+  "region_thresholds_fraction_of_min_dimension": [
+    0.1,
+    0.25
+  ],
+  "warning_threshold_px": 3.0,
+  "nominal_sigma_image_coordinate_px": 0.5,
+  "observation_total": 16,
+  "observations_source_is_manual": true,
+  "missing_measurements_are_not_imputed": true
+}
