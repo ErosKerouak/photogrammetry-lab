@@ -13,6 +13,24 @@ DIAGNOSTIC_COLUMNS = [
 ]
 
 
+def ray_pair_geometry(center_a, direction_a, center_b, direction_b, min_angle_deg):
+    """Devolve abertura orientada, abertura aguda, aptidão e distância entre retas."""
+    cross = np.linalg.norm(np.cross(direction_a, direction_b))
+    dot = direction_a @ direction_b
+    angle = float(np.degrees(np.arctan2(cross, dot)))
+    acute_angle = float(np.degrees(np.arctan2(cross, abs(dot))))
+    if acute_angle < min_angle_deg:
+        return angle, acute_angle, False, np.nan
+    distances, _, rank, _ = np.linalg.lstsq(
+        np.column_stack((direction_a, -direction_b)), center_b - center_a, rcond=None,
+    )
+    if rank != 2 or not np.all(distances > 0):
+        return angle, acute_angle, False, np.nan
+    miss = float(np.linalg.norm(center_a + distances[0] * direction_a
+                                - center_b - distances[1] * direction_b))
+    return angle, acute_angle, True, miss
+
+
 def ray_diagnostics(eop, vertices, confirmed, min_angle_deg):
     """Conta pares com abertura suficiente e ponto de aproximação à frente das câmeras.
 
@@ -33,14 +51,9 @@ def ray_diagnostics(eop, vertices, confirmed, min_angle_deg):
         for a, b in combinations(rays, 2):
             ca, ra = rays[a]
             cb, rb = rays[b]
-            # Ângulo agudo entre as retas: 0° também detecta raios antiparalelos.
-            angle = float(np.degrees(np.arctan2(np.linalg.norm(np.cross(ra, rb)), abs(ra @ rb))))
+            _, angle, pair_is_adequate, miss = ray_pair_geometry(ca, ra, cb, rb, min_angle_deg)
             angles.append(angle)
-            if angle < min_angle_deg:
-                continue
-            distances, _, rank, _ = np.linalg.lstsq(np.column_stack((ra, -rb)), cb - ca, rcond=None)
-            if rank == 2 and np.all(distances > 0):
-                miss = float(np.linalg.norm(ca + distances[0] * ra - cb - distances[1] * rb))
+            if pair_is_adequate:
                 adequate.append((angle, a, b, miss))
         best_angle, first, second, miss = max(adequate, default=(np.nan, "", "", np.nan))
         if len(rays) < 2:
