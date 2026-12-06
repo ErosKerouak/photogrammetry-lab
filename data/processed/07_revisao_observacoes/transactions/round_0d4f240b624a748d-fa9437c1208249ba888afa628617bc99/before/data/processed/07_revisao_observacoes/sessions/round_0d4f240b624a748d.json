@@ -1,0 +1,492 @@
+{
+  "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+  "cursor": "E05:V08:I_358",
+  "events": [
+    {
+      "type": "proposal",
+      "event_id": "195fc56a468947b894151f5e55b313d4",
+      "task_id": "E03:V03:I_574:V04",
+      "timestamp": "2026-12-06T14:28:43+00:00",
+      "action": "swap",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Inversão da identificação dos vértices confirmada mediante inspeção visual das feições homólogas.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E03",
+          "vertex_id": "V03",
+          "image": "I_574",
+          "previous": {
+            "col_obs": 10353.236924472256,
+            "row_obs": 4802.636563378124,
+            "status": "medido_revisado",
+            "origem": "manual"
+          },
+          "new": {
+            "col_obs": 10165.508024514089,
+            "row_obs": 4890.807067696298,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        },
+        {
+          "building_id": "E03",
+          "vertex_id": "V04",
+          "image": "I_574",
+          "previous": {
+            "col_obs": 10165.508024514089,
+            "row_obs": 4890.807067696298,
+            "status": "medido_revisado",
+            "origem": "manual"
+          },
+          "new": {
+            "col_obs": 10353.236924472256,
+            "row_obs": 4802.636563378124,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 1,
+        "building_id": "E03",
+        "vertex_id": "V03",
+        "image": "I_574",
+        "other_vertex_id": "V04",
+        "category": "swap",
+        "reason": "Associação cruzada consistente nas duas previsões excluídas.",
+        "prediction_error_px": 209.04198858364646,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": 1.5582379735258867,
+        "vertex_ssr_fraction": null,
+        "shared_impact": null,
+        "unlocks_contours": null,
+        "unlocks_eight": null,
+        "unlocks_intersections": null
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "6c71d35614b24836858c199cf62e05ef",
+      "task_id": "E02:V01:I_356",
+      "timestamp": "2026-12-06T14:29:37+00:00",
+      "action": "correct",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Vértice remensurado manualmente após identificação de uma imprecisão na medição original.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E02",
+          "vertex_id": "V01",
+          "image": "I_356",
+          "previous": {
+            "col_obs": 8023.770463147769,
+            "row_obs": 758.3796526446926,
+            "status": "medido_revisado",
+            "origem": "manual"
+          },
+          "new": {
+            "col_obs": 8023.634804820414,
+            "row_obs": 736.0773322132449,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 2,
+        "building_id": "E02",
+        "vertex_id": "V01",
+        "image": "I_356",
+        "other_vertex_id": null,
+        "category": "severe",
+        "reason": "Discrepância excluída elevada com redundância e RMSE remanescente baixo.",
+        "prediction_error_px": 22.305938306154317,
+        "mahalanobis_sq": 1686.6618559166925,
+        "reference_residual_px": 18.93269486410365,
+        "influence_3d_m": 0.22258564164250788,
+        "remaining_rmse_px": 1.2787942157789889,
+        "vertex_ssr_fraction": 0.005484870070984854,
+        "shared_impact": 3.0,
+        "unlocks_contours": null,
+        "unlocks_eight": null,
+        "unlocks_intersections": null
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "72cc0160335745308668e9a71f28177d",
+      "task_id": "E04:V06:I_575",
+      "timestamp": "2026-12-06T14:30:08+00:00",
+      "action": "unidentifiable",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Identificação inequívoca da feição homóloga impossibilitada pelas condições de visibilidade na fotografia.",
+      "visual_confirmed": true,
+      "changes_pixels": false,
+      "observations": [
+        {
+          "building_id": "E04",
+          "vertex_id": "V06",
+          "image": "I_575",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": null,
+            "row_obs": null,
+            "origem": "",
+            "status": "pendente"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 3,
+        "building_id": "E04",
+        "vertex_id": "V06",
+        "image": "I_575",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 3.0,
+        "unlocks_contours": 1.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 31.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "ddf02e09163f4fcbb2f4921fba06f5cb",
+      "task_id": "E02:V14:I_266",
+      "timestamp": "2026-12-06T14:31:07+00:00",
+      "action": "defer",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Ambiguidade na identificação da feição homóloga, necessitando de análise complementar antes da tomada de decisão.",
+      "visual_confirmed": true,
+      "changes_pixels": false,
+      "observations": [
+        {
+          "building_id": "E02",
+          "vertex_id": "V14",
+          "image": "I_266",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": null,
+            "row_obs": null,
+            "origem": "",
+            "status": "pendente"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 4,
+        "building_id": "E02",
+        "vertex_id": "V14",
+        "image": "I_266",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 5.0,
+        "unlocks_contours": 1.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 63.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "c8e88ddeaa89452a98aa3b9bba456212",
+      "task_id": "E04:V06:I_356",
+      "timestamp": "2026-12-06T14:31:28+00:00",
+      "action": "unidentifiable",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Identificação inequívoca da feição homóloga impossibilitada pelas condições de visibilidade na fotografia.",
+      "visual_confirmed": true,
+      "changes_pixels": false,
+      "observations": [
+        {
+          "building_id": "E04",
+          "vertex_id": "V06",
+          "image": "I_356",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": null,
+            "row_obs": null,
+            "origem": "",
+            "status": "pendente"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 5,
+        "building_id": "E04",
+        "vertex_id": "V06",
+        "image": "I_356",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 3.0,
+        "unlocks_contours": 1.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 31.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "3c0dd1215370429f9c29475799726ee0",
+      "task_id": "E05:V15:I_574",
+      "timestamp": "2026-12-06T14:32:11+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V15",
+          "image": "I_574",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 9492.776586620095,
+            "row_obs": 2941.7944839394368,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 6,
+        "building_id": "E05",
+        "vertex_id": "V15",
+        "image": "I_574",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 4.0,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": true,
+        "unlocks_intersections": 127.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "de9a979b590e455a80985f9392b2959b",
+      "task_id": "E02:V05:I_264",
+      "timestamp": "2026-12-06T14:32:42+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E02",
+          "vertex_id": "V05",
+          "image": "I_264",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 9660.161535869105,
+            "row_obs": 2009.6656730137972,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 7,
+        "building_id": "E02",
+        "vertex_id": "V05",
+        "image": "I_264",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 2.0,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": true,
+        "unlocks_intersections": 127.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "c125fd45c75746219d5dfc03cfc2164c",
+      "task_id": "E02:V06:I_264",
+      "timestamp": "2026-12-06T14:33:22+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E02",
+          "vertex_id": "V06",
+          "image": "I_264",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 9657.142430255233,
+            "row_obs": 2011.5324730686937,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 8,
+        "building_id": "E02",
+        "vertex_id": "V06",
+        "image": "I_264",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 2.0,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": true,
+        "unlocks_intersections": 127.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    },
+    {
+      "type": "proposal",
+      "event_id": "8f8d4cea75324e7b8f9648c043551193",
+      "task_id": "E05:V07:I_358",
+      "timestamp": "2026-12-06T14:34:10+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V07",
+          "image": "I_358",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 9055.608690410983,
+            "row_obs": 5735.942145385427,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 9,
+        "building_id": "E05",
+        "vertex_id": "V07",
+        "image": "I_358",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 1.0,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": true,
+        "unlocks_intersections": 127.0
+      },
+      "round_id": "round_0d4f240b624a748d",
+      "analysis_id": "0d4f240b624a748dc6f431a29bd2ec1c507e187f91d367c6fef6e96c8463ce7d",
+      "reconstruction_execution_id": "6d6f0b96c9a098f26dabcf3289f81c874e252eb9c9a5cf7ec572fe55b3150ab5"
+    }
+  ],
+  "closed": false
+}

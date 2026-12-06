@@ -1,0 +1,11 @@
+experiment_id,before,after,composition_changed,comparison_status,researcher,reason,criterion,plan_version,round_before,round_after
+C01,I_357 I_575,I_356 I_575,True,researcher_justification_required,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C02,I_265 I_357,I_264 I_357,True,researcher_justification_required,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C03,I_356 I_357 I_575,I_356 I_357 I_575,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C04,I_264 I_265 I_357,I_264 I_265 I_357,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C05,I_265 I_356 I_357 I_575,I_264 I_356 I_357 I_575,True,researcher_justification_required,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C06,I_264 I_265 I_357 I_575,I_264 I_265 I_356 I_357,True,researcher_justification_required,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C07,I_264 I_265 I_356 I_357 I_575,I_264 I_265 I_356 I_357 I_575,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C08,I_264 I_265 I_356 I_357 I_358 I_575,I_264 I_265 I_356 I_357 I_358 I_575,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C09,I_264 I_265 I_266 I_356 I_357 I_358 I_575,I_264 I_265 I_266 I_356 I_357 I_358 I_575,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e
+C10,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,False,equivalent_composition,,,,,round_dd669f05311efbcb,round_2e6116a7205f813e

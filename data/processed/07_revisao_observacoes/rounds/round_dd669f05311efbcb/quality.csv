@@ -1,0 +1,2 @@
+buildings,vertices,confirmed,pending,executed,converged,failed,convergence_rate,tests,rejected,contours_closed,contours_planned,configurations_complete,shared_complete,shared_configurations,eight_ray_vertices,reference_rmse_px,median_vertex_rmse_px,median_variance_factor,held_out_valid,pending_predictions_valid,swap_hypotheses,severe,queued,geometry_blocked,unassessed,pending_shared
+5,50,380,20,10786,10650,136,0.9873910624884109,10650,6882,542,1235,0,0,8,42,4.343245732830854,1.5806569982888972,6.168602334179939,372,20,0,0,48,0,8,16

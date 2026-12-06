@@ -1,8 +1,8 @@
 sample,n_vertices,n_buildings,n_configurations,n_intersections,aggregation,reference,scope,executed,valid,numerical_failures,missing,geometry_blocked,approved_references,paired_definitions,vertex_pairs,available_tests,rejected_tests,review_observations,contours_total,contours_closed
-universe,53,5,247,13091,inventory,none,sample_counts,,,,,,,,,,,,,
-common,38,5,247,9265,inventory,none,sample_counts,,,,,,,,,,,,,
-extended,53,5,247,10238,inventory,none,sample_counts,,,,,,,,,,,,,
-selected,53,5,10,439,inventory,none,sample_counts,,,,,,,,,,,,,
-balanced,14,5,247,3458,inventory,none,sample_counts,,,,,,,,,,,,,
-balanced_by_count,38,5,247,6178,inventory,none,sample_counts,,,,,,,,,,,,,
-universe,53,5,247,13091,counts,none,execution,10371.0,10238.0,133.0,2720.0,0.0,53.0,19.0,716.0,10238.0,6666.0,314.0,1235.0,488.0
+universe,50,5,247,12350,inventory,none,sample_counts,,,,,,,,,,,,,
+common,43,5,247,10492,inventory,none,sample_counts,,,,,,,,,,,,,
+extended,50,5,247,10808,inventory,none,sample_counts,,,,,,,,,,,,,
+selected,50,5,10,452,inventory,none,sample_counts,,,,,,,,,,,,,
+balanced,18,5,247,4446,inventory,none,sample_counts,,,,,,,,,,,,,
+balanced_by_count,43,5,247,7179,inventory,none,sample_counts,,,,,,,,,,,,,
+universe,50,5,247,12350,counts,none,execution,10944.0,10808.0,136.0,1406.0,0.0,50.0,19.0,794.0,10808.0,7033.0,303.0,1235.0,547.0

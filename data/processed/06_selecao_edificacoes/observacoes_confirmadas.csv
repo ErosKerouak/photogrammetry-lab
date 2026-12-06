@@ -34,7 +34,7 @@ E01,V04,I_575,8291.013650437957,5779.687461310495,medido_revisado,Vértice medid
 E02,V01,I_264,9786.356232416745,1805.6383167784215,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V01,I_265,11246.882268074358,4311.207226542234,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V01,I_266,9916.763177713787,7308.378549569439,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V01,I_356,8023.770463147769,758.3796526446926,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E02,V01,I_356,8023.634804820414,736.0773322132449,medido_revisado,Vértice remensurado manualmente após identificação de uma imprecisão na medição original.,manual
 E02,V01,I_357,8068.657175078675,3358.5215463827185,medido,,referencia
 E02,V01,I_358,7829.62481093838,5538.329196516972,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V01,I_574,9503.280258230676,2000.4173562658684,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -63,6 +63,7 @@ E02,V04,I_357,8157.865692978002,3216.049173405436,medido,,referencia
 E02,V04,I_358,7917.658734555745,5394.411653347731,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V04,I_574,9657.995241841927,2059.9433679149147,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V04,I_575,9234.588149194604,4258.0396384408305,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E02,V05,I_264,9660.161535869105,2009.6656730137972,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E02,V05,I_265,11111.742421448016,4528.370136503157,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V05,I_266,9795.399909988095,7518.344941756976,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V05,I_356,8194.361931980831,547.8762084220027,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -70,6 +71,7 @@ E02,V05,I_357,8201.533945828496,3193.0783984711484,medido,,referencia
 E02,V05,I_358,7971.492209616561,5366.207042868501,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V05,I_574,9711.829730975825,2134.1312493491637,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V05,I_575,9286.894176263684,4329.897923232576,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E02,V06,I_264,9657.142430255233,2011.5324730686937,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E02,V06,I_265,11102.084641194979,4518.9763493132705,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V06,I_266,9781.534199476551,7502.704906299918,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V06,I_356,8198.85850526376,553.3525985588898,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -109,28 +111,6 @@ E02,V10,I_357,8436.167639913258,3285.254349360058,medido,,referencia
 E02,V10,I_358,8196.47911053764,5456.115736947479,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V10,I_574,9633.084703044051,2348.0792895760383,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V10,I_575,9206.340361657842,4538.572376446771,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E02,V11,I_264,9562.952296935775,1846.6699312039345,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_265,11014.39050694844,4375.925892669573,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_266,9705.165250436394,7387.719355150246,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_356,8285.81869789162,708.1834626508894,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_357,8332.731189075865,3338.6452168170686,medido,,referencia
-E02,V11,I_358,8086.249548949566,5522.741613668515,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_574,9576.97392921754,2230.7766821789637,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V11,I_575,9154.947836730726,4434.366565172133,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_264,9605.124084387355,1818.973611324147,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_265,11056.237861793295,4342.945711058118,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_266,9744.124506482829,7353.899373243543,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_356,8240.16172578343,732.2752969610801,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_357,8285.824387872886,3367.054183142134,medido,,referencia
-E02,V12,I_358,8045.409150748802,5548.397672376899,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_574,9548.968050034537,2188.885041324924,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V12,I_575,9125.70862599205,4393.936645494897,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V13,I_266,9725.5158237461,7334.766630881909,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V13,I_356,8214.839713303825,761.0019605705049,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V13,I_357,8266.182514096623,3375.5306291445213,medido,,referencia
-E02,V13,I_358,8023.244321196571,5541.508448458633,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E02,V13,I_574,9518.364963770633,2203.5608422758787,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E02,V13,I_575,9092.52598237331,4395.089648627891,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E02,V14,I_264,9730.51714817588,1725.7544305094636,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V14,I_265,11190.98842931436,4234.414825198541,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E02,V14,I_356,8059.1519404833625,821.8208263737356,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -159,7 +139,7 @@ E03,V03,I_266,7088.542162354322,8101.903478151766,medido_revisado,Vértice medid
 E03,V03,I_356,10983.684725005893,587.0368291408863,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E03,V03,I_357,11051.62664718806,3176.9402211019733,medido,,referencia
 E03,V03,I_358,10793.604946268993,5300.264844092723,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E03,V03,I_574,10353.236924472256,4802.636563378124,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E03,V03,I_574,10165.508024514089,4890.807067696298,medido_revisado,Inversão da identificação dos vértices confirmada mediante inspeção visual das feições homólogas.,manual
 E03,V03,I_575,9682.875267264342,7011.01705835144,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E03,V04,I_264,6959.113503377119,2662.5947688793885,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E03,V04,I_265,8303.356347362795,5262.9176436960415,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -167,7 +147,7 @@ E03,V04,I_266,7183.945586519915,8291.723533981542,medido_revisado,Vértice medid
 E03,V04,I_356,10925.914367523583,377.48700847812114,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E03,V04,I_357,10992.711995849968,2962.8059618910283,medido,,referencia
 E03,V04,I_358,10736.57663731826,5090.745768017166,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E03,V04,I_574,10165.508024514089,4890.807067696298,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E03,V04,I_574,10353.236924472256,4802.636563378124,medido_revisado,Inversão da identificação dos vértices confirmada mediante inspeção visual das feições homólogas.,manual
 E03,V04,I_575,9864.302316113046,6920.141519033044,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V01,I_264,6936.8681776072235,781.2074539338656,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V01,I_265,8244.72425727836,3349.780308007405,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -275,6 +255,7 @@ E05,V07,I_265,9883.174653260086,4316.7069764814,medido_revisado,Vértice medido 
 E05,V07,I_266,8664.900795022835,7323.13581793623,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V07,I_356,9247.822788144298,1004.5215514756408,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E05,V07,I_357,9299.913049831826,3598.9608725618095,medido,,referencia
+E05,V07,I_358,9055.608690410983,5735.942145385427,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V07,I_574,9461.013291212392,3269.5506455384884,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V07,I_575,9025.558192080915,5425.576162897841,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V08,I_264,8507.314666947887,1798.3139014467968,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -313,8 +294,10 @@ E05,V12,I_575,8924.698306183554,5275.431822122185,medido_revisado,Vértice medid
 E05,V13,I_264,8701.28559346997,1643.8510269224203,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E05,V13,I_265,10093.110807624109,4160.428734742694,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E05,V13,I_266,8857.380978597737,7169.2500996396675,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V13,I_356,9028.621510228753,1115.9705104945908,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V13,I_357,9078.755230823972,3712.229376337247,medido,,referencia
 E05,V13,I_358,8835.784243512207,5857.151181493283,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
+E05,V13,I_574,9315.799392369945,3071.405868906967,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V13,I_575,8890.316857919814,5233.752204458168,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V14,I_264,8782.937249019547,1758.3215685892399,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V14,I_265,10180.375701288725,4276.500154027223,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -330,9 +313,12 @@ E05,V15,I_266,8987.988205962372,7343.032010100131,medido_revisado,Vértice medid
 E05,V15,I_356,8924.027585625503,912.1634025590138,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V15,I_357,8977.464380020783,3506.885084942911,medido,,referencia
 E05,V15,I_358,8737.57130060464,5653.16787848633,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V15,I_574,9492.776586620095,2941.7944839394368,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V15,I_575,9063.237926020103,5105.946339774957,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V16,I_264,8806.899926277749,1851.1809365546078,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V16,I_265,10203.391223323733,4370.130811224775,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V16,I_266,8963.428886499745,7370.037618411996,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V16,I_356,8955.912276435012,892.3931750615629,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V16,I_357,9007.443851432376,3491.9876344747613,medido,,referencia
 E05,V16,I_358,8762.092527154748,5635.018809718696,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V16,I_574,9516.1472431036,2964.1292289556363,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -365,15 +351,19 @@ E05,V20,I_357,9185.74543273362,3449.4839244888058,medido,,referencia
 E05,V20,I_358,8941.84361093094,5602.8892555951215,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V20,I_574,9599.04291113961,3109.4157318496286,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V20,I_575,9162.872727183865,5279.936941463484,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V21,I_264,8574.214343204836,1969.075963670816,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V21,I_265,9973.63729767041,4501.103802633728,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V21,I_266,8752.269128818203,7505.919227978872,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V21,I_356,9203.14841813191,807.3916736655502,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V21,I_357,9252.10662442752,3412.177069424042,medido,,referencia
 E05,V21,I_358,9016.67363730462,5552.53488784507,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V21,I_574,9641.482382907772,3181.994664448836,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V21,I_575,9202.356489825484,5342.201393584787,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V22,I_264,8596.277754793553,2000.5090968709374,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V22,I_265,9987.727843472449,4528.572755391494,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
+E05,V22,I_356,9184.330443850049,782.2595626647476,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V22,I_357,9235.144371689805,3379.8584043405976,medido,,referencia
+E05,V22,I_574,9660.954973398733,3174.4175164347935,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V22,I_575,9224.910729203704,5330.791662613498,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V23,I_264,8662.509591345515,2096.9923098220324,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V23,I_265,10057.84619990517,4624.318527368585,medido_revisado,Vértice medido manualmente na revisão sequencial,manual

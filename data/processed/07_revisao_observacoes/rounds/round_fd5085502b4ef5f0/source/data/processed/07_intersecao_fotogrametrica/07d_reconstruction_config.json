@@ -1,0 +1,1831 @@
+{
+  "execution_status": "finished",
+  "products_current": true,
+  "execution_id": "6d3d9d4c968fa3d18e34942a591a110a81c9b688de5c032436ca9ef88b51e628",
+  "plan_version": "650a03c130898901440fa7efd9db60849e67b9339f8b492ff39c7cb9df2fac6f",
+  "notebook": "code/07d-reconstrucao_telhados.ipynb",
+  "notebook_source_sha256": "f716b75a9b84022a7594e1373d8e5538cbf365ccb37f47d44b4257c4eeee23a6",
+  "previous_published_execution_id": "d894538c069b7121ee76a93b324498046b789df6573b6ccb36a0dc71b522c1ed",
+  "checkpoint": "data/processed/07_intersecao_fotogrametrica/.07d-checkpoints/6d3d9d4c968fa3d18e34942a591a110a81c9b688de5c032436ca9ef88b51e628.sqlite3",
+  "checkpoint_bytes": 46428160,
+  "checkpoint_chunk_size": 128,
+  "parameters": {
+    "checkpoint_schema": 1,
+    "plan_version": "650a03c130898901440fa7efd9db60849e67b9339f8b492ff39c7cb9df2fac6f",
+    "planning_hashes": {
+      "data/processed/07_intersecao_fotogrametrica/07c_image_configurations.csv": "86d3e6c540af769d7af8a5ef4d861d818f2c833b5cf9fd3eeb06ace3d58403a0",
+      "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv": "347fa3cc3a00a48348a2148a6489fbe1d7a69ff1a49473653a6e79d2c763d699",
+      "data/processed/07_intersecao_fotogrametrica/07c_vertex_configuration_inventory.csv": "b4cb12be998266e5458b852164f32df88b6cebae06c2966a08d11860c34837a9",
+      "data/processed/07_intersecao_fotogrametrica/07c_intersection_plan.csv": "5b79080e83cde5bf3ce1e4f6d1f7ea748fe0307c73a39ef8f02ccb62ff3a64e8",
+      "data/processed/07_intersecao_fotogrametrica/07c_vertex_reference_plan.csv": "02cfe4635d41559cb4ccb18485ccc655eb7602169322743989ba388778c3f6bc",
+      "data/results/07_intersecao_fotogrametrica/07c_configuration_summary.csv": "2ac157e5e75dcbba7654be2765ab62984bfbf818d181cbc8a47a5b3e19976752",
+      "data/results/07_intersecao_fotogrametrica/07c_selected_configurations.csv": "99e19d2d46bd0622df8d71b212c8a05d05b91efa5d90143826d592306a58a8c3",
+      "data/results/07_intersecao_fotogrametrica/07c_nested_sequences.csv": "a99f87584a19db63547adc2cf6d067d8a377fdd1c9c40d86c9f9bbe053f54537",
+      "data/results/07_intersecao_fotogrametrica/07c_building_completeness.csv": "69b61e1601617cc14652f0ce2e76c1e81fd6528056f1bfa4d41faaa86f07c77c",
+      "data/results/07_intersecao_fotogrametrica/07c_pending_observation_priority.csv": "9c746c89f12a9878cbc38af880f3be87844f62f86e2e4735608da8882dd938c4",
+      "data/processed/07_intersecao_fotogrametrica/07c_experiment_config.json": "84aa026572dc74f01cab6dcc411cf38f1b7707d45aee3715925fafbb40177e3e"
+    },
+    "source_inputs": {
+      "eop": {
+        "path": "data/raw/Pa_exte_trabalho.txt",
+        "sha256": "1b3a1a4310208cbb685b8a6a238706ad29cb588fba7622fa5a6bce45b21c0bce"
+      },
+      "coverage_settings": {
+        "path": "data/processed/05_recobrimentos/configuracao.json",
+        "sha256": "e6cc5dea471ff57ba457a6a56ced37b531c8bd2030c7784e032475e6640e8b18"
+      },
+      "selection_settings": {
+        "path": "data/processed/06_selecao_edificacoes/configuracao.json",
+        "sha256": "4b82b8baaf4386bd4df69a20dffbbdf695bd9fc8b6c914b4faee5f3279de51bc"
+      },
+      "buildings": {
+        "path": "data/processed/06_selecao_edificacoes/edificacoes_candidatas.csv",
+        "sha256": "3fc44aef34ed344e3f23db3fdc624848db4cb30f24c44ed52924e1cb2cb41065"
+      },
+      "vertices": {
+        "path": "data/processed/06_selecao_edificacoes/vertices_referencia.csv",
+        "sha256": "b3d62ded5d1bff84da2eaf327fd2f67e047da50da34dc6ff7b21fbc62766dfa0"
+      },
+      "visibility": {
+        "path": "data/processed/06_selecao_edificacoes/visibilidade_edificacoes.csv",
+        "sha256": "efe46635f9e00245ae68c46a18be28d181f2b263e736988aa92e73db6fcd6189"
+      },
+      "measurement_plan": {
+        "path": "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv",
+        "sha256": "04f5fa798dbf45fddc853459c1c3aa262ec544688fb1afcfd96a2aade33298b8"
+      },
+      "confirmed": {
+        "path": "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv",
+        "sha256": "f98060831dcc5dbd3a7a14053a33efafb0f28ba5d04bf3c09c298fd708d1c873"
+      },
+      "approved": {
+        "path": "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv",
+        "sha256": "5e702be8fefddfd22de8c8b2068c9877981fccb37cf9b3521fabc10329d5778a"
+      },
+      "readiness": {
+        "path": "data/results/06_selecao_edificacoes/prontidao_intersecao.csv",
+        "sha256": "fe3c4be0eb38c3090d50e69ea54ef7a64b3a01cf767ca6f2e3568643a74d8214"
+      },
+      "selection_summary": {
+        "path": "data/results/06_selecao_edificacoes/resumo_selecao.csv",
+        "sha256": "5e702be8fefddfd22de8c8b2068c9877981fccb37cf9b3521fabc10329d5778a"
+      },
+      "fotogrametria": {
+        "path": "code/fotogrametria.py",
+        "sha256": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed"
+      },
+      "dados_selecao": {
+        "path": "code/dados_selecao.py",
+        "sha256": "27d3964c4770c9fb6df487282af215b725b0ae76c5e1e18491c22592c9a0a660"
+      },
+      "intersecao_fotogrametrica": {
+        "path": "code/intersecao_fotogrametrica.py",
+        "sha256": "760bebaec5e1da789000d058e6b0b8608601a71fef9cd071a0924481f9e4ce56"
+      },
+      "prontidao_intersecao": {
+        "path": "code/prontidao_intersecao.py",
+        "sha256": "ed26269a5a25a08d4e35450c208492666fc5c3da2b707f2ef0e9da7191dce6e5"
+      },
+      "recobrimentos": {
+        "path": "code/recobrimentos.py",
+        "sha256": "57d87678d8349e365228f762eaf2e6243dac93bd4cacf393b74fed464f40a7b6"
+      },
+      "reference_footprints": {
+        "path": "data/processed/05_recobrimentos/pegadas_wkt.csv",
+        "sha256": "dd7c8cbc96c91d110b5a309d9ab4139337b8e051e514829ad9c1b82dcdcd5c73"
+      },
+      "reference_common": {
+        "path": "data/processed/05_recobrimentos/regiao_comum_zref.wkt",
+        "sha256": "4437d4b5ce152ecf7435a06d6bdb7f391bb58e953b8cba244a9a843143a869e7"
+      },
+      "robust_zone": {
+        "path": "data/processed/05_recobrimentos/zona_triagem_cotas.wkt",
+        "sha256": "68c878626483fd094b2b7622dd3ed9c7f6ca63aeac1a401c9ededa0eb72c6591"
+      },
+      "margin_zone": {
+        "path": "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt",
+        "sha256": "1411eaa9ecbf5757adf7e267d4d120638c310b182b531001e960f64428907e31"
+      },
+      "footprint_summary": {
+        "path": "data/results/05_recobrimentos/pegadas_resumo.csv",
+        "sha256": "dd600b8e6448729de834804c8c7aafba1c4c675355e93154cead033637c22afe"
+      },
+      "elevation_sensitivity": {
+        "path": "data/results/05_recobrimentos/sensibilidade_cota.csv",
+        "sha256": "b028f25e7e01e9812d70474dfb26815257cdd08b88c8e8357568e93fbefae367"
+      },
+      "proposals": {
+        "path": "data/processed/06_selecao_edificacoes/propostas_correspondencia.csv",
+        "sha256": "9f8623112d35e616e581be1af5abaf8db1b1f3f0b1a95510673f012ee68c99a6"
+      },
+      "review_history": {
+        "path": "data/processed/06_selecao_edificacoes/historico_revisao.json",
+        "sha256": "751cac7dad1a5142b0cfb8f43ed613435ce185ebee03e00bac67eceb9740e199"
+      }
+    },
+    "reconstruction_module_sha256": "ed236cb407dd56d1418038b75a4829083644af94d598e3a6a063da1206eaefc8",
+    "adjustment": {
+      "sigma_px": 0.5,
+      "finite_difference_step_m": 0.001,
+      "parameter_tolerance_m": 1e-06,
+      "objective_relative_tolerance": 1e-10,
+      "optimality_tolerance_px": 1e-06,
+      "max_iterations": 30,
+      "max_backtracks": 12,
+      "condition_limit": 8192.0,
+      "normal_condition_limit": 67108864.0
+    },
+    "significance": 0.05,
+    "software": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "sqlite": "3.54.1"
+    }
+  },
+  "regression_07a": {
+    "status": "verified",
+    "building_id": "E01",
+    "vertex_id": "V01",
+    "configuration_id": "K08_001",
+    "tolerances": {
+      "xyz_abs_m": 1e-06,
+      "objective_rel": 1e-09,
+      "residual_abs_px": 1e-08,
+      "covariance_rel": 1e-07,
+      "covariance_abs_m2": 1e-12
+    },
+    "sources": {
+      "data/processed/07_intersecao_fotogrametrica/07a_experimental_config.json": "5d324ffbab1e03d2dd7e4a846510d13cda61387e3cb44fa47edc6b4161f04189",
+      "data/processed/07_intersecao_fotogrametrica/07a_experimental_residuals.csv": "84706c5d57d275d62bb8c8ae4bcdc7aac96320035f63b0726e33363117ba0196",
+      "data/processed/07_intersecao_fotogrametrica/07a_experimental_iterations.csv": "1348ca2c74435bae2ce14d3159cb07b398b98103f5612d0407cb3767cf8a3441",
+      "data/processed/07_intersecao_fotogrametrica/07a_experimental_solution_comparison.csv": "8831c4348fb937d16ddc48f71a7dbbb87dafd5bf18e0e56f3bdb375a98eb05f6",
+      "data/processed/07_intersecao_fotogrametrica/07a_experimental_covariance.csv": "71845338bd5821009bb23d865d5f5b19fcdd47d9b8fcd77db59a0bd99d224b36"
+    }
+  },
+  "camera_conventions": {
+    "canonical_images": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "projection_mode": "direct",
+    "distortion_enabled": true,
+    "eop_fixed": true,
+    "iop_fixed": true,
+    "rotation_order": "R(kappa) @ R(phi) @ R(omega)"
+  },
+  "buildings": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05"
+  ],
+  "active_vertices": [
+    {
+      "building_id": "E01",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V06",
+      "order": 6
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V07",
+      "order": 7
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V08",
+      "order": 8
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V09",
+      "order": 9
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V10",
+      "order": 10
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V11",
+      "order": 11
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V12",
+      "order": 12
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V13",
+      "order": 13
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V14",
+      "order": 14
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V06",
+      "order": 6
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V07",
+      "order": 7
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V06",
+      "order": 6
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V07",
+      "order": 7
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V08",
+      "order": 8
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V09",
+      "order": 9
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V10",
+      "order": 10
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V11",
+      "order": 11
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V12",
+      "order": 12
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V13",
+      "order": 13
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V14",
+      "order": 14
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V15",
+      "order": 15
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V16",
+      "order": 16
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V17",
+      "order": 17
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V18",
+      "order": 18
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V19",
+      "order": 19
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V20",
+      "order": 20
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V21",
+      "order": 21
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V22",
+      "order": 22
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V23",
+      "order": 23
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V24",
+      "order": 24
+    }
+  ],
+  "configuration_ids": [
+    "K02_001",
+    "K02_002",
+    "K02_003",
+    "K02_004",
+    "K02_005",
+    "K02_006",
+    "K02_007",
+    "K02_008",
+    "K02_009",
+    "K02_010",
+    "K02_011",
+    "K02_012",
+    "K02_013",
+    "K02_014",
+    "K02_015",
+    "K02_016",
+    "K02_017",
+    "K02_018",
+    "K02_019",
+    "K02_020",
+    "K02_021",
+    "K02_022",
+    "K02_023",
+    "K02_024",
+    "K02_025",
+    "K02_026",
+    "K02_027",
+    "K02_028",
+    "K03_001",
+    "K03_002",
+    "K03_003",
+    "K03_004",
+    "K03_005",
+    "K03_006",
+    "K03_007",
+    "K03_008",
+    "K03_009",
+    "K03_010",
+    "K03_011",
+    "K03_012",
+    "K03_013",
+    "K03_014",
+    "K03_015",
+    "K03_016",
+    "K03_017",
+    "K03_018",
+    "K03_019",
+    "K03_020",
+    "K03_021",
+    "K03_022",
+    "K03_023",
+    "K03_024",
+    "K03_025",
+    "K03_026",
+    "K03_027",
+    "K03_028",
+    "K03_029",
+    "K03_030",
+    "K03_031",
+    "K03_032",
+    "K03_033",
+    "K03_034",
+    "K03_035",
+    "K03_036",
+    "K03_037",
+    "K03_038",
+    "K03_039",
+    "K03_040",
+    "K03_041",
+    "K03_042",
+    "K03_043",
+    "K03_044",
+    "K03_045",
+    "K03_046",
+    "K03_047",
+    "K03_048",
+    "K03_049",
+    "K03_050",
+    "K03_051",
+    "K03_052",
+    "K03_053",
+    "K03_054",
+    "K03_055",
+    "K03_056",
+    "K04_001",
+    "K04_002",
+    "K04_003",
+    "K04_004",
+    "K04_005",
+    "K04_006",
+    "K04_007",
+    "K04_008",
+    "K04_009",
+    "K04_010",
+    "K04_011",
+    "K04_012",
+    "K04_013",
+    "K04_014",
+    "K04_015",
+    "K04_016",
+    "K04_017",
+    "K04_018",
+    "K04_019",
+    "K04_020",
+    "K04_021",
+    "K04_022",
+    "K04_023",
+    "K04_024",
+    "K04_025",
+    "K04_026",
+    "K04_027",
+    "K04_028",
+    "K04_029",
+    "K04_030",
+    "K04_031",
+    "K04_032",
+    "K04_033",
+    "K04_034",
+    "K04_035",
+    "K04_036",
+    "K04_037",
+    "K04_038",
+    "K04_039",
+    "K04_040",
+    "K04_041",
+    "K04_042",
+    "K04_043",
+    "K04_044",
+    "K04_045",
+    "K04_046",
+    "K04_047",
+    "K04_048",
+    "K04_049",
+    "K04_050",
+    "K04_051",
+    "K04_052",
+    "K04_053",
+    "K04_054",
+    "K04_055",
+    "K04_056",
+    "K04_057",
+    "K04_058",
+    "K04_059",
+    "K04_060",
+    "K04_061",
+    "K04_062",
+    "K04_063",
+    "K04_064",
+    "K04_065",
+    "K04_066",
+    "K04_067",
+    "K04_068",
+    "K04_069",
+    "K04_070",
+    "K05_001",
+    "K05_002",
+    "K05_003",
+    "K05_004",
+    "K05_005",
+    "K05_006",
+    "K05_007",
+    "K05_008",
+    "K05_009",
+    "K05_010",
+    "K05_011",
+    "K05_012",
+    "K05_013",
+    "K05_014",
+    "K05_015",
+    "K05_016",
+    "K05_017",
+    "K05_018",
+    "K05_019",
+    "K05_020",
+    "K05_021",
+    "K05_022",
+    "K05_023",
+    "K05_024",
+    "K05_025",
+    "K05_026",
+    "K05_027",
+    "K05_028",
+    "K05_029",
+    "K05_030",
+    "K05_031",
+    "K05_032",
+    "K05_033",
+    "K05_034",
+    "K05_035",
+    "K05_036",
+    "K05_037",
+    "K05_038",
+    "K05_039",
+    "K05_040",
+    "K05_041",
+    "K05_042",
+    "K05_043",
+    "K05_044",
+    "K05_045",
+    "K05_046",
+    "K05_047",
+    "K05_048",
+    "K05_049",
+    "K05_050",
+    "K05_051",
+    "K05_052",
+    "K05_053",
+    "K05_054",
+    "K05_055",
+    "K05_056",
+    "K06_001",
+    "K06_002",
+    "K06_003",
+    "K06_004",
+    "K06_005",
+    "K06_006",
+    "K06_007",
+    "K06_008",
+    "K06_009",
+    "K06_010",
+    "K06_011",
+    "K06_012",
+    "K06_013",
+    "K06_014",
+    "K06_015",
+    "K06_016",
+    "K06_017",
+    "K06_018",
+    "K06_019",
+    "K06_020",
+    "K06_021",
+    "K06_022",
+    "K06_023",
+    "K06_024",
+    "K06_025",
+    "K06_026",
+    "K06_027",
+    "K06_028",
+    "K07_001",
+    "K07_002",
+    "K07_003",
+    "K07_004",
+    "K07_005",
+    "K07_006",
+    "K07_007",
+    "K07_008",
+    "K08_001"
+  ],
+  "processing_order": [
+    "building_id",
+    "vertex_order",
+    "n_images",
+    "configuration_id"
+  ],
+  "residual_sign": "observed minus reprojected",
+  "validity_rule": "Converged and all final rays physically valid. Sensor frame and variance test are diagnostics.",
+  "sample_notes": {
+    "common": "Vertex measured in all photos",
+    "extended": "Measurements complete for each subset",
+    "shared_sfm": "Original proposed shared configurations including missing measurements"
+  },
+  "rates": {
+    "convergence_rate": "converged/executed",
+    "valid_solution_rate": "valid/planned in the corresponding scope"
+  },
+  "review_thresholds": {
+    "magnitude_px": 3.0,
+    "absolute_normalized": 3.0,
+    "upper_percentile": 0.95
+  },
+  "covariance_units": "m²",
+  "coordinate_units": "m in the local Cartesian system",
+  "sigma_units": "m",
+  "wkt_roundtrip_tolerance_m": 1e-12,
+  "counts": {
+    "planned_intersection_count": 13091,
+    "available_intersection_count": 11337,
+    "eligible_intersection_count": 11337,
+    "executed_intersection_count": 11337,
+    "converged_intersection_count": 11195,
+    "valid_intersection_count": 11195,
+    "failed_intersection_count": 142,
+    "convergence_rate": 0.9874746405574667,
+    "valid_solution_rate": 0.8551676724467191,
+    "common_sample_valid_intersection_count": 10739,
+    "extended_sample_valid_intersection_count": 11195,
+    "valid_eight_ray_reference_count": 44,
+    "valid_complementary_reference_count": 9,
+    "unavailable_reference_count": 0,
+    "processed_building_count": 5,
+    "complete_contour_count": 504,
+    "incomplete_contour_count": 731,
+    "unavailable_contour_count": 0,
+    "complete_selected_configuration_count": 0,
+    "incomplete_shared_sfm_configuration_count": 8,
+    "global_test_count": 11195,
+    "global_test_rejected_count": 7337,
+    "global_test_not_rejected_count": 3858,
+    "global_test_unavailable_count": 0,
+    "eight_ray_reference_median_prior_sigma_x_m": 0.010675153132089374,
+    "eight_ray_reference_median_prior_sigma_y_m": 0.009704264421452422,
+    "eight_ray_reference_median_prior_sigma_z_m": 0.027459195772298384,
+    "eight_ray_reference_median_prior_sigma_3d_m": 0.03104834583214557,
+    "eight_ray_reference_median_posterior_sigma_3d_m": 0.06899368068111242,
+    "eight_ray_reference_median_rmse_2d_px": 1.412196699606671,
+    "eight_ray_reference_min_prior_sigma_z_m": 0.026930795537152975,
+    "eight_ray_reference_max_prior_sigma_z_m": 0.02765238922112032,
+    "eight_ray_reference_max_observation_residual_px": 29.75168057452555,
+    "complementary_reference_median_prior_sigma_x_m": 0.013707599030140662,
+    "complementary_reference_median_prior_sigma_y_m": 0.012102263368307683,
+    "complementary_reference_median_prior_sigma_z_m": 0.03713871837755275,
+    "complementary_reference_median_prior_sigma_3d_m": 0.04143976744149664,
+    "complementary_reference_median_posterior_sigma_3d_m": 0.29596952473220794,
+    "complementary_reference_median_rmse_2d_px": 4.159924238658401,
+    "complementary_reference_min_prior_sigma_z_m": 0.030794645770130268,
+    "complementary_reference_max_prior_sigma_z_m": 0.06669044248321726,
+    "complementary_reference_max_observation_residual_px": 18.45059179847471
+  },
+  "execution_status_counts": {
+    "converged": 11195,
+    "missing_observations": 1754,
+    "line_search_failed": 142
+  },
+  "selected_configurations": [
+    {
+      "experiment_id": "C01",
+      "configuration_id": "K02_025",
+      "images": "I_357 I_575",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C02",
+      "configuration_id": "K02_024",
+      "images": "I_357 I_574",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C03",
+      "configuration_id": "K03_049",
+      "images": "I_356 I_357 I_575",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C04",
+      "configuration_id": "K03_042",
+      "images": "I_266 I_357 I_574",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C05",
+      "configuration_id": "K04_067",
+      "images": "I_356 I_357 I_358 I_575",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C06",
+      "configuration_id": "K04_041",
+      "images": "I_265 I_266 I_357 I_574",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C07",
+      "configuration_id": "K05_006",
+      "images": "I_264 I_265 I_266 I_357 I_574",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C08",
+      "configuration_id": "K06_002",
+      "images": "I_264 I_265 I_266 I_356 I_357 I_574",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": true,
+      "sfm_verification_pending": true
+    },
+    {
+      "experiment_id": "C09",
+      "configuration_id": "K07_003",
+      "images": "I_264 I_265 I_266 I_356 I_357 I_574 I_575",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": false,
+      "sfm_verification_pending": false
+    },
+    {
+      "experiment_id": "C10",
+      "configuration_id": "K08_001",
+      "images": "I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575",
+      "selection_status": "provisional",
+      "reconstruction_status": "incomplete",
+      "shared_with_sfm": false,
+      "sfm_verification_pending": false
+    }
+  ],
+  "timings_seconds": {
+    "input_validation_s": 0.3930803279981774,
+    "pilot_verification_s": 1.4234870670006785,
+    "batch_this_session_s": 895.2351076569976,
+    "contours_and_references_s": 1.6320499670000572,
+    "review_s": 0.14549911900030565,
+    "verification_s": 1.0975904290025937,
+    "figures_s": 9.52148704299907,
+    "export_preparation_s": 2.6143789870002365,
+    "sum_fit_elapsed_s": 872.586359425095,
+    "mean_fit_elapsed_s": 0.07696801265106246,
+    "notebook_this_session_s": 914.7055159980009
+  },
+  "products": {
+    "data/processed/07_intersecao_fotogrametrica/07d_adjustment_iterations.csv": {
+      "bytes": 10711184,
+      "sha256": "497b66372ca465dca2db3d0bfb088b6675fb61fd26e0c758519a2e2de8a9b618"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_coordinate_covariance.csv": {
+      "bytes": 3170322,
+      "sha256": "37c2999c95fa0c2e4c32b4758c96607eb3187493659e713933592c9faf947a0b"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_execution_inventory.csv": {
+      "bytes": 3335481,
+      "sha256": "68b72493f10f679d04ac95ac07da83d1c6dcf7fc4885c31bac6acb2dbe43a499"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_failed_intersections.csv": {
+      "bytes": 22795,
+      "sha256": "f5d6d8a96046c7d6aa13978e279f7103768e1e3f1e1bc32d330d5c76575ce4b5"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_observation_residuals.csv": {
+      "bytes": 14774898,
+      "sha256": "c56e04618f76c06ee2c6a288c11904e51b20399eee9f47d1abade16940848da0"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_stochastic_tests.csv": {
+      "bytes": 1662646,
+      "sha256": "8eae8e47a8c55e2d2073b92c20d591e1c71fe49839ee4812d56ccadeb866ef12"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv": {
+      "bytes": 14518242,
+      "sha256": "29e936221f314e4daa2c62045f88b3839a01a873f59fabb66944b5d87d93fadd"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_observation_review_priority.csv": {
+      "bytes": 197641,
+      "sha256": "77f735d8e4fe85ae2cc766c6f26fd1eb49471cbe19c779a71f1abff76b336677"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_processing_summary.csv": {
+      "bytes": 836,
+      "sha256": "3ef38a683b8d39a5250cc9d416572d2b6035fa4074312363d36368c0270bf79d"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_reference_solutions.csv": {
+      "bytes": 38717,
+      "sha256": "15f8187649293c16de1879a45a0faa479362d7ffaec426780bac1fee7f94466b"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_completeness.csv": {
+      "bytes": 121348,
+      "sha256": "8ba30fc57ae9ca5415061b9b822d1c5bcf4bf36953461259a0446c2665436b0e"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_contours.csv": {
+      "bytes": 1342551,
+      "sha256": "9d0f80a7f74e6abb35141460094448210d8b9182103a229c3c45a819a04a1939"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_vertices.csv": {
+      "bytes": 2133587,
+      "sha256": "0ebf519cf19cecee182aa4c2ae8a23e15ab564eb3c64b7881469e97573e1b84d"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_selected_configuration_results.csv": {
+      "bytes": 5523,
+      "sha256": "abf6f6c146d2bdfd8ae361f3dc8a11c5cfab1a4b75088678a3ad94f95224d4f5"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_summary_by_building.csv": {
+      "bytes": 1815,
+      "sha256": "db4905a3251aa5805d0c857f8ef0592cab239ed26d0673321f151751b1d775bd"
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_summary_by_image_count.csv": {
+      "bytes": 3491,
+      "sha256": "d8559b72f3eb705fad0a6646c51fa162d829627140b9316262ef0a296117758d"
+    },
+    "paper/figures/07d-adjustment-status.pdf": {
+      "bytes": 17169,
+      "sha256": "7b34e407cbeea8f78e3c2823ba1535d68b5b57016a6530af14783ea3f833c319"
+    },
+    "paper/figures/07d-adjustment-status.png": {
+      "bytes": 85462,
+      "sha256": "f74b709bf5eed4284d9f2be0cf5ebf5d9ce24ca8eb1223e01ac5d53faa77fa5a"
+    },
+    "paper/figures/07d-individual-roof-contours.pdf": {
+      "bytes": 32564,
+      "sha256": "9a08a7cddc7a240090b00d02078abcc268a5fc087403506a420dab728bbd15ea"
+    },
+    "paper/figures/07d-individual-roof-contours.png": {
+      "bytes": 759089,
+      "sha256": "174c6be0c08a3fd8424568740edc9d08797b9500cc2960640e5d04ade5e568f2"
+    },
+    "paper/figures/07d-intersection-processing-summary.pdf": {
+      "bytes": 23485,
+      "sha256": "8f1ee5def3c65e297f7349f69abe8f9ff357f3d976c68d7c3c982eeb6c33e53d"
+    },
+    "paper/figures/07d-intersection-processing-summary.png": {
+      "bytes": 240946,
+      "sha256": "2d67128a35b04669ab8727af3c7d9691966abd6852a8540615f48cf625daeb16"
+    },
+    "paper/figures/07d-observation-review-priority.pdf": {
+      "bytes": 24831,
+      "sha256": "6bcbc3bb9ae8fe44ae5f895aec5e538da54c67bbbb55e28a75d4a44636aa28d6"
+    },
+    "paper/figures/07d-observation-review-priority.png": {
+      "bytes": 211048,
+      "sha256": "2fb04626194500bc2db1d2eeae1d683c0091d48d7bff7d7138bb19b2615bed6c"
+    },
+    "paper/figures/07d-reference-coordinate-precision.pdf": {
+      "bytes": 17287,
+      "sha256": "a1b43bbf44b315ebb12c4b4bf6f94b379fda10e57befafac9a2f6a03ef17f3bb"
+    },
+    "paper/figures/07d-reference-coordinate-precision.png": {
+      "bytes": 98203,
+      "sha256": "fa9f0fc604f5730970ed2f6260517a01c796b9a859c3526b2d1abeac2fa2d8c4"
+    },
+    "paper/figures/07d-reference-reprojection-residuals.pdf": {
+      "bytes": 34687,
+      "sha256": "c79d37576d447484cb73378b8a278bc4c510ee6d5f34b71e8e11100ef3c7c9ee"
+    },
+    "paper/figures/07d-reference-reprojection-residuals.png": {
+      "bytes": 303307,
+      "sha256": "c2ac89d12b6b2b62dc8205ad502d74721ba66e4c6dc5ef575ca69c109178008d"
+    },
+    "paper/figures/07d-roof-completeness.pdf": {
+      "bytes": 20983,
+      "sha256": "a9862610fa46a11d959a17ee25e5df46a4b5774fde8827db9c448469615ffe12"
+    },
+    "paper/figures/07d-roof-completeness.png": {
+      "bytes": 176247,
+      "sha256": "e497c9577ab938b81db7f02f84f881854219133deeb4ee0e1dee8ac29864e826"
+    },
+    "paper/figures/07d-roof-location.pdf": {
+      "bytes": 25793,
+      "sha256": "53710b4af6a3133ffed1e8999ee908e60ae0754a80277621be937f776371d51a"
+    },
+    "paper/figures/07d-roof-location.png": {
+      "bytes": 154946,
+      "sha256": "470620a5cb07433e711800a6f3e167439d7559b7d9ac50f5e3ee990a6ebe03af"
+    },
+    "paper/figures/07d-roof-reconstruction.pdf": {
+      "bytes": 21771,
+      "sha256": "0ebb6a350b09f11e3f082f6b27a51b25b09de9aac2da05d36e404214cfb1b903"
+    },
+    "paper/figures/07d-roof-reconstruction.png": {
+      "bytes": 263133,
+      "sha256": "3a63a0fb74e7cad85ce56d7c4ebfa8a952b263324df37432332c60e013aa22c7"
+    },
+    "paper/figures/07d-selected-roof-configurations.pdf": {
+      "bytes": 55011,
+      "sha256": "880c98094eedbeeb8889ec5ac717031aaf55a2e4f41bcca57575c7ce2e064e38"
+    },
+    "paper/figures/07d-selected-roof-configurations.png": {
+      "bytes": 296617,
+      "sha256": "85dce0a720280e844fc0b78b6a7702b2ef57850970dfa2d294184003c6f7510c"
+    },
+    "paper/variables/07d_reconstruction_available_intersection_count.tex": {
+      "bytes": 65,
+      "sha256": "ed501803735e21e995dd4c5895fedb0d653e85d96138e417ea539d05fb3c4ca8"
+    },
+    "paper/variables/07d_reconstruction_common_sample_valid_intersection_count.tex": {
+      "bytes": 73,
+      "sha256": "13ec9488f8465f939d03f4bb2a039eff679670770fa533a4f759cda5cb2e7a3a"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_max_observation_residual_px.tex": {
+      "bytes": 86,
+      "sha256": "8513a6cd0fff0f256c77396bd75ea29a02624c085a992d30ff7e7d1d09e5940c"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_max_prior_sigma_z_m.tex": {
+      "bytes": 75,
+      "sha256": "8dac652c3fb7fbf6958fbca202c6ffc545071de197199e20e7c41f7e752e490e"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_posterior_sigma_spatial_m.tex": {
+      "bytes": 88,
+      "sha256": "dbe5b1104c4d24a5ee489cc89aeb10221fd3df2d706b12b100687b215ab1e874"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_prior_sigma_spatial_m.tex": {
+      "bytes": 84,
+      "sha256": "fa0bedaaf49effa359484405f01a34a922017a0550fc91123ff2e7182ab154bf"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_prior_sigma_x_m.tex": {
+      "bytes": 79,
+      "sha256": "504ef2c22f6f66755911b2ad70feaa75e91b3f57fe015eee6db1d66eaf25d845"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_prior_sigma_y_m.tex": {
+      "bytes": 79,
+      "sha256": "b16a6c3277c283f1dffc3a0215be48cdd4c9b511a315b2ca60d016e351b5d7dc"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_prior_sigma_z_m.tex": {
+      "bytes": 79,
+      "sha256": "6f17d2066c9ac90318e6ebcbc8abe3d165396a7288667932b51080e11a24aa84"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_median_rmse_two_dimensional_px.tex": {
+      "bytes": 87,
+      "sha256": "14d2b73445ed78bc390255c9857215bddf195a78860c9e8964891146e4a443df"
+    },
+    "paper/variables/07d_reconstruction_complementary_reference_min_prior_sigma_z_m.tex": {
+      "bytes": 76,
+      "sha256": "42fe25a95e06dc98d2df68cd78ce0e520a339ba4cda2ad33bdc60b193c1cc858"
+    },
+    "paper/variables/07d_reconstruction_complete_contour_count.tex": {
+      "bytes": 54,
+      "sha256": "1d5cfe3703708d007cf89b71986c30265b43440724a3da8b7bf370bf3d712560"
+    },
+    "paper/variables/07d_reconstruction_complete_selected_configuration_count.tex": {
+      "bytes": 66,
+      "sha256": "51262e7bb7eadb2e753a70f7eb306a16af510a66450aa9a4f1583d0be81b0760"
+    },
+    "paper/variables/07d_reconstruction_converged_intersection_count.tex": {
+      "bytes": 65,
+      "sha256": "0f9db1b26f6dd51e4a4662402c73ce6b78579d5354d9852f914f1b2af9ea9c29"
+    },
+    "paper/variables/07d_reconstruction_convergence_rate.tex": {
+      "bytes": 54,
+      "sha256": "4c5dc544a7fdfe12d605ef295e614b4ec354c058f924e2aab6b0eb2202f0031e"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_max_observation_residual_px.tex": {
+      "bytes": 81,
+      "sha256": "4d8afbb2958d1c7a239cd7b9f046a258796efcfe25face73eb03231d5cc4d1f2"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_max_prior_sigma_z_m.tex": {
+      "bytes": 71,
+      "sha256": "0e47c9a9f73c6dc379a43278f5f45de9fc424efc21835900ee3e4b960c7e55bb"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_posterior_sigma_spatial_m.tex": {
+      "bytes": 84,
+      "sha256": "95fee9ea22d0ca79098958f59f5bd3f5f2ef1a8c77e84a9b85ab441c441ad821"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_prior_sigma_spatial_m.tex": {
+      "bytes": 80,
+      "sha256": "3a69768af6c4c6fcc587297cc9455406cccb9977181a1bce153c32fa73ee30ee"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_prior_sigma_x_m.tex": {
+      "bytes": 74,
+      "sha256": "2b98636f935e7373b133d45203cfbbea73cf01aa9dc06e8348b9d127d00dbca5"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_prior_sigma_y_m.tex": {
+      "bytes": 74,
+      "sha256": "2f8be7f5f5cf98607840cc44643e755b183038d55cc7ad4191fde7fd7a8b5755"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_prior_sigma_z_m.tex": {
+      "bytes": 74,
+      "sha256": "6171bb3e00d8081f1ca57b6677a633c0559dd9ab9c815cc37d0b7079912b242e"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_median_rmse_two_dimensional_px.tex": {
+      "bytes": 82,
+      "sha256": "45c4e32177a252f86759ed5cc6619571462c9623fe1ad7593c74f02f6cb826ef"
+    },
+    "paper/variables/07d_reconstruction_eight_ray_reference_min_prior_sigma_z_m.tex": {
+      "bytes": 71,
+      "sha256": "36f1d949c8eec216b74f7f7f0477b1ee22dceada409c37e58823835816b9dd72"
+    },
+    "paper/variables/07d_reconstruction_eligible_intersection_count.tex": {
+      "bytes": 64,
+      "sha256": "078dcd0e7745ea22fd6b345921c4228798a8bbb85dcf598699f488dfc6e47057"
+    },
+    "paper/variables/07d_reconstruction_executed_intersection_count.tex": {
+      "bytes": 64,
+      "sha256": "35a0f33867629a8075f73dfac31733f147016bf55d5c4c53d813cc080dca6187"
+    },
+    "paper/variables/07d_reconstruction_extended_sample_valid_intersection_count.tex": {
+      "bytes": 75,
+      "sha256": "459c6e85c7477fb324db5fdb35adf7790999f52fb0380eb888a2ac8342568761"
+    },
+    "paper/variables/07d_reconstruction_failed_intersection_count.tex": {
+      "bytes": 57,
+      "sha256": "700dea78782c45cf8a2f6c2861144ba80b5d372712ac5f1466113c22441ec7ec"
+    },
+    "paper/variables/07d_reconstruction_global_test_count.tex": {
+      "bytes": 54,
+      "sha256": "54cf02240b209c7fb4c98c3db55f3217f226685ac9b40a3c8aab03caf2cfae82"
+    },
+    "paper/variables/07d_reconstruction_global_test_not_rejected_count.tex": {
+      "bytes": 64,
+      "sha256": "b43e1104a311faff4c3956c670c002a420cf774d6e8326c82da17263592f91ca"
+    },
+    "paper/variables/07d_reconstruction_global_test_rejected_count.tex": {
+      "bytes": 61,
+      "sha256": "3e61863a8851081c9b0adbf22e86d625fb506681c4f51504d80f299c91cc5ae5"
+    },
+    "paper/variables/07d_reconstruction_global_test_unavailable_count.tex": {
+      "bytes": 58,
+      "sha256": "c5e6dc2dd7dabc6e92a7125a33a6b64ba6a5631988ff40968b819d10a6ca8fa1"
+    },
+    "paper/variables/07d_reconstruction_incomplete_contour_count.tex": {
+      "bytes": 56,
+      "sha256": "7eb3913abcb79a2f90cec07e5a485772845a5a9d2cf9ac22f0043175785c5404"
+    },
+    "paper/variables/07d_reconstruction_incomplete_shared_sfm_configuration_count.tex": {
+      "bytes": 69,
+      "sha256": "b95954f414414503fb2c3bf27739b38eed5070d15ef8c6bfb49ef98727545254"
+    },
+    "paper/variables/07d_reconstruction_planned_intersection_count.tex": {
+      "bytes": 63,
+      "sha256": "10632834c99c6c041a59ab966bee803b5e4ada22cb83e617fb77aa95f87b521e"
+    },
+    "paper/variables/07d_reconstruction_processed_building_count.tex": {
+      "bytes": 54,
+      "sha256": "8bfb8cfcc69bdef9944462f95f609dfcd7a5939a2058b4be08954c3d21811afd"
+    },
+    "paper/variables/07d_reconstruction_unavailable_contour_count.tex": {
+      "bytes": 55,
+      "sha256": "05c76a2ad4b9b2ddae54b408e18c21709d36688227db4f5917bb2135e8d2f30a"
+    },
+    "paper/variables/07d_reconstruction_unavailable_reference_count.tex": {
+      "bytes": 57,
+      "sha256": "31eaa1cd85cdd4f9ffc9525056ed55fb519cbfbe44f053cb8e2b68820a080343"
+    },
+    "paper/variables/07d_reconstruction_valid_complementary_reference_count.tex": {
+      "bytes": 64,
+      "sha256": "0efec7037db472a11cff996d28d6120328824477429b55b92fb355f4fcd5c74e"
+    },
+    "paper/variables/07d_reconstruction_valid_eight_ray_reference_count.tex": {
+      "bytes": 60,
+      "sha256": "90988336a1def1a2101a131d5e410ce0091ddbcc3eaf946bff4fbb7908a66a00"
+    },
+    "paper/variables/07d_reconstruction_valid_intersection_count.tex": {
+      "bytes": 61,
+      "sha256": "07a563006281d729fb8c28c15c4fbe75184ebd63cfb6b4d8754c7d1262564081"
+    },
+    "paper/variables/07d_reconstruction_valid_solution_rate.tex": {
+      "bytes": 56,
+      "sha256": "6dcf14468783347abc5b79bc98b50a942f83246282503763ee31aa00f6e44121"
+    },
+    "paper/variables_all.tex": {
+      "bytes": 138445,
+      "sha256": "901b2d50c749adf3f09dea5fadad58a8d4666491b2bf87af3244203cc894e4df"
+    }
+  },
+  "table_contracts": {
+    "data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "vertex_order",
+        "configuration_id",
+        "n_images",
+        "images_required",
+        "confirmed_images",
+        "missing_images",
+        "observations_required",
+        "observations_available",
+        "missing_observation_count",
+        "complete_availability",
+        "in_common_sample",
+        "in_extended_sample",
+        "experiment_id",
+        "shared_with_sfm",
+        "geometric_rank",
+        "geometric_condition",
+        "geometric_eigenvalue_min",
+        "geometric_eigenvalue_mid",
+        "geometric_eigenvalue_max",
+        "min_acute_angle_deg",
+        "max_acute_angle_deg",
+        "mean_acute_angle_deg",
+        "median_acute_angle_deg",
+        "ray_pair_count",
+        "adequate_pair_count",
+        "rms_ray_distance_m",
+        "front_ray_count",
+        "geometry_status",
+        "impediment",
+        "planning_status",
+        "executed",
+        "adjustment_status",
+        "converged",
+        "valid_solution",
+        "execution_status",
+        "message",
+        "failure_stage",
+        "error_type",
+        "elapsed_s",
+        "initial_x_m",
+        "initial_y_m",
+        "initial_z_m",
+        "adjusted_x_m",
+        "adjusted_y_m",
+        "adjusted_z_m",
+        "correction_x_m",
+        "correction_y_m",
+        "correction_z_m",
+        "correction_horizontal_m",
+        "correction_3d_m",
+        "linear_rank",
+        "linear_condition",
+        "initial_all_in_front",
+        "initial_all_rays_valid",
+        "final_all_in_front",
+        "final_all_in_frame",
+        "final_all_rays_valid",
+        "final_in_frame_count",
+        "accepted_updates",
+        "initial_objective",
+        "final_objective",
+        "relative_objective_reduction",
+        "last_correction_norm_m",
+        "next_proposal_norm_m",
+        "optimality_px",
+        "jacobian_rank",
+        "jacobian_condition",
+        "ssr_px2",
+        "rmse_col_px",
+        "rmse_row_px",
+        "rmse_2d_px",
+        "max_residual_px",
+        "max_residual_image",
+        "degrees_of_freedom",
+        "variance_factor",
+        "empirical_sigma_px",
+        "prior_sigma_x_m",
+        "prior_sigma_y_m",
+        "prior_sigma_z_m",
+        "prior_sigma_horizontal_m",
+        "prior_sigma_3d_m",
+        "posterior_sigma_x_m",
+        "posterior_sigma_y_m",
+        "posterior_sigma_z_m",
+        "posterior_sigma_horizontal_m",
+        "posterior_sigma_3d_m",
+        "selection_status"
+      ],
+      "rows": 13091,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_observation_residuals.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "image"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "image",
+        "image_order",
+        "n_images",
+        "col_obs",
+        "row_obs",
+        "origin",
+        "measurement_status",
+        "adjustment_status",
+        "valid_solution",
+        "col_reprojected_px",
+        "row_reprojected_px",
+        "delta_col_px",
+        "delta_row_px",
+        "magnitude_2d_px",
+        "variance_col_px2",
+        "variance_row_px2",
+        "normalized_col",
+        "normalized_row",
+        "normalizable_col",
+        "normalizable_row",
+        "camera_z_m",
+        "positive_t",
+        "in_front",
+        "in_frame",
+        "valid_ray_geometry"
+      ],
+      "rows": 46286,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_coordinate_covariance.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "prior_xx_m2",
+        "prior_yy_m2",
+        "prior_zz_m2",
+        "prior_xy_m2",
+        "prior_xz_m2",
+        "prior_yz_m2",
+        "posterior_xx_m2",
+        "posterior_yy_m2",
+        "posterior_zz_m2",
+        "posterior_xy_m2",
+        "posterior_xz_m2",
+        "posterior_yz_m2"
+      ],
+      "rows": 11195,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_adjustment_iterations.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "iteration"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "iteration",
+        "X_m",
+        "Y_m",
+        "Z_m",
+        "ssr_px2",
+        "objective",
+        "rmse_col_px",
+        "rmse_row_px",
+        "rmse_2d_px",
+        "in_frame_count",
+        "state",
+        "jacobian_rank",
+        "jacobian_condition",
+        "gradient_norm_inv_m",
+        "optimality_px",
+        "next_proposal_norm_m",
+        "proposed_dX_m",
+        "proposed_dY_m",
+        "proposed_dZ_m",
+        "applied_dX_m",
+        "applied_dY_m",
+        "applied_dZ_m",
+        "correction_norm_m",
+        "alpha",
+        "objective_relative_decrease",
+        "detail",
+        "trial_objective_relative_change"
+      ],
+      "rows": 25690,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_stochastic_tests.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "degrees_of_freedom",
+        "variance_factor",
+        "empirical_sigma_px",
+        "statistic",
+        "lower",
+        "upper",
+        "significance",
+        "p_value",
+        "test_status"
+      ],
+      "rows": 11195,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_execution_inventory.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "vertex_order",
+        "n_images",
+        "images_required",
+        "confirmed_images",
+        "missing_images",
+        "experiment_id",
+        "selection_status",
+        "shared_with_sfm",
+        "in_common_sample",
+        "in_extended_sample",
+        "complete_availability",
+        "planning_status",
+        "geometry_status",
+        "executed",
+        "converged",
+        "valid_solution",
+        "adjustment_status",
+        "execution_status",
+        "failure_stage",
+        "error_type",
+        "message"
+      ],
+      "rows": 13091,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/processed/07_intersecao_fotogrametrica/07d_failed_intersections.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "vertex_order",
+        "n_images",
+        "images_required",
+        "executed",
+        "adjustment_status",
+        "execution_status",
+        "failure_stage",
+        "error_type",
+        "message",
+        "accepted_updates"
+      ],
+      "rows": 142,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_vertices.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "vertex_order",
+        "n_images",
+        "experiment_id",
+        "images_required",
+        "in_common_sample",
+        "in_extended_sample",
+        "shared_with_sfm",
+        "planning_status",
+        "execution_status",
+        "complete_availability",
+        "executed",
+        "converged",
+        "valid_solution",
+        "adjusted_x_m",
+        "adjusted_y_m",
+        "adjusted_z_m"
+      ],
+      "rows": 13091,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_contours.csv": {
+      "primary_key": [
+        "building_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "configuration_id",
+        "experiment_id",
+        "n_images",
+        "images_required",
+        "source_contour_closed",
+        "expected_vertices",
+        "available_vertices",
+        "executed_vertices",
+        "converged_vertices",
+        "valid_vertices",
+        "failed_vertices",
+        "reconstructed_vertex_fraction",
+        "absent_vertices",
+        "invalid_vertices",
+        "contour_status",
+        "closed_contour",
+        "segment_count",
+        "isolated_vertex_count",
+        "geometry_wkt",
+        "simple_xy",
+        "horizontal_perimeter_m",
+        "edge_length_3d_m",
+        "valid_polygon_xy",
+        "projected_area_m2",
+        "extent_x_m",
+        "extent_y_m",
+        "z_min_m",
+        "z_max_m",
+        "z_mean_m",
+        "z_range_m",
+        "zero_length_edges_3d",
+        "zero_length_edges_xy"
+      ],
+      "rows": 1235,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_roof_completeness.csv": {
+      "primary_key": [
+        "building_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "configuration_id",
+        "experiment_id",
+        "n_images",
+        "images_required",
+        "source_contour_closed",
+        "expected_vertices",
+        "available_vertices",
+        "executed_vertices",
+        "converged_vertices",
+        "valid_vertices",
+        "failed_vertices",
+        "reconstructed_vertex_fraction",
+        "absent_vertices",
+        "invalid_vertices",
+        "contour_status",
+        "closed_contour",
+        "segment_count",
+        "isolated_vertex_count"
+      ],
+      "rows": 1235,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_reference_solutions.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "vertex_order",
+        "reference_configuration_id",
+        "n_reference_images",
+        "reference_images",
+        "in_common_sample",
+        "reference_type",
+        "reference_planning_status",
+        "adjustment_status",
+        "adjusted_x_m",
+        "adjusted_y_m",
+        "adjusted_z_m",
+        "prior_sigma_x_m",
+        "prior_sigma_y_m",
+        "prior_sigma_z_m",
+        "prior_sigma_horizontal_m",
+        "prior_sigma_3d_m",
+        "posterior_sigma_x_m",
+        "posterior_sigma_y_m",
+        "posterior_sigma_z_m",
+        "posterior_sigma_horizontal_m",
+        "posterior_sigma_3d_m",
+        "rmse_2d_px",
+        "max_residual_px",
+        "degrees_of_freedom",
+        "variance_factor",
+        "prior_xx_m2",
+        "prior_yy_m2",
+        "prior_zz_m2",
+        "prior_xy_m2",
+        "prior_xz_m2",
+        "prior_yz_m2",
+        "posterior_xx_m2",
+        "posterior_yy_m2",
+        "posterior_zz_m2",
+        "posterior_xy_m2",
+        "posterior_xz_m2",
+        "posterior_yz_m2",
+        "reference_valid",
+        "reference_status"
+      ],
+      "rows": 53,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_selected_configuration_results.csv": {
+      "primary_key": [
+        "experiment_id"
+      ],
+      "columns": [
+        "experiment_id",
+        "configuration_id",
+        "images",
+        "n_images",
+        "sequence",
+        "predecessor",
+        "added_image",
+        "selection_status",
+        "shared_with_sfm",
+        "sfm_verification_pending",
+        "expected_buildings",
+        "complete_buildings",
+        "incomplete_buildings",
+        "unavailable_buildings",
+        "reconstruction_status",
+        "vertices_requiring_review",
+        "vertices_without_solution",
+        "limitation_07c",
+        "planned_intersections",
+        "available_intersections",
+        "eligible_intersections",
+        "missing_observation_intersections",
+        "geometry_blocked_intersections",
+        "executed_intersections",
+        "converged_intersections",
+        "valid_intersections",
+        "failed_intersections",
+        "convergence_rate",
+        "valid_solution_rate",
+        "fit_elapsed_s",
+        "mean_elapsed_s"
+      ],
+      "rows": 10,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_processing_summary.csv": {
+      "primary_key": [
+        "scope"
+      ],
+      "columns": [
+        "scope",
+        "configuration_count",
+        "planned_intersections",
+        "available_intersections",
+        "eligible_intersections",
+        "missing_observation_intersections",
+        "geometry_blocked_intersections",
+        "executed_intersections",
+        "converged_intersections",
+        "valid_intersections",
+        "failed_intersections",
+        "convergence_rate",
+        "valid_solution_rate",
+        "fit_elapsed_s",
+        "mean_elapsed_s"
+      ],
+      "rows": 4,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_summary_by_image_count.csv": {
+      "primary_key": [
+        "scope",
+        "n_images"
+      ],
+      "columns": [
+        "scope",
+        "n_images",
+        "configuration_count",
+        "planned_intersections",
+        "available_intersections",
+        "eligible_intersections",
+        "missing_observation_intersections",
+        "geometry_blocked_intersections",
+        "executed_intersections",
+        "converged_intersections",
+        "valid_intersections",
+        "failed_intersections",
+        "convergence_rate",
+        "valid_solution_rate",
+        "fit_elapsed_s",
+        "mean_elapsed_s"
+      ],
+      "rows": 28,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_summary_by_building.csv": {
+      "primary_key": [
+        "scope",
+        "building_id"
+      ],
+      "columns": [
+        "scope",
+        "building_id",
+        "active_vertices",
+        "configuration_count",
+        "planned_intersections",
+        "available_intersections",
+        "eligible_intersections",
+        "missing_observation_intersections",
+        "geometry_blocked_intersections",
+        "executed_intersections",
+        "converged_intersections",
+        "valid_intersections",
+        "failed_intersections",
+        "convergence_rate",
+        "valid_solution_rate",
+        "fit_elapsed_s",
+        "mean_elapsed_s",
+        "complete_contours",
+        "incomplete_contours",
+        "unavailable_contours",
+        "configurations_with_failures",
+        "valid_eight_ray_references",
+        "valid_complementary_references"
+      ],
+      "rows": 10,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    },
+    "data/results/07_intersecao_fotogrametrica/07d_observation_review_priority.csv": {
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "image"
+      ],
+      "columns": [
+        "priority",
+        "building_id",
+        "vertex_id",
+        "image",
+        "col_obs",
+        "row_obs",
+        "origin",
+        "measurement_status",
+        "valid_configuration_count",
+        "median_residual_px",
+        "max_residual_px",
+        "median_signed_col_px",
+        "median_signed_row_px",
+        "median_normalized_col",
+        "median_normalized_row",
+        "max_abs_normalized",
+        "flagged_configuration_count",
+        "p95_residual_px",
+        "residual_configuration_count",
+        "redundant_configuration_count",
+        "redundant_flagged_count",
+        "redundant_max_abs_normalized",
+        "redundant_max_residual_px",
+        "redundant_p95_residual_px",
+        "redundant_flagged_fraction",
+        "reference_magnitude_2d_px",
+        "reference_delta_col_px",
+        "reference_delta_row_px",
+        "reference_normalized_col",
+        "reference_normalized_row",
+        "reference_max_abs_normalized",
+        "reference_flagged",
+        "selected_configurations_using_observation",
+        "shared_configurations_using_observation",
+        "complete_selected_contours_using_observation",
+        "reference_configuration_id",
+        "n_reference_images",
+        "reference_type",
+        "reference_valid",
+        "suggest_review",
+        "review_reason"
+      ],
+      "rows": 402,
+      "missing_values": "Blank diagnostic or coordinate is unavailable for the recorded state."
+    }
+  },
+  "limitations": [
+    "Formal coordinate covariances are conditional on fixed interior and exterior orientation.",
+    "The internal references share observations with subset solutions.",
+    "Stochastic tests are descriptive dependent diagnostics and do not filter valid solutions.",
+    "An XY topology diagnostic does not establish 3D intersections or roof surface geometry.",
+    "Comparison with SfM and statistical comparisons between configurations are deferred."
+  ]
+}

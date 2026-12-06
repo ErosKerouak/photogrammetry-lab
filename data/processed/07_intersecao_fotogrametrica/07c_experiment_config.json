@@ -2,8 +2,8 @@
   "execution_status": "finished",
   "products_current": true,
   "notebook": "code/07c-configuracoes_imagens.ipynb",
-  "plan_version": "195901a541a80c55eb34866768fe3d451badf5ede8152d3b510c75bac6c37544",
-  "previous_plan_version": "195901a541a80c55eb34866768fe3d451badf5ede8152d3b510c75bac6c37544",
+  "plan_version": "4744777159110d5cee319a4b5e8f995058b84ff9226d4dfb689f72a3350f2c1b",
+  "previous_plan_version": "a8a532beecde8fded9a9bafd5a5ecab7a9d888376949aaafe1f8a3427446ba8b",
   "inputs": {
     "eop": {
       "path": "data/raw/Pa_exte_trabalho.txt",
@@ -23,7 +23,7 @@
     },
     "vertices": {
       "path": "data/processed/06_selecao_edificacoes/vertices_referencia.csv",
-      "sha256": "b3d62ded5d1bff84da2eaf327fd2f67e047da50da34dc6ff7b21fbc62766dfa0"
+      "sha256": "2e42248cf1aff114487a82c7fa62e63d279141f300f9635849610c92458c1b3f"
     },
     "visibility": {
       "path": "data/processed/06_selecao_edificacoes/visibilidade_edificacoes.csv",
@@ -31,23 +31,23 @@
     },
     "measurement_plan": {
       "path": "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv",
-      "sha256": "2d1a1efd6dadeea144cd714fc83ee6a81962875810bcc38a39c7e63d71020ae4"
+      "sha256": "1374d82129a2a0a7c1c28064d0009cab5bac66d4cf3e505c988b0d75f97e5519"
     },
     "confirmed": {
       "path": "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv",
-      "sha256": "c5950079454816b6bd6eae3a67664f327015f80dcda90f5c0a891b011bd669dd"
+      "sha256": "b676dad051ea686a6144fd48a6b193d9d7c417675c8c2e9ae8da9bcc8296d9f5"
     },
     "approved": {
       "path": "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv",
-      "sha256": "5e702be8fefddfd22de8c8b2068c9877981fccb37cf9b3521fabc10329d5778a"
+      "sha256": "7efb1cca32ebbe26bf411e7482229f2041891c8693762678cb9677865aa52f25"
     },
     "readiness": {
       "path": "data/results/06_selecao_edificacoes/prontidao_intersecao.csv",
-      "sha256": "dda6c159c89b3a3a61b0a50e49dd97a8e6cb1ff4a7df06fe886ab041f8c924a6"
+      "sha256": "0950a416aab570d7c7d46d41856b970bc52ad0fc74f395dd02c8868efa23e412"
     },
     "selection_summary": {
       "path": "data/results/06_selecao_edificacoes/resumo_selecao.csv",
-      "sha256": "5e702be8fefddfd22de8c8b2068c9877981fccb37cf9b3521fabc10329d5778a"
+      "sha256": "7efb1cca32ebbe26bf411e7482229f2041891c8693762678cb9677865aa52f25"
     },
     "fotogrametria": {
       "path": "code/fotogrametria.py",
@@ -99,7 +99,7 @@
     },
     "review_history": {
       "path": "data/processed/06_selecao_edificacoes/historico_revisao.json",
-      "sha256": "bce6ce9e4a153dcc8f17f44fa93e2e2d068e88c14adf49aaaa73416f20766614"
+      "sha256": "8cdb62e40fc24e85958cd4f07a85a26834f1f9eb76c49d16ba316f97431c9dc7"
     }
   },
   "method": {
@@ -259,23 +259,8 @@
     },
     {
       "building_id": "E02",
-      "vertex_id": "V11",
-      "order": 11
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V12",
-      "order": 12
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V13",
-      "order": 13
-    },
-    {
-      "building_id": "E02",
       "vertex_id": "V14",
-      "order": 14
+      "order": 11
     },
     {
       "building_id": "E03",
@@ -461,26 +446,26 @@
     "photograph_count": 8,
     "configuration_count": 247,
     "building_count": 5,
-    "active_vertex_count": 53,
-    "planned_observation_count": 424,
-    "confirmed_observation_count": 392,
-    "pending_observation_count": 32,
-    "confirmed_observation_fraction": 0.9245283018867925,
-    "common_sample_vertex_count": 38,
-    "extended_sample_vertex_count": 53,
-    "common_sample_vertex_fraction": 0.7169811320754716,
-    "common_sample_intersection_count": 9386,
-    "extended_sample_intersection_count": 10371,
-    "theoretical_intersection_count": 13091,
-    "missing_observation_intersection_count": 2720,
-    "ready_intersection_count": 10371,
+    "active_vertex_count": 50,
+    "planned_observation_count": 400,
+    "confirmed_observation_count": 382,
+    "pending_observation_count": 18,
+    "confirmed_observation_fraction": 0.955,
+    "common_sample_vertex_count": 43,
+    "extended_sample_vertex_count": 50,
+    "common_sample_vertex_fraction": 0.86,
+    "common_sample_intersection_count": 10621,
+    "extended_sample_intersection_count": 10944,
+    "theoretical_intersection_count": 12350,
+    "missing_observation_intersection_count": 1406,
+    "ready_intersection_count": 10944,
     "geometry_blocked_intersection_count": 0,
     "proposed_sfm_configuration_count": 8,
     "intersection_only_configuration_count": 2,
     "preliminarily_eligible_configuration_count": 0,
     "provisional_configuration_count": 10,
     "configuration_count_with_target_buildings_complete": 0,
-    "pending_for_shared_configuration_count": 32
+    "pending_for_shared_configuration_count": 14
   },
   "configuration_counts_by_image_count": {
     "2": 28,
@@ -492,8 +477,8 @@
     "8": 1
   },
   "planning_status_counts": {
-    "ready_for_adjustment": 10371,
-    "missing_observations": 2720
+    "ready_for_adjustment": 10944,
+    "missing_observations": 1406
   },
   "selection": {
     "short_path_count": 840,
@@ -505,6 +490,7 @@
     "continuation": "B",
     "common_eligible_buildings": [
       "E01",
+      "E02",
       "E03"
     ],
     "rank": {
@@ -514,19 +500,19 @@
       "connected_configurations": 8,
       "common_documented_buildings": 5,
       "common_potential_contours": 5,
-      "common_fully_measured_buildings": 2,
-      "total_fully_measured_buildings": 24,
-      "total_available_vertices": 367,
+      "common_fully_measured_buildings": 3,
+      "total_fully_measured_buildings": 28,
+      "total_available_vertices": 374,
       "negative_geometry_losses": 0,
-      "seed_angle_gap_deg": 17.49810626936555
+      "seed_angle_gap_deg": 27.679261157182644
     },
     "continuation_configuration_ids": [
-      "K02_015",
-      "K03_042",
-      "K04_041",
-      "K05_006",
-      "K06_002",
-      "K07_003",
+      "K02_004",
+      "K03_003",
+      "K04_006",
+      "K05_013",
+      "K06_012",
+      "K07_002",
       "K08_001"
     ]
   },
@@ -536,24 +522,24 @@
   "selected_configurations": [
     {
       "experiment_id": "C01",
-      "configuration_id": "K02_025",
+      "configuration_id": "K02_022",
       "images": [
-        "I_357",
+        "I_356",
         "I_575"
       ],
       "sequence": "A",
       "predecessor": null,
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 1,
-      "available_vertices": 52,
+      "missing_observations": 2,
+      "available_vertices": 49,
       "complete_buildings": 4
     },
     {
       "experiment_id": "C02",
-      "configuration_id": "K02_015",
+      "configuration_id": "K02_004",
       "images": [
-        "I_266",
+        "I_264",
         "I_357"
       ],
       "sequence": "B",
@@ -561,8 +547,8 @@
       "status": "provisional",
       "shared_with_sfm": true,
       "missing_observations": 3,
-      "available_vertices": 50,
-      "complete_buildings": 3
+      "available_vertices": 47,
+      "complete_buildings": 4
     },
     {
       "experiment_id": "C03",
@@ -576,115 +562,115 @@
       "predecessor": "C01",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 6,
-      "available_vertices": 48,
-      "complete_buildings": 3
+      "missing_observations": 2,
+      "available_vertices": 49,
+      "complete_buildings": 4
     },
     {
       "experiment_id": "C04",
-      "configuration_id": "K03_042",
+      "configuration_id": "K03_003",
       "images": [
-        "I_266",
-        "I_357",
-        "I_574"
+        "I_264",
+        "I_265",
+        "I_357"
       ],
       "sequence": "B",
       "predecessor": "C02",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 7,
-      "available_vertices": 48,
-      "complete_buildings": 3
+      "missing_observations": 6,
+      "available_vertices": 47,
+      "complete_buildings": 4
     },
     {
       "experiment_id": "C05",
-      "configuration_id": "K04_067",
+      "configuration_id": "K04_028",
       "images": [
+        "I_264",
         "I_356",
         "I_357",
-        "I_358",
         "I_575"
       ],
       "sequence": "A",
       "predecessor": "C03",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 13,
-      "available_vertices": 43,
+      "missing_observations": 5,
+      "available_vertices": 46,
       "complete_buildings": 3
     },
     {
       "experiment_id": "C06",
-      "configuration_id": "K04_041",
+      "configuration_id": "K04_006",
       "images": [
+        "I_264",
         "I_265",
-        "I_266",
-        "I_357",
-        "I_574"
+        "I_356",
+        "I_357"
       ],
       "sequence": "B",
       "predecessor": "C04",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 11,
-      "available_vertices": 45,
+      "missing_observations": 7,
+      "available_vertices": 46,
       "complete_buildings": 3
     },
     {
       "experiment_id": "C07",
-      "configuration_id": "K05_006",
+      "configuration_id": "K05_013",
       "images": [
         "I_264",
         "I_265",
-        "I_266",
+        "I_356",
         "I_357",
-        "I_574"
+        "I_575"
       ],
       "sequence": "B",
       "predecessor": "C06",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 19,
-      "available_vertices": 41,
+      "missing_observations": 8,
+      "available_vertices": 46,
       "complete_buildings": 3
     },
     {
       "experiment_id": "C08",
-      "configuration_id": "K06_002",
+      "configuration_id": "K06_012",
       "images": [
         "I_264",
         "I_265",
-        "I_266",
         "I_356",
         "I_357",
-        "I_574"
+        "I_358",
+        "I_575"
       ],
       "sequence": "B",
       "predecessor": "C07",
       "status": "provisional",
       "shared_with_sfm": true,
-      "missing_observations": 24,
-      "available_vertices": 40,
-      "complete_buildings": 2
+      "missing_observations": 14,
+      "available_vertices": 44,
+      "complete_buildings": 3
     },
     {
       "experiment_id": "C09",
-      "configuration_id": "K07_003",
+      "configuration_id": "K07_002",
       "images": [
         "I_264",
         "I_265",
         "I_266",
         "I_356",
         "I_357",
-        "I_574",
+        "I_358",
         "I_575"
       ],
       "sequence": "B",
       "predecessor": "C08",
       "status": "provisional",
       "shared_with_sfm": false,
-      "missing_observations": 25,
-      "available_vertices": 40,
+      "missing_observations": 17,
+      "available_vertices": 43,
       "complete_buildings": 2
     },
     {
@@ -704,8 +690,8 @@
       "predecessor": "C09",
       "status": "provisional",
       "shared_with_sfm": false,
-      "missing_observations": 32,
-      "available_vertices": 38,
+      "missing_observations": 18,
+      "available_vertices": 43,
       "complete_buildings": 2
     }
   ],
@@ -722,92 +708,37 @@
   "coverage_notes": [],
   "pending_shared_keys": [
     {
+      "building_id": "E05",
+      "vertex_id": "V08",
+      "image": "I_358"
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V22",
+      "image": "I_358"
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V06",
+      "image": "I_356"
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V10",
+      "image": "I_264"
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V11",
+      "image": "I_264"
+    },
+    {
       "building_id": "E04",
       "vertex_id": "V06",
       "image": "I_575"
     },
     {
       "building_id": "E05",
-      "vertex_id": "V15",
-      "image": "I_574"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V05",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V06",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V07",
-      "image": "I_358"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V08",
-      "image": "I_358"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V14",
-      "image": "I_266"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V14",
-      "image": "I_574"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V13",
-      "image": "I_574"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V13",
-      "image": "I_265"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V13",
-      "image": "I_356"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V16",
-      "image": "I_356"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V21",
-      "image": "I_356"
-    },
-    {
-      "building_id": "E02",
-      "vertex_id": "V13",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V16",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V21",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E04",
-      "vertex_id": "V06",
-      "image": "I_356"
-    },
-    {
-      "building_id": "E05",
       "vertex_id": "V10",
       "image": "I_265"
     },
@@ -815,16 +746,6 @@
       "building_id": "E05",
       "vertex_id": "V11",
       "image": "I_265"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V10",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V11",
-      "image": "I_264"
     },
     {
       "building_id": "E04",
@@ -844,17 +765,7 @@
     {
       "building_id": "E05",
       "vertex_id": "V19",
-      "image": "I_266"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V22",
-      "image": "I_266"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V22",
-      "image": "I_574"
+      "image": "I_264"
     },
     {
       "building_id": "E05",
@@ -863,22 +774,7 @@
     },
     {
       "building_id": "E05",
-      "vertex_id": "V22",
-      "image": "I_356"
-    },
-    {
-      "building_id": "E05",
       "vertex_id": "V19",
-      "image": "I_264"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V19",
-      "image": "I_358"
-    },
-    {
-      "building_id": "E05",
-      "vertex_id": "V22",
       "image": "I_358"
     }
   ],
@@ -892,15 +788,15 @@
     "Future internal references may not pass adjustment checks and are statistically dependent on subsets."
   ],
   "timings_seconds": {
-    "overlap_s": 0.8608274520083796,
-    "ray_cache_s": 0.1273592249781359,
-    "triage_s": 3.1880044330027886,
-    "predicted_precision_s": 6.4272757259896025,
-    "selection_s": 1.9578561930102296,
-    "join_plan_s": 0.43210753198945895,
-    "verification_s": 2.099922705994686,
-    "figures_s": 9.54498747899197,
-    "export_preparation_s": 0.5598983160161879
+    "overlap_s": 2.1102903299979516,
+    "ray_cache_s": 0.19624087999545736,
+    "triage_s": 2.8838715110032354,
+    "predicted_precision_s": 5.236471629999869,
+    "selection_s": 3.5575361519950093,
+    "join_plan_s": 0.4094663780051633,
+    "verification_s": 2.33797360999597,
+    "figures_s": 10.107770937996975,
+    "export_preparation_s": 1.4618517729977611
   },
   "products": [
     "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv",

@@ -1,0 +1,54 @@
+priority,task_id,building_id,vertex_id,image,other_vertex_id,category,reason,prediction_error_px,mahalanobis_sq,reference_residual_px,influence_3d_m,remaining_rmse_px,vertex_ssr_fraction,shared_impact,unlocks_contours,unlocks_eight,unlocks_intersections
+1,E02:V13:I_266,E02,V13,I_266,,severe,Discrepância excluída elevada com redundância e RMSE remanescente baixo.,13.954825152713118,403.9519711372514,7.286785434150414,0.6152415074550277,3.2417927791700762,0.02077842297901325,0,,,
+2,E02:V14:I_574,E02,V14,I_574,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,5,1.0,False,63.0
+3,E04:V06:I_575,E04,V06,I_575,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,1.0,False,31.0
+4,E04:V06:I_356,E04,V06,I_356,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,1.0,False,31.0
+5,E05:V22:I_356,E05,V22,I_356,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,1.0,False,31.0
+6,E05:V21:I_264,E05,V21,I_264,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,2,0.0,True,127.0
+7,E05:V08:I_358,E05,V08,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,True,127.0
+8,E02:V14:I_266,E02,V14,I_266,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,4,0.0,False,63.0
+9,E02:V13:I_265,E02,V13,I_265,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,0.0,False,63.0
+10,E02:V13:I_264,E02,V13,I_264,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,2,0.0,False,63.0
+11,E05:V22:I_266,E05,V22,I_266,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,4,0.0,False,31.0
+12,E05:V10:I_265,E05,V10,I_265,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,0.0,False,31.0
+13,E05:V11:I_265,E05,V11,I_265,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,0.0,False,31.0
+14,E05:V10:I_264,E05,V10,I_264,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,2,0.0,False,31.0
+15,E05:V11:I_264,E05,V11,I_264,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,2,0.0,False,31.0
+16,E04:V06:I_358,E04,V06,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,False,31.0
+17,E05:V10:I_358,E05,V10,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,False,31.0
+18,E05:V11:I_358,E05,V11,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,False,31.0
+19,E05:V22:I_358,E05,V22,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,False,31.0
+20,E05:V19:I_266,E05,V19,I_266,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,4,0.0,False,15.0
+21,E05:V19:I_265,E05,V19,I_265,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,3,0.0,False,15.0
+22,E05:V19:I_264,E05,V19,I_264,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,2,0.0,False,15.0
+23,E05:V19:I_358,E05,V19,I_358,,pending_shared,Medição necessária a uma configuração compartilhada.,,,,,,,1,0.0,False,15.0
+24,E02:V05:I_357,E02,V05,I_357,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",36.41603126592974,4325.431404596986,29.75168057452555,0.5361312074297881,10.546759345359677,0.25171657901716216,8,,,
+25,E02:V06:I_356,E02,V06,I_356,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",34.559977506121534,3571.3765023218402,25.83509427293468,0.7216117458150388,15.804807049338741,0.35746386079679976,3,,,
+26,E02:V14:I_575,E02,V14,I_575,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",23.19554757754203,1708.4236749052016,18.45059179847471,0.37772633790936355,5.081188243895394,0.07526970137842716,3,,,
+27,E02:V08:I_358,E02,V08,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",14.665153576068908,632.7950593457481,10.836650232094517,0.3362284939071356,8.044093329560697,0.08270780730328074,1,,,
+28,E05:V21:I_358,E05,V21,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",9.726007963912897,249.9923740137547,6.4850911928501835,0.29409408832724854,5.284965552809086,0.03113745071911133,1,,,
+29,E05:V08:I_357,E05,V08,I_357,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",8.973214250856806,259.0991770196529,7.2520759368688985,0.15286590874509753,4.018200645785006,0.021876333875654522,7,,,
+30,E05:V19:I_574,E05,V19,I_574,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",8.126826830032385,198.56540254398502,6.110570447589985,0.12349420759181565,2.5546299468554783,0.009367599505768893,1,,,
+31,E05:V10:I_266,E05,V10,I_266,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",7.849062607961379,170.37629134366344,5.612290568859332,0.25586411763581696,1.9393536031538752,0.007800315080274662,1,,,
+32,E01:V03:I_264,E01,V03,I_264,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",7.423639167626707,158.49708744793222,5.387306954955238,0.17209583014033647,2.8878476116901735,0.01326269763660614,2,,,
+33,E02:V03:I_358,E02,V03,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",6.8466640598204345,141.17117425199015,5.183624301040104,0.14639778351202237,3.5595432862290304,0.016779039132524598,1,,,
+34,E04:V05:I_356,E04,V05,I_356,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",6.085644924952685,114.58121065433784,4.715875445069187,0.11292525880268722,1.419977617562229,0.005786703142242616,3,,,
+35,E05:V22:I_357,E05,V22,I_357,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.7174521575911115,101.84317809690056,4.465022779512731,0.07645281131703699,1.0629185491265256,0.0040572346528690035,2,,,
+36,E01:V04:I_358,E01,V04,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.714841531060178,96.77925686302562,4.252541762214922,0.12294946585407433,1.4185036188845481,0.005180447681990986,1,,,
+37,E05:V06:I_356,E05,V06,I_356,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.552971934001129,105.2553778804422,4.744682418746853,0.05249965404846689,1.2495652246027928,0.005040234941200411,3,,,
+38,E02:V11:I_358,E02,V11,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.377718249768784,81.09429617721545,3.7708014924238427,0.13290082830453998,1.8915318043643297,0.006133036865363716,1,,,
+39,E03:V02:I_265,E03,V02,I_265,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.2022998675718695,87.15692853312154,4.200182737250121,0.08412812129327613,1.9045746801072918,0.006385068677427144,3,,,
+40,E05:V17:I_357,E05,V17,I_357,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.15018553768754,82.72085890496363,4.018650931285316,0.09466874010971082,1.0710123354775638,0.0038853139768775355,8,,,
+41,E05:V04:I_356,E05,V04,I_356,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",5.148760256611101,90.78928647371924,4.413052481753253,0.046321354764267575,1.208567833612951,0.0044553412801305314,3,,,
+42,E05:V15:I_356,E05,V15,I_356,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.730178444441927,67.75161256701494,3.5839037691252362,0.09564964071201228,1.3551126992253535,0.0040318133309104895,2,,,
+43,E05:V01:I_264,E05,V01,I_264,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.496820324580299,65.80018278353728,3.6839553011350095,0.06944481917743484,1.3804200497809451,0.004031369641526729,2,,,
+44,E04:V06:I_357,E04,V06,I_357,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.309735495778283,56.095372474948064,3.300088607838476,0.08422431715284688,1.3212515681765886,0.0028428535263465443,4,,,
+45,E05:V03:I_265,E05,V03,I_265,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.205603497845849,58.02137323074187,3.4589555183504133,0.06202902861754018,1.7809767414631137,0.004967796548760591,3,,,
+46,E05:V13:I_358,E05,V13,I_358,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.141881728124117,54.77381431629267,3.32471335212613,0.07261743954211385,0.6309794305591534,0.002230311375108092,1,,,
+47,E05:V16:I_265,E05,V16,I_265,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",4.030202432473807,48.29185088222391,2.9984052378235773,0.0826728233888831,2.2785067562064336,0.006551936933687484,2,,,
+48,E05:V05:I_574,E05,V05,I_574,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.9717540276660683,54.24938424357923,3.4163119575305507,0.03757385444269149,2.1760753550344396,0.006321242269110892,5,,,
+49,E01:V02:I_574,E01,V02,I_574,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.8809220559911703,52.48236429737746,3.381352892018514,0.02899340734441196,1.3750101485882906,0.003566670838012157,5,,,
+50,E03:V03:I_266,E03,V03,I_266,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.7653587796264834,42.68433404220459,2.834038969855945,0.08133006169743984,1.2856221176667126,0.0030098749523131403,4,,,
+51,E02:V12:I_574,E02,V12,I_574,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.7184596179058174,45.65627786140409,3.0704568743015335,0.049708638521156756,1.2408771808466135,0.003003335199589392,5,,,
+52,E03:V01:I_264,E03,V01,I_264,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.4242837925667744,35.42256280327764,2.6132627954108822,0.07474261817517873,0.9396598143794214,0.002034888559320626,2,,,
+53,E05:V11:I_266,E05,V11,I_266,,persistent,"Indícios na referência e em configurações redundantes, com discrepância excluída.",3.4033716292788587,21.805704013763652,1.6986580015341275,0.20083028102660255,0.8380010073058166,0.0011178977756093728,1,,,

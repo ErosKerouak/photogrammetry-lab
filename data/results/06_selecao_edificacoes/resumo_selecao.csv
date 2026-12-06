@@ -1,6 +1,6 @@
 building_id,inside_triagem,vertex_count,verified_images,pending_images,approved,contorno_concluido,diagnostico_contorno
 E01,True,4,8,0,True,True,concluído
-E02,True,14,8,0,True,True,concluído
+E02,True,11,8,0,True,True,concluído
 E03,True,4,8,0,True,True,concluído
 E04,True,7,8,0,True,True,concluído
 E05,True,24,8,0,True,True,concluído

@@ -1,0 +1,258 @@
+{
+  "status": "applied",
+  "created_at": "2026-12-06T16:35:04+00:00",
+  "files": {
+    "data/processed/06_selecao_edificacoes/historico_revisao.json": {
+      "before": "90ab809ce0aa53624b4c1b3c832340bcc144eb4bf90ac843a34749d8c6427129",
+      "after": "751cac7dad1a5142b0cfb8f43ed613435ce185ebee03e00bac67eceb9740e199"
+    },
+    "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv": {
+      "before": "d794f1c523b4de2a6e6d96a7c220423e05226dd06d8ec967967cdb3d7609aa3e",
+      "after": "04f5fa798dbf45fddc853459c1c3aa262ec544688fb1afcfd96a2aade33298b8"
+    },
+    "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv": {
+      "before": "f7ffff043d47c55083562e1dd8b4f01b97d74a575330529d2bbca5390afef1cd",
+      "after": "f98060831dcc5dbd3a7a14053a33efafb0f28ba5d04bf3c09c298fd708d1c873"
+    },
+    "data/results/06_selecao_edificacoes/prontidao_intersecao.csv": {
+      "before": "b2fe46cac828257f3b78c51851c966c8fc07e218226201a3209bbd3904fead7c",
+      "after": "fe3c4be0eb38c3090d50e69ea54ef7a64b3a01cf767ca6f2e3568643a74d8214"
+    },
+    "data/processed/07_revisao_observacoes/sessions/round_45ff126f4fefcf43.json": {
+      "before": "5a8aba2a3ebc9c2715161c87f0504acd76eeb6182183663ca13aca47c5f0caff",
+      "after": "86fd9c087462e7aafb81cb0e24a4b85fb6abd066881beb428d09b28e1a25acec"
+    }
+  },
+  "round_id": "round_45ff126f4fefcf43",
+  "commit": {
+    "type": "applied",
+    "timestamp": "2026-12-06T16:35:03+00:00",
+    "reviewer": "Eros Kerouak Cordeiro Pereira",
+    "changes_pixels": true,
+    "proposal_ids": [
+      "9e09a589255f4ddf80145b76ee3cdb44",
+      "6fe6b61f4e724c4382fa68b6d5b880f1",
+      "d6876f434b1c400b9740a7cb896945e9",
+      "81bf71d4f7ce4053a7dcd65f6d35edf4",
+      "89baf14b4a544ba7bbd399ef9953c682",
+      "0c9d725cad5544d094eb81da2913303d",
+      "7511d5e9273b46aeb70b9fe250d439e4",
+      "edd4e9286e0a47c088340cfd999556a8",
+      "d988a63dfbab44248ff81f6268f75843"
+    ],
+    "decisions": [
+      {
+        "building_id": "E02",
+        "vertex_id": "V13",
+        "image": "I_266",
+        "event_id": "9e09a589255f4ddf80145b76ee3cdb44",
+        "action": "defer",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Ambiguidade na identificação da feição homóloga, necessitando de análise complementar antes da tomada de decisão.",
+        "before_col_obs": 9725.5158237461,
+        "before_row_obs": 7334.766630881909,
+        "before_status": "medido_revisado",
+        "before_origem": "manual",
+        "after_col_obs": 9725.5158237461,
+        "after_row_obs": 7334.766630881909,
+        "after_status": "medido_revisado",
+        "after_origem": "manual",
+        "shift_px": 0.0,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E02",
+        "vertex_id": "V14",
+        "image": "I_574",
+        "event_id": "6fe6b61f4e724c4382fa68b6d5b880f1",
+        "action": "unidentifiable",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Vértice ocluído pela vegetação, impossibilitando a identificação inequívoca da feição homóloga.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E04",
+        "vertex_id": "V06",
+        "image": "I_575",
+        "event_id": "d6876f434b1c400b9740a7cb896945e9",
+        "action": "unidentifiable",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Vértice ocluído pela vegetação, impossibilitando a identificação inequívoca da feição homóloga.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E04",
+        "vertex_id": "V06",
+        "image": "I_356",
+        "event_id": "81bf71d4f7ce4053a7dcd65f6d35edf4",
+        "action": "unidentifiable",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Vértice ocluído pela vegetação, impossibilitando a identificação inequívoca da feição homóloga.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E05",
+        "vertex_id": "V08",
+        "image": "I_358",
+        "event_id": "89baf14b4a544ba7bbd399ef9953c682",
+        "action": "unidentifiable",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Identificação inequívoca da feição homóloga impossibilitada pelas condições de visibilidade na fotografia.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E02",
+        "vertex_id": "V14",
+        "image": "I_266",
+        "event_id": "0c9d725cad5544d094eb81da2913303d",
+        "action": "unidentifiable",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Vértice ocluído pela vegetação, impossibilitando a identificação inequívoca da feição homóloga.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E02",
+        "vertex_id": "V13",
+        "image": "I_265",
+        "event_id": "7511d5e9273b46aeb70b9fe250d439e4",
+        "action": "defer",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Ambiguidade na identificação da feição homóloga, necessitando de análise complementar antes da tomada de decisão.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      },
+      {
+        "building_id": "E05",
+        "vertex_id": "V21",
+        "image": "I_356",
+        "event_id": "edd4e9286e0a47c088340cfd999556a8",
+        "action": "confirm_pending",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": 9203.14841813191,
+        "after_row_obs": 807.3916736655502,
+        "after_status": "medido_revisado",
+        "after_origem": "manual",
+        "shift_px": null,
+        "changes_pixels": true
+      },
+      {
+        "building_id": "E02",
+        "vertex_id": "V13",
+        "image": "I_264",
+        "event_id": "d988a63dfbab44248ff81f6268f75843",
+        "action": "defer",
+        "reviewer": "Eros Kerouak Cordeiro Pereira",
+        "reason": "Ambiguidade na identificação da feição homóloga, necessitando de análise complementar antes da tomada de decisão.",
+        "before_col_obs": null,
+        "before_row_obs": null,
+        "before_status": "pendente",
+        "before_origem": null,
+        "after_col_obs": null,
+        "after_row_obs": null,
+        "after_status": "pendente",
+        "after_origem": null,
+        "shift_px": null,
+        "changes_pixels": false
+      }
+    ],
+    "reprocessing_required": true,
+    "changed_files": {
+      "data/processed/06_selecao_edificacoes/historico_revisao.json": {
+        "before": "90ab809ce0aa53624b4c1b3c832340bcc144eb4bf90ac843a34749d8c6427129",
+        "after": "751cac7dad1a5142b0cfb8f43ed613435ce185ebee03e00bac67eceb9740e199"
+      },
+      "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv": {
+        "before": "d794f1c523b4de2a6e6d96a7c220423e05226dd06d8ec967967cdb3d7609aa3e",
+        "after": "04f5fa798dbf45fddc853459c1c3aa262ec544688fb1afcfd96a2aade33298b8"
+      },
+      "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv": {
+        "before": "f7ffff043d47c55083562e1dd8b4f01b97d74a575330529d2bbca5390afef1cd",
+        "after": "f98060831dcc5dbd3a7a14053a33efafb0f28ba5d04bf3c09c298fd708d1c873"
+      },
+      "data/results/06_selecao_edificacoes/prontidao_intersecao.csv": {
+        "before": "b2fe46cac828257f3b78c51851c966c8fc07e218226201a3209bbd3904fead7c",
+        "after": "fe3c4be0eb38c3090d50e69ea54ef7a64b3a01cf767ca6f2e3568643a74d8214"
+      }
+    },
+    "observations_changed": true,
+    "reference_vertices_changed": false,
+    "availability_changed": true,
+    "required_steps": [
+      "07C",
+      "07D",
+      "07E",
+      "07F"
+    ],
+    "selection_baseline": {
+      "C01": "I_357 I_575",
+      "C02": "I_357 I_574",
+      "C03": "I_356 I_357 I_575",
+      "C04": "I_266 I_357 I_574",
+      "C05": "I_356 I_357 I_358 I_575",
+      "C06": "I_265 I_266 I_357 I_574",
+      "C07": "I_264 I_265 I_266 I_357 I_574",
+      "C08": "I_264 I_265 I_266 I_356 I_357 I_574",
+      "C09": "I_264 I_265 I_266 I_356 I_357 I_574 I_575",
+      "C10": "I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575"
+    }
+  },
+  "applied_at": "2026-12-06T16:35:04+00:00"
+}
