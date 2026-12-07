@@ -16,7 +16,7 @@
     "finite_difference_step_m": 0.001,
     "parameter_tolerance_m": 1e-06,
     "objective_relative_tolerance": 1e-10,
-    "optimality_tolerance_px": 1e-06,
+    "optimality_tolerance_px": 1e-05,
     "max_iterations": 30,
     "max_backtracks": 12,
     "condition_limit": 8192.0

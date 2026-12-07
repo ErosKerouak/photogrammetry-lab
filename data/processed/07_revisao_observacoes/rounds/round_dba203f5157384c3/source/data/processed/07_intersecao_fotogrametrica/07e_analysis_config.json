@@ -1,0 +1,4470 @@
+{
+  "notebook": "code/07e-analise_precisao.ipynb",
+  "notebook_source_sha256": "ada01ab7b3a7af00871527f75a3ce292d21ce525cbf67e50f420cfeedef9502d",
+  "execution_status": "finished",
+  "products_current": true,
+  "created_at": "2026-12-07T09:48:22-03:00",
+  "analysis_code_sha256": "5e7cac9c99a772f849d92b6786126aace283671d4a7964750272b83189585cce",
+  "reconstruction_execution_id": "4777e1bfd76124825bdbe37212ab71751a8bbf65e41642d5ded40438be7639cf",
+  "plan_version": "4744777159110d5cee319a4b5e8f995058b84ff9226d4dfb689f72a3350f2c1b",
+  "analysis_id": "dba203f5157384c384bf7a91100b3c224e17a8d1080ae41b488bed136c85bdae",
+  "input_hashes": {
+    "data/raw/Pa_exte_trabalho.txt": "1b3a1a4310208cbb685b8a6a238706ad29cb588fba7622fa5a6bce45b21c0bce",
+    "data/processed/05_recobrimentos/configuracao.json": "e6cc5dea471ff57ba457a6a56ced37b531c8bd2030c7784e032475e6640e8b18",
+    "data/processed/06_selecao_edificacoes/configuracao.json": "4b82b8baaf4386bd4df69a20dffbbdf695bd9fc8b6c914b4faee5f3279de51bc",
+    "data/processed/06_selecao_edificacoes/edificacoes_candidatas.csv": "3fc44aef34ed344e3f23db3fdc624848db4cb30f24c44ed52924e1cb2cb41065",
+    "data/processed/06_selecao_edificacoes/vertices_referencia.csv": "2e42248cf1aff114487a82c7fa62e63d279141f300f9635849610c92458c1b3f",
+    "data/processed/06_selecao_edificacoes/visibilidade_edificacoes.csv": "efe46635f9e00245ae68c46a18be28d181f2b263e736988aa92e73db6fcd6189",
+    "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv": "1374d82129a2a0a7c1c28064d0009cab5bac66d4cf3e505c988b0d75f97e5519",
+    "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv": "b676dad051ea686a6144fd48a6b193d9d7c417675c8c2e9ae8da9bcc8296d9f5",
+    "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv": "7efb1cca32ebbe26bf411e7482229f2041891c8693762678cb9677865aa52f25",
+    "data/results/06_selecao_edificacoes/prontidao_intersecao.csv": "0950a416aab570d7c7d46d41856b970bc52ad0fc74f395dd02c8868efa23e412",
+    "data/results/06_selecao_edificacoes/resumo_selecao.csv": "7efb1cca32ebbe26bf411e7482229f2041891c8693762678cb9677865aa52f25",
+    "code/fotogrametria.py": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed",
+    "code/dados_selecao.py": "27d3964c4770c9fb6df487282af215b725b0ae76c5e1e18491c22592c9a0a660",
+    "code/intersecao_fotogrametrica.py": "760bebaec5e1da789000d058e6b0b8608601a71fef9cd071a0924481f9e4ce56",
+    "code/prontidao_intersecao.py": "ed26269a5a25a08d4e35450c208492666fc5c3da2b707f2ef0e9da7191dce6e5",
+    "code/recobrimentos.py": "57d87678d8349e365228f762eaf2e6243dac93bd4cacf393b74fed464f40a7b6",
+    "data/processed/05_recobrimentos/pegadas_wkt.csv": "dd7c8cbc96c91d110b5a309d9ab4139337b8e051e514829ad9c1b82dcdcd5c73",
+    "data/processed/05_recobrimentos/regiao_comum_zref.wkt": "4437d4b5ce152ecf7435a06d6bdb7f391bb58e953b8cba244a9a843143a869e7",
+    "data/processed/05_recobrimentos/zona_triagem_cotas.wkt": "68c878626483fd094b2b7622dd3ed9c7f6ca63aeac1a401c9ededa0eb72c6591",
+    "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt": "1411eaa9ecbf5757adf7e267d4d120638c310b182b531001e960f64428907e31",
+    "data/results/05_recobrimentos/pegadas_resumo.csv": "dd600b8e6448729de834804c8c7aafba1c4c675355e93154cead033637c22afe",
+    "data/results/05_recobrimentos/sensibilidade_cota.csv": "b028f25e7e01e9812d70474dfb26815257cdd08b88c8e8357568e93fbefae367",
+    "data/processed/06_selecao_edificacoes/propostas_correspondencia.csv": "9f8623112d35e616e581be1af5abaf8db1b1f3f0b1a95510673f012ee68c99a6",
+    "data/processed/06_selecao_edificacoes/historico_revisao.json": "8cdb62e40fc24e85958cd4f07a85a26834f1f9eb76c49d16ba316f97431c9dc7",
+    "data/processed/07_intersecao_fotogrametrica/07c_image_configurations.csv": "86d3e6c540af769d7af8a5ef4d861d818f2c833b5cf9fd3eeb06ace3d58403a0",
+    "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv": "347fa3cc3a00a48348a2148a6489fbe1d7a69ff1a49473653a6e79d2c763d699",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_configuration_inventory.csv": "b95ebe4f401cc7da1fed6c49c6cd6fbf13f3c3faeed4e6f7aeac5a47dea8e004",
+    "data/processed/07_intersecao_fotogrametrica/07c_intersection_plan.csv": "487275fbc8d267bf922230f176b464cf71e6afab77c4a60569f02ec80b5b509b",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_reference_plan.csv": "1bfa046863707fd6631c54790481e4f6d299bddac074ce009a71daffe5d5699b",
+    "data/results/07_intersecao_fotogrametrica/07c_configuration_summary.csv": "f03c62684882c5f16fd10660a04887aa2687c35b73c0b640a3b2f0d0ea4aac3f",
+    "data/results/07_intersecao_fotogrametrica/07c_selected_configurations.csv": "d3824899fb6c27e99e160fdf96c3848a1d220f842db2f153678068bdeebd8214",
+    "data/results/07_intersecao_fotogrametrica/07c_nested_sequences.csv": "ef971fcd224d98a325d4f86a6f2df94b220c53aabbafb98ce65b2459774d6667",
+    "data/results/07_intersecao_fotogrametrica/07c_building_completeness.csv": "effb654dd12ce79d9155a94fe493e225acbe95eda1b383b5660118f9973c6695",
+    "data/results/07_intersecao_fotogrametrica/07c_pending_observation_priority.csv": "b0b138b7b86883f85efae58d5390e26a6bae494c9e86c12a32bea4929fba118d",
+    "data/processed/07_intersecao_fotogrametrica/07c_experiment_config.json": "e70ff82b38d7a01ef8e1dc63e49802ab44054eb1f331f3149945a43e39138db2",
+    "data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv": "6c8b57a41a1942fc8ab3f0d00e9f42fd81b78685a9d429b252b89b57365cf205",
+    "data/processed/07_intersecao_fotogrametrica/07d_observation_residuals.csv": "a76a066c9d23f813617e15da3959054d29fef18bfce60d77d93eea57201ba465",
+    "data/processed/07_intersecao_fotogrametrica/07d_coordinate_covariance.csv": "438e064a4383385e1985c655ba08f93280e9dffed95d91a1254ddddc09eb2d41",
+    "data/processed/07_intersecao_fotogrametrica/07d_stochastic_tests.csv": "977f277525079b329d0b02d9daee89a279b80de2b8b95cc787b6f0be683738f3",
+    "data/processed/07_intersecao_fotogrametrica/07d_execution_inventory.csv": "f09aeaf218a12428e70a0dfd4b8851ab4625c8e3f33590219bbcd27cffd44abb",
+    "data/processed/07_intersecao_fotogrametrica/07d_failed_intersections.csv": "6bcba47d2b3e33c15d2c7aa95ed1eb033f73cde58ab19c334c695758c3296a25",
+    "data/processed/07_intersecao_fotogrametrica/07d_adjustment_iterations.csv": "01a30b77b64a0a071d9891417a9f6d85922281b441f20af36dd8d4ed064e6275",
+    "data/results/07_intersecao_fotogrametrica/07d_roof_vertices.csv": "21cb364c220b6a815eb8c689dd45114ab845f0429d14a8f69239d913e383b2a4",
+    "data/results/07_intersecao_fotogrametrica/07d_roof_contours.csv": "77f7916f303832bc3c5949ed87bf0533c88c753aced858468747cab76b9e6936",
+    "data/results/07_intersecao_fotogrametrica/07d_roof_completeness.csv": "90fbfba36e2e8391706919c5da5addfb006f9156513d71bdd225df27b8d378f4",
+    "data/results/07_intersecao_fotogrametrica/07d_reference_solutions.csv": "b72346b993831b5bc8ef165b5f68b3645163454bdb5b668a3b28f19a3f73288a",
+    "data/results/07_intersecao_fotogrametrica/07d_selected_configuration_results.csv": "d269072e041a83a5204098783a8c90032ff0f426216bddab865ea943d4293490",
+    "data/results/07_intersecao_fotogrametrica/07d_observation_review_priority.csv": "11fd77bb21ff4f7fdc96aa25b806a867acc53abfd22ae7fc297cbb4cd4372e50",
+    "data/results/07_intersecao_fotogrametrica/07d_processing_summary.csv": "b91b9ac25f8c766512997f39a16bbc108a569e4ab9b3a6a82723a7db7d0a35a4",
+    "data/processed/07_intersecao_fotogrametrica/07c_configuration_overlap.csv": "13fa5ecfd85c0044f4692cb082a3811c74c845ebd5a0a5f5df63daf2440deca4",
+    "data/processed/07_intersecao_fotogrametrica/07c_predicted_geometry_precision.csv": "445206782309868157adfc5406bfe6812606a510e836a6d1b78b77b715eabf63",
+    "data/processed/02_orientacao_exterior/medidas_pontos_verificacao.csv": "c626b2ec0c1b9c542ebbfb30c1b3b625a75caf9f7b822847d311d6ed05cf0ba3",
+    "code/medicao_pontos.py": "e60bf5391872f9f7674d836423cbb77170a9ad26ce9bf3ed321e9098b18f9307",
+    "data/results/07_intersecao_fotogrametrica/07b_accuracy_summary.csv": "24339b82642b067272f507e9c6d63734f4527a4e2a975a992fd8cb56adee671a",
+    "data/results/07_intersecao_fotogrametrica/07b_precision_summary.csv": "f123a84bdf9d1ec15ab21e078ada25d4ae6f91ba14c729e2949fc42ba6d77c9c",
+    "data/results/07_intersecao_fotogrametrica/07b_stochastic_tests.csv": "b9e7df206a27cb1456db61e5b9cec6799a0579dc4a75b48f66bc1b7b79298153",
+    "data/processed/07_intersecao_fotogrametrica/07b_check_point_residuals.csv": "b00af423080cabd039ec7bf4a0ddfe645735819bd0102f2fbb88dc5acc284eb1",
+    "data/processed/07_intersecao_fotogrametrica/07b_check_point_solutions.csv": "dc079f2a2e35f7a96829e6cb3e1548d659e422783401fa5b9d51e18ae920ac4d",
+    "data/results/07_intersecao_fotogrametrica/07b_check_point_discrepancies.csv": "aa189fe154bdf56de0929c36c63a2891308bd823120a3ae6413501b011823c3b",
+    "data/processed/07_intersecao_fotogrametrica/07d_reconstruction_config.json": "2e6cb66adb48c7b8c36614238d398879b630b8b3d850bda0ab91b817d5401c8b",
+    "data/processed/07_intersecao_fotogrametrica/07d_execution_state.json": "9e6e97f515b97d5749e02b52bbe1137b760baadf5ae17267ab98472ff6beab86",
+    "data/processed/07_intersecao_fotogrametrica/07b_validation_config.json": "dba63b637018cda4f4b8189defabc84418ce1b5897d04eb413540e81d1bbc125",
+    "code/reconstrucao_telhados.py": "11ed595bec787d2999d76c43f4c12b0cdc5999e8b81417e2a124ddae805ce147"
+  },
+  "configurations": {
+    "K02_001": [
+      "I_264",
+      "I_265"
+    ],
+    "K02_002": [
+      "I_264",
+      "I_266"
+    ],
+    "K02_003": [
+      "I_264",
+      "I_356"
+    ],
+    "K02_004": [
+      "I_264",
+      "I_357"
+    ],
+    "K02_005": [
+      "I_264",
+      "I_358"
+    ],
+    "K02_006": [
+      "I_264",
+      "I_574"
+    ],
+    "K02_007": [
+      "I_264",
+      "I_575"
+    ],
+    "K02_008": [
+      "I_265",
+      "I_266"
+    ],
+    "K02_009": [
+      "I_265",
+      "I_356"
+    ],
+    "K02_010": [
+      "I_265",
+      "I_357"
+    ],
+    "K02_011": [
+      "I_265",
+      "I_358"
+    ],
+    "K02_012": [
+      "I_265",
+      "I_574"
+    ],
+    "K02_013": [
+      "I_265",
+      "I_575"
+    ],
+    "K02_014": [
+      "I_266",
+      "I_356"
+    ],
+    "K02_015": [
+      "I_266",
+      "I_357"
+    ],
+    "K02_016": [
+      "I_266",
+      "I_358"
+    ],
+    "K02_017": [
+      "I_266",
+      "I_574"
+    ],
+    "K02_018": [
+      "I_266",
+      "I_575"
+    ],
+    "K02_019": [
+      "I_356",
+      "I_357"
+    ],
+    "K02_020": [
+      "I_356",
+      "I_358"
+    ],
+    "K02_021": [
+      "I_356",
+      "I_574"
+    ],
+    "K02_022": [
+      "I_356",
+      "I_575"
+    ],
+    "K02_023": [
+      "I_357",
+      "I_358"
+    ],
+    "K02_024": [
+      "I_357",
+      "I_574"
+    ],
+    "K02_025": [
+      "I_357",
+      "I_575"
+    ],
+    "K02_026": [
+      "I_358",
+      "I_574"
+    ],
+    "K02_027": [
+      "I_358",
+      "I_575"
+    ],
+    "K02_028": [
+      "I_574",
+      "I_575"
+    ],
+    "K03_001": [
+      "I_264",
+      "I_265",
+      "I_266"
+    ],
+    "K03_002": [
+      "I_264",
+      "I_265",
+      "I_356"
+    ],
+    "K03_003": [
+      "I_264",
+      "I_265",
+      "I_357"
+    ],
+    "K03_004": [
+      "I_264",
+      "I_265",
+      "I_358"
+    ],
+    "K03_005": [
+      "I_264",
+      "I_265",
+      "I_574"
+    ],
+    "K03_006": [
+      "I_264",
+      "I_265",
+      "I_575"
+    ],
+    "K03_007": [
+      "I_264",
+      "I_266",
+      "I_356"
+    ],
+    "K03_008": [
+      "I_264",
+      "I_266",
+      "I_357"
+    ],
+    "K03_009": [
+      "I_264",
+      "I_266",
+      "I_358"
+    ],
+    "K03_010": [
+      "I_264",
+      "I_266",
+      "I_574"
+    ],
+    "K03_011": [
+      "I_264",
+      "I_266",
+      "I_575"
+    ],
+    "K03_012": [
+      "I_264",
+      "I_356",
+      "I_357"
+    ],
+    "K03_013": [
+      "I_264",
+      "I_356",
+      "I_358"
+    ],
+    "K03_014": [
+      "I_264",
+      "I_356",
+      "I_574"
+    ],
+    "K03_015": [
+      "I_264",
+      "I_356",
+      "I_575"
+    ],
+    "K03_016": [
+      "I_264",
+      "I_357",
+      "I_358"
+    ],
+    "K03_017": [
+      "I_264",
+      "I_357",
+      "I_574"
+    ],
+    "K03_018": [
+      "I_264",
+      "I_357",
+      "I_575"
+    ],
+    "K03_019": [
+      "I_264",
+      "I_358",
+      "I_574"
+    ],
+    "K03_020": [
+      "I_264",
+      "I_358",
+      "I_575"
+    ],
+    "K03_021": [
+      "I_264",
+      "I_574",
+      "I_575"
+    ],
+    "K03_022": [
+      "I_265",
+      "I_266",
+      "I_356"
+    ],
+    "K03_023": [
+      "I_265",
+      "I_266",
+      "I_357"
+    ],
+    "K03_024": [
+      "I_265",
+      "I_266",
+      "I_358"
+    ],
+    "K03_025": [
+      "I_265",
+      "I_266",
+      "I_574"
+    ],
+    "K03_026": [
+      "I_265",
+      "I_266",
+      "I_575"
+    ],
+    "K03_027": [
+      "I_265",
+      "I_356",
+      "I_357"
+    ],
+    "K03_028": [
+      "I_265",
+      "I_356",
+      "I_358"
+    ],
+    "K03_029": [
+      "I_265",
+      "I_356",
+      "I_574"
+    ],
+    "K03_030": [
+      "I_265",
+      "I_356",
+      "I_575"
+    ],
+    "K03_031": [
+      "I_265",
+      "I_357",
+      "I_358"
+    ],
+    "K03_032": [
+      "I_265",
+      "I_357",
+      "I_574"
+    ],
+    "K03_033": [
+      "I_265",
+      "I_357",
+      "I_575"
+    ],
+    "K03_034": [
+      "I_265",
+      "I_358",
+      "I_574"
+    ],
+    "K03_035": [
+      "I_265",
+      "I_358",
+      "I_575"
+    ],
+    "K03_036": [
+      "I_265",
+      "I_574",
+      "I_575"
+    ],
+    "K03_037": [
+      "I_266",
+      "I_356",
+      "I_357"
+    ],
+    "K03_038": [
+      "I_266",
+      "I_356",
+      "I_358"
+    ],
+    "K03_039": [
+      "I_266",
+      "I_356",
+      "I_574"
+    ],
+    "K03_040": [
+      "I_266",
+      "I_356",
+      "I_575"
+    ],
+    "K03_041": [
+      "I_266",
+      "I_357",
+      "I_358"
+    ],
+    "K03_042": [
+      "I_266",
+      "I_357",
+      "I_574"
+    ],
+    "K03_043": [
+      "I_266",
+      "I_357",
+      "I_575"
+    ],
+    "K03_044": [
+      "I_266",
+      "I_358",
+      "I_574"
+    ],
+    "K03_045": [
+      "I_266",
+      "I_358",
+      "I_575"
+    ],
+    "K03_046": [
+      "I_266",
+      "I_574",
+      "I_575"
+    ],
+    "K03_047": [
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K03_048": [
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K03_049": [
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K03_050": [
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K03_051": [
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K03_052": [
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K03_053": [
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K03_054": [
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K03_055": [
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K03_056": [
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K04_001": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356"
+    ],
+    "K04_002": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357"
+    ],
+    "K04_003": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_358"
+    ],
+    "K04_004": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_574"
+    ],
+    "K04_005": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_575"
+    ],
+    "K04_006": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357"
+    ],
+    "K04_007": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_358"
+    ],
+    "K04_008": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_574"
+    ],
+    "K04_009": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_575"
+    ],
+    "K04_010": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_358"
+    ],
+    "K04_011": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_574"
+    ],
+    "K04_012": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_575"
+    ],
+    "K04_013": [
+      "I_264",
+      "I_265",
+      "I_358",
+      "I_574"
+    ],
+    "K04_014": [
+      "I_264",
+      "I_265",
+      "I_358",
+      "I_575"
+    ],
+    "K04_015": [
+      "I_264",
+      "I_265",
+      "I_574",
+      "I_575"
+    ],
+    "K04_016": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357"
+    ],
+    "K04_017": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_358"
+    ],
+    "K04_018": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_574"
+    ],
+    "K04_019": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_575"
+    ],
+    "K04_020": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_358"
+    ],
+    "K04_021": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_574"
+    ],
+    "K04_022": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_575"
+    ],
+    "K04_023": [
+      "I_264",
+      "I_266",
+      "I_358",
+      "I_574"
+    ],
+    "K04_024": [
+      "I_264",
+      "I_266",
+      "I_358",
+      "I_575"
+    ],
+    "K04_025": [
+      "I_264",
+      "I_266",
+      "I_574",
+      "I_575"
+    ],
+    "K04_026": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K04_027": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K04_028": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K04_029": [
+      "I_264",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K04_030": [
+      "I_264",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K04_031": [
+      "I_264",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K04_032": [
+      "I_264",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K04_033": [
+      "I_264",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K04_034": [
+      "I_264",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K04_035": [
+      "I_264",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K04_036": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357"
+    ],
+    "K04_037": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358"
+    ],
+    "K04_038": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_574"
+    ],
+    "K04_039": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_575"
+    ],
+    "K04_040": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358"
+    ],
+    "K04_041": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_574"
+    ],
+    "K04_042": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_575"
+    ],
+    "K04_043": [
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_574"
+    ],
+    "K04_044": [
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_575"
+    ],
+    "K04_045": [
+      "I_265",
+      "I_266",
+      "I_574",
+      "I_575"
+    ],
+    "K04_046": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K04_047": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K04_048": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K04_049": [
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K04_050": [
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K04_051": [
+      "I_265",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K04_052": [
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K04_053": [
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K04_054": [
+      "I_265",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K04_055": [
+      "I_265",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K04_056": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K04_057": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K04_058": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K04_059": [
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K04_060": [
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K04_061": [
+      "I_266",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K04_062": [
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K04_063": [
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K04_064": [
+      "I_266",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K04_065": [
+      "I_266",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K04_066": [
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K04_067": [
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K04_068": [
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K04_069": [
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K04_070": [
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_001": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357"
+    ],
+    "K05_002": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358"
+    ],
+    "K05_003": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_574"
+    ],
+    "K05_004": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_575"
+    ],
+    "K05_005": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358"
+    ],
+    "K05_006": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_574"
+    ],
+    "K05_007": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_575"
+    ],
+    "K05_008": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_574"
+    ],
+    "K05_009": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_575"
+    ],
+    "K05_010": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_574",
+      "I_575"
+    ],
+    "K05_011": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K05_012": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K05_013": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K05_014": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K05_015": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K05_016": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K05_017": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_018": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_019": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_020": [
+      "I_264",
+      "I_265",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_021": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K05_022": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K05_023": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K05_024": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K05_025": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K05_026": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K05_027": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_028": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_029": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_030": [
+      "I_264",
+      "I_266",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_031": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_032": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_033": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_034": [
+      "I_264",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_035": [
+      "I_264",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_036": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K05_037": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K05_038": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K05_039": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K05_040": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K05_041": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K05_042": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_043": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_044": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_045": [
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_046": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_047": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_048": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_049": [
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_050": [
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_051": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K05_052": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K05_053": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K05_054": [
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_055": [
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K05_056": [
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_001": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358"
+    ],
+    "K06_002": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574"
+    ],
+    "K06_003": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_575"
+    ],
+    "K06_004": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574"
+    ],
+    "K06_005": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_575"
+    ],
+    "K06_006": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_574",
+      "I_575"
+    ],
+    "K06_007": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K06_008": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K06_009": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K06_010": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_011": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K06_012": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K06_013": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K06_014": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_015": [
+      "I_264",
+      "I_265",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_016": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K06_017": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K06_018": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K06_019": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_020": [
+      "I_264",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_021": [
+      "I_264",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_022": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K06_023": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K06_024": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K06_025": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_026": [
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_027": [
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K06_028": [
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K07_001": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574"
+    ],
+    "K07_002": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_575"
+    ],
+    "K07_003": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_574",
+      "I_575"
+    ],
+    "K07_004": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K07_005": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K07_006": [
+      "I_264",
+      "I_265",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K07_007": [
+      "I_264",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K07_008": [
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "K08_001": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ]
+  },
+  "selected_configurations": {
+    "C01": "K02_022",
+    "C02": "K02_004",
+    "C03": "K03_049",
+    "C04": "K03_003",
+    "C05": "K04_028",
+    "C06": "K04_006",
+    "C07": "K05_013",
+    "C08": "K06_012",
+    "C09": "K07_002",
+    "C10": "K08_001"
+  },
+  "definitions": {
+    "universe": "All planned vertex/configuration rows, including absent, blocked and failed fits.",
+    "common": "Valid solutions of vertices confirmed in all eight images; before/after intersections for pairs.",
+    "extended": "Every valid solution, including vertices with only part of the image set.",
+    "selected": "Valid solutions of C01–C10, preserving the planned experiment IDs and statuses.",
+    "balanced": "Common vertices with valid solutions for every configuration.",
+    "balanced_by_count": "Common vertices with valid solutions for every configuration of the given size.",
+    "balanced_selected_chain": "Common vertices with valid solutions for every configuration in C01–C10.",
+    "stability": "Signed solution minus reference. Self-comparisons are flagged and excluded from RMSE.",
+    "reference_eight_rays": "The planned all-image solution, valid for the same vertex.",
+    "reference_complementary": "The exact additional solution designated by 07C and validated in 07D, stratified by reference size.",
+    "fixed_configuration_rmse": "An MSE across vertices with one valid fit per vertex.",
+    "equal_vertex_mse": "Square root of the mean of per-vertex MSEs, computed from the same rows for every component.",
+    "equal_building_summary": "Median of per-building medians of per-vertex medians.",
+    "gain": "100(1 − after / before), valid matched values only, positive for reductions.",
+    "contours": "Homologous source edges only. Area and perimeter require naturally closed, simple, valid XY contours.",
+    "sfm_keys": "building_id, vertex_id, configuration_id for same-image fits; the same vertex key and reference_configuration_id for the internal reference."
+  },
+  "units": {
+    "_m": "metres",
+    "_m2": "square metres",
+    "_px": "pixels",
+    "_deg": "degrees",
+    "_mm": "millimetres",
+    "_pct": "percentage points on a 0–100 scale for percentages, signed where appropriate",
+    "_fraction": "proportion (0–1)",
+    "unlabelled_condition_and_variance_factor": "dimensionless",
+    "null": "unavailable or inapplicable, including undefined ratios and ineligible comparisons"
+  },
+  "precision_quantiles": [
+    0.05,
+    0.25,
+    0.5,
+    0.75,
+    0.95
+  ],
+  "nominal_sigma_px": 0.5,
+  "review_threshold_px": 3.0,
+  "normalized_screening_thresholds": [
+    2,
+    3
+  ],
+  "review_thresholds_from_07d": {
+    "magnitude_px": 3.0,
+    "absolute_normalized": 3.0,
+    "upper_percentile": 0.95
+  },
+  "residual_sign": "observed minus reprojected",
+  "sensor_vector_amplification": 20,
+  "optional_analyses": {
+    "07c_predicted_precision": true,
+    "held_out_reprojection": false,
+    "cross_covariance": false
+  },
+  "execution": {
+    "batch_adjustments_run": false,
+    "jpeg_required": false,
+    "global_tests_reused": true
+  },
+  "limitations": [
+    "Fixed camera calibration and exterior orientations.",
+    "Repeated configurations and vertices of the same building are dependent.",
+    "Unavailable observations, possible correspondence errors and numerical failures limit overlap.",
+    "Five roofs and three external check points limit inference.",
+    "Internal discrepancies measure agreement against designated references.",
+    "SfM results and comparisons remain pending."
+  ],
+  "products": {
+    "data/processed/07_intersecao_fotogrametrica/07e_analysis_sample_inventory.csv": {
+      "rows": 12350,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "n_images",
+        "vertex_order",
+        "images_required",
+        "experiment_id",
+        "planning_status",
+        "geometry_status",
+        "impediment",
+        "missing_images",
+        "executed",
+        "execution_status",
+        "converged",
+        "valid_solution",
+        "in_common_sample",
+        "in_extended_sample",
+        "shared_with_sfm",
+        "in_selected_valid_sample",
+        "in_balanced_valid_sample",
+        "in_balanced_by_count_valid_sample",
+        "in_balanced_selected_chain",
+        "reference_configuration_id",
+        "reference_type",
+        "reference_valid",
+        "self_comparison",
+        "comparable"
+      ],
+      "sha256": "d8bf94d0c2279c240902f8ce76a482176686673e8714bb52b63dbdaf47e48299"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_internal_coordinate_discrepancies.csv": {
+      "rows": 12350,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "n_images",
+        "valid_solution",
+        "in_common_sample",
+        "reference_configuration_id",
+        "reference_valid",
+        "reference_type",
+        "n_reference_images",
+        "self_comparison",
+        "comparable",
+        "delta_x_m",
+        "delta_y_m",
+        "delta_z_m",
+        "delta_horizontal_m",
+        "delta_3d_m"
+      ],
+      "sha256": "aeeaefcd3a42fbd65f7de2ce418eb82ddd0e138abae9c1c2e4b5a5b0488130f9"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_vertex_statistics_by_image_count.csv": {
+      "rows": 3320,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "n_images",
+        "metric"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "7b1e9cd2e50818196b0c2b29a5c51f80fd16f21d27ecbaeda395dff4166c7a70"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_configuration_precision_metrics.csv": {
+      "rows": 247,
+      "primary_key": [
+        "configuration_id"
+      ],
+      "columns": [
+        "n_images",
+        "configuration_id",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "posterior_sigma_3d_m",
+        "posterior_sigma_horizontal_m",
+        "posterior_sigma_x_m",
+        "posterior_sigma_y_m",
+        "posterior_sigma_z_m",
+        "prior_sigma_3d_m",
+        "prior_sigma_horizontal_m",
+        "prior_sigma_x_m",
+        "prior_sigma_y_m",
+        "prior_sigma_z_m",
+        "available_vertices",
+        "complete_buildings",
+        "common_area_m2",
+        "representative_acute_angle_deg",
+        "sample",
+        "reference",
+        "aggregation",
+        "rank_prior_vertical",
+        "rank_prior_spatial",
+        "balanced_internal_rmse_3d_m",
+        "rank_internal_spatial"
+      ],
+      "sha256": "915b99b680a13dbbec62d79b1eb075721c7f76ac4065724ab5d9c057644e8e3a"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_covariance_anisotropy.csv": {
+      "rows": 10944,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "prior_minor_semiaxis_m",
+        "prior_eigenvalue_minor_m2",
+        "prior_middle_semiaxis_m",
+        "prior_eigenvalue_middle_m2",
+        "prior_major_semiaxis_m",
+        "prior_eigenvalue_major_m2",
+        "prior_major_minor_ratio",
+        "prior_vertical_horizontal_ratio",
+        "prior_major_direction_x",
+        "prior_major_direction_y",
+        "prior_major_direction_z",
+        "prior_rho_xy",
+        "prior_rho_xz",
+        "prior_rho_yz",
+        "posterior_minor_semiaxis_m",
+        "posterior_eigenvalue_minor_m2",
+        "posterior_middle_semiaxis_m",
+        "posterior_eigenvalue_middle_m2",
+        "posterior_major_semiaxis_m",
+        "posterior_eigenvalue_major_m2",
+        "posterior_major_minor_ratio",
+        "posterior_vertical_horizontal_ratio",
+        "posterior_major_direction_x",
+        "posterior_major_direction_y",
+        "posterior_major_direction_z",
+        "posterior_rho_xy",
+        "posterior_rho_xz",
+        "posterior_rho_yz"
+      ],
+      "sha256": "c52849300bac0ad383811cd7aca93a7b56fb2549bc06a048d397037bf6332fde"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_nested_sequence_transitions.csv": {
+      "rows": 473,
+      "primary_key": [
+        "pair_id",
+        "building_id",
+        "vertex_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "adjusted_x_m_before",
+        "adjusted_y_m_before",
+        "adjusted_z_m_before",
+        "prior_sigma_x_m_before",
+        "prior_sigma_y_m_before",
+        "prior_sigma_z_m_before",
+        "prior_sigma_horizontal_m_before",
+        "prior_sigma_3d_m_before",
+        "posterior_sigma_x_m_before",
+        "posterior_sigma_y_m_before",
+        "posterior_sigma_z_m_before",
+        "posterior_sigma_horizontal_m_before",
+        "posterior_sigma_3d_m_before",
+        "rmse_2d_px_before",
+        "variance_factor_before",
+        "max_acute_angle_deg_before",
+        "jacobian_condition_before",
+        "geometric_condition_before",
+        "adequate_pair_count_before",
+        "adjusted_x_m_after",
+        "adjusted_y_m_after",
+        "adjusted_z_m_after",
+        "prior_sigma_x_m_after",
+        "prior_sigma_y_m_after",
+        "prior_sigma_z_m_after",
+        "prior_sigma_horizontal_m_after",
+        "prior_sigma_3d_m_after",
+        "posterior_sigma_x_m_after",
+        "posterior_sigma_y_m_after",
+        "posterior_sigma_z_m_after",
+        "posterior_sigma_horizontal_m_after",
+        "posterior_sigma_3d_m_after",
+        "rmse_2d_px_after",
+        "variance_factor_after",
+        "max_acute_angle_deg_after",
+        "jacobian_condition_after",
+        "geometric_condition_after",
+        "adequate_pair_count_after",
+        "delta_x_m",
+        "delta_y_m",
+        "delta_z_m",
+        "delta_horizontal_m",
+        "delta_3d_m",
+        "gain_prior_sigma_x_pct",
+        "gain_prior_sigma_y_pct",
+        "gain_prior_sigma_z_pct",
+        "gain_prior_sigma_horizontal_pct",
+        "gain_prior_sigma_3d_pct",
+        "gain_posterior_sigma_x_pct",
+        "gain_posterior_sigma_y_pct",
+        "gain_posterior_sigma_z_pct",
+        "gain_posterior_sigma_horizontal_pct",
+        "gain_posterior_sigma_3d_pct",
+        "change_rmse_2d_px",
+        "change_variance_factor",
+        "change_max_acute_angle_deg",
+        "before",
+        "after",
+        "pair_type",
+        "pair_id",
+        "sample",
+        "n_before",
+        "n_after",
+        "sequence",
+        "added_image",
+        "omitted_image"
+      ],
+      "sha256": "ca728b53529d684a57fc27964e0b03998284b13dec246f58de748b33f771f20c"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_leave_one_image_out.csv": {
+      "rows": 344,
+      "primary_key": [
+        "omitted_image",
+        "building_id",
+        "vertex_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "adjusted_x_m_before",
+        "adjusted_y_m_before",
+        "adjusted_z_m_before",
+        "prior_sigma_x_m_before",
+        "prior_sigma_y_m_before",
+        "prior_sigma_z_m_before",
+        "prior_sigma_horizontal_m_before",
+        "prior_sigma_3d_m_before",
+        "posterior_sigma_x_m_before",
+        "posterior_sigma_y_m_before",
+        "posterior_sigma_z_m_before",
+        "posterior_sigma_horizontal_m_before",
+        "posterior_sigma_3d_m_before",
+        "rmse_2d_px_before",
+        "variance_factor_before",
+        "max_acute_angle_deg_before",
+        "jacobian_condition_before",
+        "geometric_condition_before",
+        "adequate_pair_count_before",
+        "adjusted_x_m_after",
+        "adjusted_y_m_after",
+        "adjusted_z_m_after",
+        "prior_sigma_x_m_after",
+        "prior_sigma_y_m_after",
+        "prior_sigma_z_m_after",
+        "prior_sigma_horizontal_m_after",
+        "prior_sigma_3d_m_after",
+        "posterior_sigma_x_m_after",
+        "posterior_sigma_y_m_after",
+        "posterior_sigma_z_m_after",
+        "posterior_sigma_horizontal_m_after",
+        "posterior_sigma_3d_m_after",
+        "rmse_2d_px_after",
+        "variance_factor_after",
+        "max_acute_angle_deg_after",
+        "jacobian_condition_after",
+        "geometric_condition_after",
+        "adequate_pair_count_after",
+        "delta_x_m",
+        "delta_y_m",
+        "delta_z_m",
+        "delta_horizontal_m",
+        "delta_3d_m",
+        "gain_prior_sigma_x_pct",
+        "gain_prior_sigma_y_pct",
+        "gain_prior_sigma_z_pct",
+        "gain_prior_sigma_horizontal_pct",
+        "gain_prior_sigma_3d_pct",
+        "gain_posterior_sigma_x_pct",
+        "gain_posterior_sigma_y_pct",
+        "gain_posterior_sigma_z_pct",
+        "gain_posterior_sigma_horizontal_pct",
+        "gain_posterior_sigma_3d_pct",
+        "change_rmse_2d_px",
+        "change_variance_factor",
+        "change_max_acute_angle_deg",
+        "before",
+        "after",
+        "pair_type",
+        "pair_id",
+        "sample",
+        "n_before",
+        "n_after",
+        "sequence",
+        "added_image",
+        "omitted_image"
+      ],
+      "sha256": "7e40aa1dd5b5cb5a359322472eeb4b6b7140cf57a88d83e58ceee6c4ee3b56f2"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_observation_diagnostics.csv": {
+      "rows": 382,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "image"
+      ],
+      "columns": [
+        "priority",
+        "building_id",
+        "vertex_id",
+        "image",
+        "col_obs",
+        "row_obs",
+        "origin",
+        "measurement_status",
+        "valid_configuration_count",
+        "median_residual_px",
+        "max_residual_px",
+        "median_signed_col_px",
+        "median_signed_row_px",
+        "median_normalized_col",
+        "median_normalized_row",
+        "max_abs_normalized",
+        "flagged_configuration_count",
+        "p95_residual_px",
+        "residual_configuration_count",
+        "redundant_configuration_count",
+        "redundant_flagged_count",
+        "redundant_max_abs_normalized",
+        "redundant_max_residual_px",
+        "redundant_p95_residual_px",
+        "redundant_flagged_fraction",
+        "reference_magnitude_2d_px",
+        "reference_delta_col_px",
+        "reference_delta_row_px",
+        "reference_normalized_col",
+        "reference_normalized_row",
+        "reference_max_abs_normalized",
+        "reference_flagged",
+        "selected_configurations_using_observation",
+        "shared_configurations_using_observation",
+        "complete_selected_contours_using_observation",
+        "reference_configuration_id",
+        "n_reference_images",
+        "reference_type",
+        "reference_valid",
+        "suggest_review",
+        "review_reason",
+        "own_image_removal_shift_m",
+        "gain_prior_sigma_z_pct",
+        "change_rmse_2d_px"
+      ],
+      "sha256": "8fb9666b2bfa9edc597546f190398fcd674b6f6c833f7717402d50a2570540a4"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_roof_geometry_discrepancies.csv": {
+      "rows": 525,
+      "primary_key": [
+        "reference",
+        "before",
+        "after",
+        "building_id"
+      ],
+      "columns": [
+        "building_id",
+        "expected_vertices_before",
+        "horizontal_perimeter_m_before",
+        "edge_length_3d_m_before",
+        "projected_area_m2_before",
+        "z_mean_m_before",
+        "z_range_m_before",
+        "expected_vertices_after",
+        "horizontal_perimeter_m_after",
+        "edge_length_3d_m_after",
+        "projected_area_m2_after",
+        "z_mean_m_after",
+        "z_range_m_after",
+        "delta_horizontal_perimeter_m",
+        "relative_horizontal_perimeter_m_pct",
+        "delta_edge_length_3d_m",
+        "relative_edge_length_3d_m_pct",
+        "delta_projected_area_m2",
+        "relative_projected_area_m2_pct",
+        "delta_z_mean_m",
+        "relative_z_mean_m_pct",
+        "delta_z_range_m",
+        "relative_z_range_m_pct",
+        "reference",
+        "before",
+        "after"
+      ],
+      "sha256": "a2edfcefde45531f849c730e4d878fa32f94c6622aee77263aa02782e582f6ab"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_roof_edge_discrepancies.csv": {
+      "rows": 9566,
+      "primary_key": [
+        "reference",
+        "before",
+        "after",
+        "building_id",
+        "edge_order"
+      ],
+      "columns": [
+        "building_id",
+        "edge_order",
+        "from_vertex",
+        "to_vertex",
+        "edge_length_3d_m_before",
+        "edge_length_3d_m_after",
+        "delta_edge_length_3d_m",
+        "reference",
+        "before",
+        "after"
+      ],
+      "sha256": "1ee55096ce232f9bec76bc822bb4dcc3144b7e39632621095265344b04ac8b38"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_photogrammetric_comparison_reference.csv": {
+      "rows": 400,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "vertex_order",
+        "experiment_id",
+        "images_required",
+        "n_images",
+        "planning_status",
+        "execution_status",
+        "selection_status",
+        "converged",
+        "valid_solution",
+        "adjusted_x_m",
+        "adjusted_y_m",
+        "adjusted_z_m",
+        "prior_sigma_x_m",
+        "prior_sigma_y_m",
+        "prior_sigma_z_m",
+        "prior_sigma_horizontal_m",
+        "prior_sigma_3d_m",
+        "posterior_sigma_x_m",
+        "posterior_sigma_y_m",
+        "posterior_sigma_z_m",
+        "posterior_sigma_horizontal_m",
+        "posterior_sigma_3d_m",
+        "contour_status",
+        "closed_contour",
+        "simple_xy",
+        "valid_polygon_xy",
+        "reference_configuration_id",
+        "reference_type",
+        "reference_valid",
+        "reference_status",
+        "n_reference_images",
+        "reference_images",
+        "reference_adjusted_x_m",
+        "reference_adjusted_y_m",
+        "reference_adjusted_z_m",
+        "covariance_key_available",
+        "reference_covariance_key_available",
+        "sfm_verification_pending"
+      ],
+      "sha256": "189c643d103a4fb4d8aad194860673acb8cdb226c38e8579fc2a3054985cb232"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_pending_observation_diagnostics.csv": {
+      "rows": 18,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "image"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "image",
+        "measurement_status",
+        "measurement_origin",
+        "required_configurations",
+        "unlocks_intersections",
+        "unlocks_selected_building_contours",
+        "unlocks_shared_building_contours",
+        "needed_for_eight_rays",
+        "unlocks_eight_ray_reference"
+      ],
+      "sha256": "e7461cc4302479e6b9c062ad4a365a63b1dfac892a21aea515cb7298a6241d78"
+    },
+    "data/processed/07_intersecao_fotogrametrica/07e_predicted_adjusted_precision_comparison.csv": {
+      "rows": 10944,
+      "primary_key": [
+        "building_id",
+        "vertex_id",
+        "configuration_id"
+      ],
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "configuration_id",
+        "n_images",
+        "in_common_sample",
+        "prior_sigma_x_m",
+        "prior_sigma_y_m",
+        "prior_sigma_z_m",
+        "prior_sigma_horizontal_m",
+        "prior_sigma_3d_m",
+        "z_evaluation_m",
+        "precision_status",
+        "sigma_x_m",
+        "sigma_y_m",
+        "sigma_z_m",
+        "sigma_horizontal_m",
+        "sigma_3d_m",
+        "predicted_minus_adjusted_x_m",
+        "relative_x_pct",
+        "predicted_minus_adjusted_y_m",
+        "relative_y_pct",
+        "predicted_minus_adjusted_z_m",
+        "relative_z_pct",
+        "predicted_minus_adjusted_horizontal_m",
+        "relative_horizontal_pct",
+        "predicted_minus_adjusted_3d_m",
+        "relative_3d_pct"
+      ],
+      "sha256": "d15cdce6c921aa6f0c33d65b475088724018fd8373b307706b513f3c029c213f"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_prior_precision_summary.csv": {
+      "rows": 525,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "7da5f199eafe3a7203ca9d0c8d011043a284f6478466bb021f407a9dea4d392a"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_posterior_precision_summary.csv": {
+      "rows": 525,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "9756e0cf5793cdc88c45a035a9557c94b533e5d52852baa7af22c030c7f312f6"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_precision_by_configuration.csv": {
+      "rows": 2470,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "configuration_id",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "5f0c20ca722920325dbdf0385570783d5ebebcfeaadd77a876ba49a6e1303600"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_precision_by_building.csv": {
+      "rows": 350,
+      "primary_key": null,
+      "columns": [
+        "building_id",
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "4006b6638cb1240e7fcdb9254a4aeb4b2247a55da11806660e2ac9e1c8afcde1"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_precision_anisotropy_summary.csv": {
+      "rows": 1552,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs",
+        "grouping",
+        "configuration_id"
+      ],
+      "sha256": "2198157965c773e84c9e03966e61ebb9cce53be6cf4317966f77ac21e2007088"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_geometry_relations.csv": {
+      "rows": 707,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "metric",
+        "factor",
+        "spearman",
+        "sample",
+        "reference",
+        "aggregation",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections"
+      ],
+      "sha256": "3d4f59215617e979353ded74593c4eebdf85f228e3f9c2dbab710447f0ef2cb5"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_camera_group_precision.csv": {
+      "rows": 396,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "camera_group_composition",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "aa6d1050bcf20a1802de45f20497b0a7750c91e3d25100683c5d0b5bb0f5d262"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_balanced_cross_size_precision.csv": {
+      "rows": 247,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "configuration_id",
+        "median_prior_sigma_z_m",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "reference",
+        "aggregation",
+        "n_configurations_at_size",
+        "rank"
+      ],
+      "sha256": "e5622b44686496b51a78eab0657d4d885fd2650f05f52931873e22832227691f"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_configuration_range_by_image_count.csv": {
+      "rows": 7,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "sample",
+        "reference",
+        "aggregation",
+        "n_configurations",
+        "n_vertices",
+        "n_buildings",
+        "n_intersections",
+        "first_prior_sigma_z_m",
+        "last_prior_sigma_z_m",
+        "min_prior_sigma_z_m",
+        "max_prior_sigma_z_m",
+        "first_prior_sigma_3d_m",
+        "last_prior_sigma_3d_m",
+        "min_prior_sigma_3d_m",
+        "max_prior_sigma_3d_m",
+        "first_balanced_internal_rmse_3d_m",
+        "last_balanced_internal_rmse_3d_m",
+        "min_balanced_internal_rmse_3d_m",
+        "max_balanced_internal_rmse_3d_m",
+        "first_available_vertices",
+        "last_available_vertices",
+        "min_available_vertices",
+        "max_available_vertices"
+      ],
+      "sha256": "09942181040ad244fb931bc02864216525bd349df90fb81223bfa32721a0d6e8"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_residual_summary_by_image_count.csv": {
+      "rows": 140,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "dc80c3f240e072e48917919daafc4e1216804efc2030c353105b63bb0e00c1b5"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_residual_summary_by_image.csv": {
+      "rows": 160,
+      "primary_key": null,
+      "columns": [
+        "image",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "ae6cd0a02b56c59a95fef87a656951bb34b2b611084fbcd1230cf6f6327c733a"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_residual_summary_by_origin.csv": {
+      "rows": 860,
+      "primary_key": null,
+      "columns": [
+        "origin",
+        "measurement_status",
+        "n_images",
+        "image",
+        "building_id",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "7f53c176d7db3534a956a2271598366452fc1333cb82e00259432ce1087098a5"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_residual_summary_by_sensor_radius.csv": {
+      "rows": 637,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "image",
+        "radius_band",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "0d6e7c6812e2ab4dee809aa2d3764f78bdae51cd2b2082a86e7a3cdec257e8f9"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_reference_residual_summary.csv": {
+      "rows": 20,
+      "primary_key": null,
+      "columns": [
+        "reference_type",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "e4037869898afc164cc4aae720dec076bfbabc43ec21ae7f93a56339f15b073d"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_stochastic_model_summary.csv": {
+      "rows": 601,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "reference",
+        "grouping",
+        "aggregation",
+        "tests",
+        "unavailable",
+        "rejected_high",
+        "rejected_low",
+        "not_rejected",
+        "rejected_fraction",
+        "not_rejected_fraction",
+        "median_variance_factor",
+        "sd_variance_factor",
+        "median_empirical_sigma_px",
+        "median_posterior_prior_scale",
+        "median_ideal_factor_variance",
+        "building_id",
+        "configuration_id"
+      ],
+      "sha256": "bdd49837487075451527d3f9f9036909df0597665540ace4f22a45907637e071"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_internal_discrepancy_summary.csv": {
+      "rows": 51,
+      "primary_key": null,
+      "columns": [
+        "sample",
+        "reference_type",
+        "n_reference_images",
+        "building_id",
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "rmse_x_m",
+        "rmse_y_m",
+        "rmse_z_m",
+        "rmse_horizontal_m",
+        "rmse_3d_m",
+        "distribution_mean_x_m",
+        "distribution_median_x_m",
+        "distribution_q05_x_m",
+        "distribution_q95_x_m",
+        "distribution_min_x_m",
+        "distribution_max_x_m",
+        "distribution_mean_abs_x_m",
+        "distribution_mean_y_m",
+        "distribution_median_y_m",
+        "distribution_q05_y_m",
+        "distribution_q95_y_m",
+        "distribution_min_y_m",
+        "distribution_max_y_m",
+        "distribution_mean_abs_y_m",
+        "distribution_mean_z_m",
+        "distribution_median_z_m",
+        "distribution_q05_z_m",
+        "distribution_q95_z_m",
+        "distribution_min_z_m",
+        "distribution_max_z_m",
+        "distribution_mean_abs_z_m",
+        "distribution_mean_horizontal_m",
+        "distribution_median_horizontal_m",
+        "distribution_q05_horizontal_m",
+        "distribution_q95_horizontal_m",
+        "distribution_min_horizontal_m",
+        "distribution_max_horizontal_m",
+        "distribution_mean_abs_horizontal_m",
+        "distribution_mean_3d_m",
+        "distribution_median_3d_m",
+        "distribution_q05_3d_m",
+        "distribution_q95_3d_m",
+        "distribution_min_3d_m",
+        "distribution_max_3d_m",
+        "distribution_mean_abs_3d_m",
+        "aggregation",
+        "distribution_aggregation",
+        "reference"
+      ],
+      "sha256": "060757c26dae8e9bdd757d661918f48dc5c40d464df6e18742fe0ee3220ee198"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_internal_rmse_by_configuration.csv": {
+      "rows": 507,
+      "primary_key": null,
+      "columns": [
+        "sample",
+        "reference_type",
+        "n_reference_images",
+        "n_images",
+        "configuration_id",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "rmse_x_m",
+        "rmse_y_m",
+        "rmse_z_m",
+        "rmse_horizontal_m",
+        "rmse_3d_m",
+        "distribution_mean_x_m",
+        "distribution_median_x_m",
+        "distribution_q05_x_m",
+        "distribution_q95_x_m",
+        "distribution_min_x_m",
+        "distribution_max_x_m",
+        "distribution_mean_abs_x_m",
+        "distribution_mean_y_m",
+        "distribution_median_y_m",
+        "distribution_q05_y_m",
+        "distribution_q95_y_m",
+        "distribution_min_y_m",
+        "distribution_max_y_m",
+        "distribution_mean_abs_y_m",
+        "distribution_mean_z_m",
+        "distribution_median_z_m",
+        "distribution_q05_z_m",
+        "distribution_q95_z_m",
+        "distribution_min_z_m",
+        "distribution_max_z_m",
+        "distribution_mean_abs_z_m",
+        "distribution_mean_horizontal_m",
+        "distribution_median_horizontal_m",
+        "distribution_q05_horizontal_m",
+        "distribution_q95_horizontal_m",
+        "distribution_min_horizontal_m",
+        "distribution_max_horizontal_m",
+        "distribution_mean_abs_horizontal_m",
+        "distribution_mean_3d_m",
+        "distribution_median_3d_m",
+        "distribution_q05_3d_m",
+        "distribution_q95_3d_m",
+        "distribution_min_3d_m",
+        "distribution_max_3d_m",
+        "distribution_mean_abs_3d_m",
+        "aggregation",
+        "distribution_aggregation",
+        "reference"
+      ],
+      "sha256": "b9989f59ead3fe92b4e395094e2c57eb62436011208d6499198b9408831023df"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_internal_rmse_by_image_count.csv": {
+      "rows": 20,
+      "primary_key": null,
+      "columns": [
+        "sample",
+        "reference_type",
+        "n_reference_images",
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "rmse_x_m",
+        "rmse_y_m",
+        "rmse_z_m",
+        "rmse_horizontal_m",
+        "rmse_3d_m",
+        "distribution_mean_x_m",
+        "distribution_median_x_m",
+        "distribution_q05_x_m",
+        "distribution_q95_x_m",
+        "distribution_min_x_m",
+        "distribution_max_x_m",
+        "distribution_mean_abs_x_m",
+        "distribution_mean_y_m",
+        "distribution_median_y_m",
+        "distribution_q05_y_m",
+        "distribution_q95_y_m",
+        "distribution_min_y_m",
+        "distribution_max_y_m",
+        "distribution_mean_abs_y_m",
+        "distribution_mean_z_m",
+        "distribution_median_z_m",
+        "distribution_q05_z_m",
+        "distribution_q95_z_m",
+        "distribution_min_z_m",
+        "distribution_max_z_m",
+        "distribution_mean_abs_z_m",
+        "distribution_mean_horizontal_m",
+        "distribution_median_horizontal_m",
+        "distribution_q05_horizontal_m",
+        "distribution_q95_horizontal_m",
+        "distribution_min_horizontal_m",
+        "distribution_max_horizontal_m",
+        "distribution_mean_abs_horizontal_m",
+        "distribution_mean_3d_m",
+        "distribution_median_3d_m",
+        "distribution_q05_3d_m",
+        "distribution_q95_3d_m",
+        "distribution_min_3d_m",
+        "distribution_max_3d_m",
+        "distribution_mean_abs_3d_m",
+        "aggregation",
+        "distribution_aggregation",
+        "reference"
+      ],
+      "sha256": "16591a24a121c3978a905465fe5126f49f47b7ee3c85dd7251509fe964d276e0"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_nested_sequence_summary.csv": {
+      "rows": 8,
+      "primary_key": null,
+      "columns": [
+        "before",
+        "after",
+        "pair_type",
+        "pair_id",
+        "sample",
+        "n_before",
+        "n_after",
+        "sequence",
+        "added_image",
+        "planned_before",
+        "planned_after",
+        "valid_before",
+        "valid_after",
+        "paired_vertices",
+        "paired_buildings",
+        "lost_from_planned",
+        "n_vertices",
+        "n_buildings",
+        "n_intersections",
+        "n_configurations",
+        "aggregation",
+        "reference",
+        "median_delta_x_m",
+        "median_delta_y_m",
+        "median_delta_z_m",
+        "median_delta_horizontal_m",
+        "median_delta_3d_m",
+        "median_gain_prior_sigma_x_pct",
+        "median_gain_prior_sigma_y_pct",
+        "median_gain_prior_sigma_z_pct",
+        "median_gain_prior_sigma_horizontal_pct",
+        "median_gain_prior_sigma_3d_pct",
+        "median_gain_posterior_sigma_x_pct",
+        "median_gain_posterior_sigma_y_pct",
+        "median_gain_posterior_sigma_z_pct",
+        "median_gain_posterior_sigma_horizontal_pct",
+        "median_gain_posterior_sigma_3d_pct",
+        "median_change_rmse_2d_px",
+        "median_change_variance_factor",
+        "median_change_max_acute_angle_deg",
+        "median_prior_sigma_x_m_before",
+        "median_prior_sigma_x_m_after",
+        "median_prior_sigma_y_m_before",
+        "median_prior_sigma_y_m_after",
+        "median_prior_sigma_z_m_before",
+        "median_prior_sigma_z_m_after",
+        "median_prior_sigma_horizontal_m_before",
+        "median_prior_sigma_horizontal_m_after",
+        "median_prior_sigma_3d_m_before",
+        "median_prior_sigma_3d_m_after",
+        "median_posterior_sigma_x_m_before",
+        "median_posterior_sigma_x_m_after",
+        "median_posterior_sigma_y_m_before",
+        "median_posterior_sigma_y_m_after",
+        "median_posterior_sigma_z_m_before",
+        "median_posterior_sigma_z_m_after",
+        "median_posterior_sigma_horizontal_m_before",
+        "median_posterior_sigma_horizontal_m_after",
+        "median_posterior_sigma_3d_m_before",
+        "median_posterior_sigma_3d_m_after",
+        "median_rmse_2d_px_before",
+        "median_rmse_2d_px_after",
+        "median_variance_factor_before",
+        "median_variance_factor_after",
+        "median_max_acute_angle_deg_before",
+        "median_max_acute_angle_deg_after",
+        "median_jacobian_condition_before",
+        "median_jacobian_condition_after",
+        "median_geometric_condition_before",
+        "median_geometric_condition_after",
+        "median_adequate_pair_count_before",
+        "median_adequate_pair_count_after",
+        "q05_delta_x_m",
+        "q95_delta_x_m",
+        "q05_delta_y_m",
+        "q95_delta_y_m",
+        "q05_delta_z_m",
+        "q95_delta_z_m",
+        "q05_delta_horizontal_m",
+        "q95_delta_horizontal_m",
+        "q05_delta_3d_m",
+        "q95_delta_3d_m",
+        "q05_gain_prior_sigma_x_pct",
+        "q95_gain_prior_sigma_x_pct",
+        "q05_gain_prior_sigma_y_pct",
+        "q95_gain_prior_sigma_y_pct",
+        "q05_gain_prior_sigma_z_pct",
+        "q95_gain_prior_sigma_z_pct",
+        "q05_gain_prior_sigma_horizontal_pct",
+        "q95_gain_prior_sigma_horizontal_pct",
+        "q05_gain_prior_sigma_3d_pct",
+        "q95_gain_prior_sigma_3d_pct",
+        "q05_gain_posterior_sigma_x_pct",
+        "q95_gain_posterior_sigma_x_pct",
+        "q05_gain_posterior_sigma_y_pct",
+        "q95_gain_posterior_sigma_y_pct",
+        "q05_gain_posterior_sigma_z_pct",
+        "q95_gain_posterior_sigma_z_pct",
+        "q05_gain_posterior_sigma_horizontal_pct",
+        "q95_gain_posterior_sigma_horizontal_pct",
+        "q05_gain_posterior_sigma_3d_pct",
+        "q95_gain_posterior_sigma_3d_pct",
+        "q05_change_rmse_2d_px",
+        "q95_change_rmse_2d_px",
+        "q05_change_variance_factor",
+        "q95_change_variance_factor",
+        "q05_change_max_acute_angle_deg",
+        "q95_change_max_acute_angle_deg",
+        "rmse_3d_m",
+        "omitted_image",
+        "change_common_area_m2_07c",
+        "change_representative_acute_angle_deg_07c",
+        "change_complete_buildings_07c",
+        "change_complete_contours_07d"
+      ],
+      "sha256": "7f8bae5417fe8afb844dc64b4ccc71ef32c018de035d25137092d79c97f374b6"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_nested_sequence_balanced_panel.csv": {
+      "rows": 10,
+      "primary_key": null,
+      "columns": [
+        "configuration_id",
+        "prior_sigma_z_m",
+        "variance_factor",
+        "delta_3d_m",
+        "experiment_id",
+        "sequence",
+        "n_images",
+        "shared_with_sfm",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "reference",
+        "aggregation"
+      ],
+      "sha256": "06915b79b65829672948c647caa7aeb2b12702446969d8653bb5ba6b214c16d4"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_sequence_a_b_matched_summary.csv": {
+      "rows": 3,
+      "primary_key": null,
+      "columns": [
+        "before",
+        "after",
+        "pair_type",
+        "pair_id",
+        "sample",
+        "n_before",
+        "n_after",
+        "sequence",
+        "added_image",
+        "planned_before",
+        "planned_after",
+        "valid_before",
+        "valid_after",
+        "paired_vertices",
+        "paired_buildings",
+        "lost_from_planned",
+        "n_vertices",
+        "n_buildings",
+        "n_intersections",
+        "n_configurations",
+        "aggregation",
+        "reference",
+        "median_delta_x_m",
+        "median_delta_y_m",
+        "median_delta_z_m",
+        "median_delta_horizontal_m",
+        "median_delta_3d_m",
+        "median_gain_prior_sigma_x_pct",
+        "median_gain_prior_sigma_y_pct",
+        "median_gain_prior_sigma_z_pct",
+        "median_gain_prior_sigma_horizontal_pct",
+        "median_gain_prior_sigma_3d_pct",
+        "median_gain_posterior_sigma_x_pct",
+        "median_gain_posterior_sigma_y_pct",
+        "median_gain_posterior_sigma_z_pct",
+        "median_gain_posterior_sigma_horizontal_pct",
+        "median_gain_posterior_sigma_3d_pct",
+        "median_change_rmse_2d_px",
+        "median_change_variance_factor",
+        "median_change_max_acute_angle_deg",
+        "median_prior_sigma_x_m_before",
+        "median_prior_sigma_x_m_after",
+        "median_prior_sigma_y_m_before",
+        "median_prior_sigma_y_m_after",
+        "median_prior_sigma_z_m_before",
+        "median_prior_sigma_z_m_after",
+        "median_prior_sigma_horizontal_m_before",
+        "median_prior_sigma_horizontal_m_after",
+        "median_prior_sigma_3d_m_before",
+        "median_prior_sigma_3d_m_after",
+        "median_posterior_sigma_x_m_before",
+        "median_posterior_sigma_x_m_after",
+        "median_posterior_sigma_y_m_before",
+        "median_posterior_sigma_y_m_after",
+        "median_posterior_sigma_z_m_before",
+        "median_posterior_sigma_z_m_after",
+        "median_posterior_sigma_horizontal_m_before",
+        "median_posterior_sigma_horizontal_m_after",
+        "median_posterior_sigma_3d_m_before",
+        "median_posterior_sigma_3d_m_after",
+        "median_rmse_2d_px_before",
+        "median_rmse_2d_px_after",
+        "median_variance_factor_before",
+        "median_variance_factor_after",
+        "median_max_acute_angle_deg_before",
+        "median_max_acute_angle_deg_after",
+        "median_jacobian_condition_before",
+        "median_jacobian_condition_after",
+        "median_geometric_condition_before",
+        "median_geometric_condition_after",
+        "median_adequate_pair_count_before",
+        "median_adequate_pair_count_after",
+        "q05_delta_x_m",
+        "q95_delta_x_m",
+        "q05_delta_y_m",
+        "q95_delta_y_m",
+        "q05_delta_z_m",
+        "q95_delta_z_m",
+        "q05_delta_horizontal_m",
+        "q95_delta_horizontal_m",
+        "q05_delta_3d_m",
+        "q95_delta_3d_m",
+        "q05_gain_prior_sigma_x_pct",
+        "q95_gain_prior_sigma_x_pct",
+        "q05_gain_prior_sigma_y_pct",
+        "q95_gain_prior_sigma_y_pct",
+        "q05_gain_prior_sigma_z_pct",
+        "q95_gain_prior_sigma_z_pct",
+        "q05_gain_prior_sigma_horizontal_pct",
+        "q95_gain_prior_sigma_horizontal_pct",
+        "q05_gain_prior_sigma_3d_pct",
+        "q95_gain_prior_sigma_3d_pct",
+        "q05_gain_posterior_sigma_x_pct",
+        "q95_gain_posterior_sigma_x_pct",
+        "q05_gain_posterior_sigma_y_pct",
+        "q95_gain_posterior_sigma_y_pct",
+        "q05_gain_posterior_sigma_z_pct",
+        "q95_gain_posterior_sigma_z_pct",
+        "q05_gain_posterior_sigma_horizontal_pct",
+        "q95_gain_posterior_sigma_horizontal_pct",
+        "q05_gain_posterior_sigma_3d_pct",
+        "q95_gain_posterior_sigma_3d_pct",
+        "q05_change_rmse_2d_px",
+        "q95_change_rmse_2d_px",
+        "q05_change_variance_factor",
+        "q95_change_variance_factor",
+        "q05_change_max_acute_angle_deg",
+        "q95_change_max_acute_angle_deg",
+        "rmse_3d_m",
+        "omitted_image",
+        "change_common_area_m2_07c",
+        "change_representative_acute_angle_deg_07c",
+        "change_complete_buildings_07c",
+        "change_complete_contours_07d"
+      ],
+      "sha256": "75d09b87f7523c1f64c98411edd3bdc00352ea7668e855bf444d447e70513e89"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_marginal_precision_gain.csv": {
+      "rows": 80,
+      "primary_key": null,
+      "columns": [
+        "pair_id",
+        "sequence",
+        "added_image",
+        "n_before",
+        "n_after",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "0b9bfebf66a51c0e2106bdf387890b0df7402a5765784e8b57d2bf6a1137b8ab"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_precision_gain_two_to_eight.csv": {
+      "rows": 10,
+      "primary_key": null,
+      "columns": [
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs",
+        "sample",
+        "reference",
+        "aggregation",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections"
+      ],
+      "sha256": "ccb3b06fdbda7572de5fc2d02afc5b62caa5e3f3ee4d59f2ce9ac9df0dc701ea"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_leave_one_image_out_summary.csv": {
+      "rows": 8,
+      "primary_key": null,
+      "columns": [
+        "before",
+        "after",
+        "pair_type",
+        "pair_id",
+        "sample",
+        "n_before",
+        "n_after",
+        "sequence",
+        "added_image",
+        "planned_before",
+        "planned_after",
+        "valid_before",
+        "valid_after",
+        "paired_vertices",
+        "paired_buildings",
+        "lost_from_planned",
+        "n_vertices",
+        "n_buildings",
+        "n_intersections",
+        "n_configurations",
+        "aggregation",
+        "reference",
+        "median_delta_x_m",
+        "median_delta_y_m",
+        "median_delta_z_m",
+        "median_delta_horizontal_m",
+        "median_delta_3d_m",
+        "median_gain_prior_sigma_x_pct",
+        "median_gain_prior_sigma_y_pct",
+        "median_gain_prior_sigma_z_pct",
+        "median_gain_prior_sigma_horizontal_pct",
+        "median_gain_prior_sigma_3d_pct",
+        "median_gain_posterior_sigma_x_pct",
+        "median_gain_posterior_sigma_y_pct",
+        "median_gain_posterior_sigma_z_pct",
+        "median_gain_posterior_sigma_horizontal_pct",
+        "median_gain_posterior_sigma_3d_pct",
+        "median_change_rmse_2d_px",
+        "median_change_variance_factor",
+        "median_change_max_acute_angle_deg",
+        "median_prior_sigma_x_m_before",
+        "median_prior_sigma_x_m_after",
+        "median_prior_sigma_y_m_before",
+        "median_prior_sigma_y_m_after",
+        "median_prior_sigma_z_m_before",
+        "median_prior_sigma_z_m_after",
+        "median_prior_sigma_horizontal_m_before",
+        "median_prior_sigma_horizontal_m_after",
+        "median_prior_sigma_3d_m_before",
+        "median_prior_sigma_3d_m_after",
+        "median_posterior_sigma_x_m_before",
+        "median_posterior_sigma_x_m_after",
+        "median_posterior_sigma_y_m_before",
+        "median_posterior_sigma_y_m_after",
+        "median_posterior_sigma_z_m_before",
+        "median_posterior_sigma_z_m_after",
+        "median_posterior_sigma_horizontal_m_before",
+        "median_posterior_sigma_horizontal_m_after",
+        "median_posterior_sigma_3d_m_before",
+        "median_posterior_sigma_3d_m_after",
+        "median_rmse_2d_px_before",
+        "median_rmse_2d_px_after",
+        "median_variance_factor_before",
+        "median_variance_factor_after",
+        "median_max_acute_angle_deg_before",
+        "median_max_acute_angle_deg_after",
+        "median_jacobian_condition_before",
+        "median_jacobian_condition_after",
+        "median_geometric_condition_before",
+        "median_geometric_condition_after",
+        "median_adequate_pair_count_before",
+        "median_adequate_pair_count_after",
+        "q05_delta_x_m",
+        "q95_delta_x_m",
+        "q05_delta_y_m",
+        "q95_delta_y_m",
+        "q05_delta_z_m",
+        "q95_delta_z_m",
+        "q05_delta_horizontal_m",
+        "q95_delta_horizontal_m",
+        "q05_delta_3d_m",
+        "q95_delta_3d_m",
+        "q05_gain_prior_sigma_x_pct",
+        "q95_gain_prior_sigma_x_pct",
+        "q05_gain_prior_sigma_y_pct",
+        "q95_gain_prior_sigma_y_pct",
+        "q05_gain_prior_sigma_z_pct",
+        "q95_gain_prior_sigma_z_pct",
+        "q05_gain_prior_sigma_horizontal_pct",
+        "q95_gain_prior_sigma_horizontal_pct",
+        "q05_gain_prior_sigma_3d_pct",
+        "q95_gain_prior_sigma_3d_pct",
+        "q05_gain_posterior_sigma_x_pct",
+        "q95_gain_posterior_sigma_x_pct",
+        "q05_gain_posterior_sigma_y_pct",
+        "q95_gain_posterior_sigma_y_pct",
+        "q05_gain_posterior_sigma_z_pct",
+        "q95_gain_posterior_sigma_z_pct",
+        "q05_gain_posterior_sigma_horizontal_pct",
+        "q95_gain_posterior_sigma_horizontal_pct",
+        "q05_gain_posterior_sigma_3d_pct",
+        "q95_gain_posterior_sigma_3d_pct",
+        "q05_change_rmse_2d_px",
+        "q95_change_rmse_2d_px",
+        "q05_change_variance_factor",
+        "q95_change_variance_factor",
+        "q05_change_max_acute_angle_deg",
+        "q95_change_max_acute_angle_deg",
+        "rmse_3d_m",
+        "omitted_image",
+        "change_common_area_m2_07c",
+        "change_representative_acute_angle_deg_07c",
+        "change_complete_buildings_07c",
+        "change_complete_contours_07d"
+      ],
+      "sha256": "a5e2aa3639127e617da74e64c4679aff4010a8f8c082447e9c47815549a03b1f"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_roof_completeness_summary.csv": {
+      "rows": 47,
+      "primary_key": null,
+      "columns": [
+        "building_id",
+        "n_images",
+        "contour_status",
+        "n_configurations",
+        "n_intersections",
+        "valid_vertices",
+        "failed_vertices",
+        "available_vertices",
+        "n_vertices",
+        "n_buildings",
+        "sample",
+        "reference",
+        "aggregation",
+        "missing_vertices",
+        "invalid_available_vertices",
+        "n_contours"
+      ],
+      "sha256": "6e94b0e48ed5b1dc78c61696bcba2cbc7485a774e7b5867b5f39efc88771cc41"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_roof_completeness_by_configuration.csv": {
+      "rows": 247,
+      "primary_key": null,
+      "columns": [
+        "configuration_id",
+        "n_buildings",
+        "n_contours_closed",
+        "n_vertices",
+        "n_valid",
+        "n_available",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "reference",
+        "aggregation",
+        "all_roofs_closed"
+      ],
+      "sha256": "e38d4bdd16fd4e8b98b6ac7678bdc484ead715d9200b06bea41558b5ab94f0a3"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_roof_geometry_summary.csv": {
+      "rows": 35,
+      "primary_key": null,
+      "columns": [
+        "reference",
+        "building_id",
+        "n_configurations",
+        "n_vertices",
+        "n_paired_contours",
+        "median_delta_perimeter_m",
+        "median_delta_length_3d_m",
+        "median_delta_area_xy_m2",
+        "median_delta_z_m",
+        "median_delta_z_range_m",
+        "sample",
+        "aggregation",
+        "n_buildings",
+        "n_intersections"
+      ],
+      "sha256": "07309c9247b3ccc9ad1d93027276bb454b60fa7b8afeeeaabe602079911cd14d"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_selected_configuration_comparison.csv": {
+      "rows": 10,
+      "primary_key": null,
+      "columns": [
+        "experiment_id",
+        "configuration_id",
+        "sequence",
+        "predecessor",
+        "n_images",
+        "shared_with_sfm",
+        "selection_status",
+        "sfm_verification_pending",
+        "expected_buildings",
+        "complete_buildings",
+        "incomplete_buildings",
+        "unavailable_buildings",
+        "valid_intersections",
+        "planned_intersections",
+        "median_prior_sigma_x_m",
+        "median_prior_sigma_y_m",
+        "median_prior_sigma_z_m",
+        "median_prior_sigma_horizontal_m",
+        "median_prior_sigma_3d_m",
+        "median_posterior_sigma_x_m",
+        "median_posterior_sigma_y_m",
+        "median_posterior_sigma_z_m",
+        "median_posterior_sigma_horizontal_m",
+        "median_posterior_sigma_3d_m",
+        "median_rmse_2d_px",
+        "median_variance_factor",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "internal_rmse_3d_m",
+        "n_vertices_internal",
+        "n_buildings_internal",
+        "n_intersections_internal",
+        "paired_vertices",
+        "median_gain_prior_sigma_z_pct",
+        "median_gain_posterior_sigma_z_pct",
+        "sample",
+        "reference",
+        "aggregation"
+      ],
+      "sha256": "e769ef814883ed016758b5b59485880ed5adf1b89092dc73c2cdccbaed438d06"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_check_points_roofs_comparison.csv": {
+      "rows": 3,
+      "primary_key": null,
+      "columns": [
+        "sample",
+        "reference",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "n_residuals",
+        "minimum_rays",
+        "maximum_rays",
+        "aggregation",
+        "rmse_2d_px",
+        "median_prior_sigma_z_m",
+        "pooled_empirical_sigma_px",
+        "median_max_acute_angle_deg",
+        "median_median_acute_angle_deg",
+        "median_geometric_condition",
+        "median_jacobian_condition"
+      ],
+      "sha256": "130cf846f8302359dbfcde90695dedcaeed50917917bf653001e8ae1b6b3087a"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_observation_review_priority.csv": {
+      "rows": 303,
+      "primary_key": null,
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "image",
+        "priority",
+        "origin",
+        "measurement_status",
+        "reference_type",
+        "reference_valid",
+        "reference_magnitude_2d_px",
+        "reference_max_abs_normalized",
+        "own_image_removal_shift_m",
+        "flagged_configuration_count",
+        "redundant_flagged_count",
+        "shared_configurations_using_observation",
+        "review_reason",
+        "sample",
+        "reference",
+        "aggregation",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections"
+      ],
+      "sha256": "c9ad8fe2c0dbf4ae881f17c58450037a21da6184caf56a7e227522c04830d6a1"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_analysis_summary.csv": {
+      "rows": 7,
+      "primary_key": null,
+      "columns": [
+        "sample",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "aggregation",
+        "reference",
+        "scope",
+        "executed",
+        "valid",
+        "numerical_failures",
+        "missing",
+        "geometry_blocked",
+        "approved_references",
+        "paired_definitions",
+        "vertex_pairs",
+        "available_tests",
+        "rejected_tests",
+        "review_observations",
+        "contours_total",
+        "contours_closed"
+      ],
+      "sha256": "de357465350cd31008e4a8937b0fc7de87da4f555127e293a026846ef0904efa"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_predicted_precision_summary.csv": {
+      "rows": 35,
+      "primary_key": null,
+      "columns": [
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "sample",
+        "aggregation",
+        "reference",
+        "metric",
+        "n_values",
+        "mean",
+        "median",
+        "sd",
+        "q05",
+        "q25",
+        "q75",
+        "q95",
+        "iqr",
+        "min",
+        "max",
+        "rmse",
+        "mean_abs"
+      ],
+      "sha256": "4240675da7f825dd7f7a1710c44f3b19b821ce61b13ee53437cada74cf1da5b1"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_predicted_precision_rank.csv": {
+      "rows": 1505,
+      "primary_key": null,
+      "columns": [
+        "building_id",
+        "vertex_id",
+        "n_images",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "metric",
+        "spearman",
+        "sample",
+        "reference",
+        "aggregation"
+      ],
+      "sha256": "d425ddfdf7e3a6d68ea6b14fc74bb32c671d2c9aeae8c98e1ea7aba70325465c"
+    },
+    "data/results/07_intersecao_fotogrametrica/07e_predicted_nested_gain.csv": {
+      "rows": 40,
+      "primary_key": null,
+      "columns": [
+        "pair_id",
+        "metric",
+        "n_vertices",
+        "n_buildings",
+        "n_configurations",
+        "n_intersections",
+        "median_gain_pct",
+        "reductions",
+        "increases",
+        "sample",
+        "reference",
+        "aggregation"
+      ],
+      "sha256": "ea4d2430ce690b768c3754cddb8cf99037c6965e84c878f428e447b89756fed3"
+    },
+    "paper/figures/07e-prior-precision-by-ray-count.pdf": {
+      "sha256": "5bbca76002b570c7ba20d34e2bf214166d4f0e3dc4d2ae06d7f9e5d55d1a0a6e"
+    },
+    "paper/figures/07e-prior-precision-by-ray-count.png": {
+      "sha256": "e0375a6307c745806e8114e57e05c606807e268ceb3f5c26024629154bd63a66"
+    },
+    "paper/figures/07e-posterior-precision-by-ray-count.pdf": {
+      "sha256": "d7f87484904b63f50318fc68806c1f0dd1d5851cddefd31c519a835d5ef94f00"
+    },
+    "paper/figures/07e-posterior-precision-by-ray-count.png": {
+      "sha256": "5fff2e2fc560b1daaf2c99d9e47b317c9de2a1768c935ff7620507a5fb83c6dd"
+    },
+    "paper/figures/07e-prior-versus-posterior-precision.pdf": {
+      "sha256": "784dd1107f3ffd38fba73fb45d875efc9f2a264e31689292688ae4bac3688927"
+    },
+    "paper/figures/07e-prior-versus-posterior-precision.png": {
+      "sha256": "8887ab930f99a8016a0fec6bb68cbccbfa8430c29516fd8fd89ecd0ad20df398"
+    },
+    "paper/figures/07e-intersection-angle-precision.pdf": {
+      "sha256": "77125757c3637866c42f40284d086494f4619043906387cb4f2ee8d2c09059f5"
+    },
+    "paper/figures/07e-intersection-angle-precision.png": {
+      "sha256": "4e6dfdab0599556097d39033b0c0f0078422ac1b19fbffba8d44f86008129af2"
+    },
+    "paper/figures/07e-conditioning-versus-precision.pdf": {
+      "sha256": "b0a351d309f7f622830c33cb41b91f29b0c2ead6b5ccce9961cedce0176501ea"
+    },
+    "paper/figures/07e-conditioning-versus-precision.png": {
+      "sha256": "4bb0a6a748cbbcce9bdb80d4f1b5c67c048951b2fc9040d935b5a63dacc21b6d"
+    },
+    "paper/figures/07e-precision-anisotropy.pdf": {
+      "sha256": "a74abdab9088d1db605e5facde4e92149b5ea890928efafcd52714043ef6bc2b"
+    },
+    "paper/figures/07e-precision-anisotropy.png": {
+      "sha256": "87cba5ea8e71369849c61d01c7dfa8ed865167b762637f68343157ed9f3a79fb"
+    },
+    "paper/figures/07e-reprojection-residuals-by-ray-count.pdf": {
+      "sha256": "d88f3648272f9871e71ac28ce1c42bd943b1a3116b1bb472cb3765235c063383"
+    },
+    "paper/figures/07e-reprojection-residuals-by-ray-count.png": {
+      "sha256": "78f04b4cfe3f9e1f19c1370d9d858fb4d2b8d7781e1939fdb450b5d477445276"
+    },
+    "paper/figures/07e-image-residual-diagnostics.pdf": {
+      "sha256": "eb21a2241ba2e36d4afff8d912a2c452bd6b201690c223396ad2514b21046a46"
+    },
+    "paper/figures/07e-image-residual-diagnostics.png": {
+      "sha256": "37d6afb2b3f1aa8e20e4e8faca6d07b963b90ba38fe4c0a767db484e18c4b1fb"
+    },
+    "paper/figures/07e-image-residual-field.pdf": {
+      "sha256": "d9100704bc7b38c9ebdd85db2a2a46d9d7aa4c20942e96205ae3423d725b2686"
+    },
+    "paper/figures/07e-image-residual-field.png": {
+      "sha256": "84dc5193a826cc69680eec1212ac13900fbea57935b4af75ff36c263e185c458"
+    },
+    "paper/figures/07e-variance-factor.pdf": {
+      "sha256": "aba5f3cad4e225da45018450ec959e57b9ab8216b1db966254a04035f2cfa603"
+    },
+    "paper/figures/07e-variance-factor.png": {
+      "sha256": "f247d081794d5b52b27be5479baa6143e6d09fe0b3e4dc5b3b5e922a6c93d2c8"
+    },
+    "paper/figures/07e-global-test-summary.pdf": {
+      "sha256": "9ede94b36aa67d8e389f9450e3bcccd866b116a8e3b3981ef7472d16c623aad8"
+    },
+    "paper/figures/07e-global-test-summary.png": {
+      "sha256": "54960ee23e9e4e630257c7fce5ff33c1a4d97d6cf5f00abc5cba14fbe7a68056"
+    },
+    "paper/figures/07e-coordinate-stability.pdf": {
+      "sha256": "eac21cc90883627f4d922174dafad1adf83527198dcf418ad1f6085a7c46ae1f"
+    },
+    "paper/figures/07e-coordinate-stability.png": {
+      "sha256": "ce27e503ba1af623e054747a7300d2479699c0b81ad9c489bdd103c8ffafa30b"
+    },
+    "paper/figures/07e-internal-discrepancy-rmse.pdf": {
+      "sha256": "d72eac809ad5a88973e4d4e60414e32af9002771c9aa32abd89ef3475a0fc0c7"
+    },
+    "paper/figures/07e-internal-discrepancy-rmse.png": {
+      "sha256": "1f7bd6611c05b07be4aa6b2b100760a3ed912a4419e11998014233e0c029dc21"
+    },
+    "paper/figures/07e-configuration-variability.pdf": {
+      "sha256": "4f274c770ae4902e0e8b0c868997da87f4ba85afddf3e09af32f7bacd6952bf2"
+    },
+    "paper/figures/07e-configuration-variability.png": {
+      "sha256": "a52244c2cbb7b0dab95909a1fefce5b30bd1b7e35920bc185ba78db1b4ae2a34"
+    },
+    "paper/figures/07e-nested-sequence-comparison.pdf": {
+      "sha256": "02e1646a715a68219437e19cf0a6f972b84c6b19453fb8ddfeac0750cb1dc3ed"
+    },
+    "paper/figures/07e-nested-sequence-comparison.png": {
+      "sha256": "a99cd8d5b15215f7b15f6009c726274f9f04d270b3f5903e60077e1874e58bf4"
+    },
+    "paper/figures/07e-marginal-precision-gain.pdf": {
+      "sha256": "6bcca3b72bf327cde455a96ddd0e6984f5aefb858dc1ee39552d61d27eabe6c9"
+    },
+    "paper/figures/07e-marginal-precision-gain.png": {
+      "sha256": "133589bde07151dab9dc52604739c5c8d53e33c4f45fb36a13117d09510e71ae"
+    },
+    "paper/figures/07e-leave-one-image-out.pdf": {
+      "sha256": "881427d22ee64925a21ac26e69bc1a6e143eef4ee6351b020d2161f80a7e132c"
+    },
+    "paper/figures/07e-leave-one-image-out.png": {
+      "sha256": "1ee76ef05002e796a706c094439fb5b3eb2c2d98c6f43ce5d9959e33768a6a17"
+    },
+    "paper/figures/07e-roof-contour-comparison.pdf": {
+      "sha256": "4d882abe39c5bb9315178339cd2fb6998646f643e8dfb1880416afb1923505d6"
+    },
+    "paper/figures/07e-roof-contour-comparison.png": {
+      "sha256": "feacc3a58782e725f096509a93ce3d2a30e86ab20f6ff72c46ef35d750413813"
+    },
+    "paper/figures/07e-building-comparison.pdf": {
+      "sha256": "5f89b2538f58ee16d614cd7a56c1358348fc6be6cb8c767ec28688a85b974eda"
+    },
+    "paper/figures/07e-building-comparison.png": {
+      "sha256": "04d8a014de5cbe5f8002a1d2b1dbd06c5f8d5356a043165a93179e9af2c78ba1"
+    },
+    "paper/figures/07e-check-points-versus-roofs.pdf": {
+      "sha256": "efe7afa59636976a48b068a313c376efd5a91f3be491804fb5a3d26168b5b06a"
+    },
+    "paper/figures/07e-check-points-versus-roofs.png": {
+      "sha256": "b8838d2b479cb8546551fb2fd9b69f917ff8bb69652f95db58c8c2f3705462dd"
+    },
+    "paper/figures/07e-observation-review-summary.pdf": {
+      "sha256": "4ec108cb0eccc7415872864bdf0275798364f31ba2ffe64b7ca471e26b6ec4af"
+    },
+    "paper/figures/07e-observation-review-summary.png": {
+      "sha256": "5b43857ead81e6aba8f778f7568d023d077c522b52f0cc8906c3426f6a214e05"
+    },
+    "paper/variables/07e_analysis_common_vertices.tex": {
+      "sha256": "39bde396addc996d59484680ebb2278abd0aef7c8c5b568916344789525850de"
+    },
+    "paper/variables/07e_analysis_common_used_vertices.tex": {
+      "sha256": "15d48f975a662cbddaf9c1b1fcff2743783faf0a98392289390f70a439218e8b"
+    },
+    "paper/variables/07e_analysis_used_vertices.tex": {
+      "sha256": "85670bd7e8a668aee494a753a263c890780b24b12b28fe1229f119e1784074be"
+    },
+    "paper/variables/07e_analysis_buildings.tex": {
+      "sha256": "89bb4c88d9d21c7a804704fed10d126cce70b951a994a8d0b83e1493a928f4a9"
+    },
+    "paper/variables/07e_analysis_configurations.tex": {
+      "sha256": "b38342c00e7da52f202ea116b61e8f83712ed5571302303228ff02543bf79f86"
+    },
+    "paper/variables/07e_analysis_valid_intersections.tex": {
+      "sha256": "62afcc51949deb45470919053f59f69c2c082dd28805887d4ac478b16bd5ffe7"
+    },
+    "paper/variables/07e_analysis_common_valid_intersections.tex": {
+      "sha256": "f1a4573ed1b11db29e0f9b496f273cf593a67b03cf67871088047c215f6f5d0c"
+    },
+    "paper/variables/07e_analysis_references.tex": {
+      "sha256": "b182a655edd47e88f86d90f63bfd86c56eeb03bd5a91d205423e6a8410c55528"
+    },
+    "paper/variables/07e_analysis_eight_ray_references.tex": {
+      "sha256": "8b4586c9e685599f04635c64b918e26305a433f34920c85c20beb7fc3eb1a571"
+    },
+    "paper/variables/07e_analysis_paired_configurations.tex": {
+      "sha256": "a359a2a9742fe4452e0069c5df6313613110878d81dc386ee7ed5294acb918f1"
+    },
+    "paper/variables/07e_analysis_vertex_pairs.tex": {
+      "sha256": "d760acad9eda11c96c34d299e312c065ed90a97c2125736746c8a70ae496e6bc"
+    },
+    "paper/variables/07e_analysis_balanced_vertices.tex": {
+      "sha256": "53d06450a75ea34197b3899725d3b73ee88e9161621c854b39e63acb7b709783"
+    },
+    "paper/variables/07e_analysis_closed_contours.tex": {
+      "sha256": "3f82a76c3aa6a3f5c234de538db2d28844ea34cd192e9a04979644d177f0e481"
+    },
+    "paper/variables/07e_analysis_review_candidates.tex": {
+      "sha256": "bd9a06fbd8a4fb581034c5a6cc86958f2724e090bcf891a945e4fe1cabcd3f3e"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_two.tex": {
+      "sha256": "9ffec15ea991ec7b4dcef9ed668002016bb4213903576d69503560d6b1195928"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_two.tex": {
+      "sha256": "95993017d4d696752ae2489758c8b1f130793c0e305ef9c7b6d5c1b87d2f75b0"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_two.tex": {
+      "sha256": "e1c731eb2092c4ef895f9b9739c69c9ec6dc7c7ce2b5570f2fc821134fc1d831"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_two.tex": {
+      "sha256": "3750f0ed3396b86d9c67ca39be943ee44075108cc81b3625ddd51d4c37bb3145"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_two.tex": {
+      "sha256": "8c37f4fc79f75b30e93f90a67029b1b05cfbbfc52916c28a5d51691b13a10df1"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_two.tex": {
+      "sha256": "9a0e1712f063f5c8c1ce411df930f3da2fdf840e7f4d84cfdf1e64dba2dc389a"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_two.tex": {
+      "sha256": "3944b88f21e3ca417645f7bf24af8bac2fdf66f549da6ddae86677f4a070c416"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_three.tex": {
+      "sha256": "c2cf2a12855dbaeebf76a594e6c542fe4f171b8efba4502f669384828c8fd583"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_three.tex": {
+      "sha256": "4b9783cdc590564228d7a3876dca8d6790895fbd3fa3efae1386ed4ebf541f37"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_three.tex": {
+      "sha256": "994f2f261131d1e6528026a300f703bf758ca126a84936a899ee73f35bbedcff"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_three.tex": {
+      "sha256": "f689c25182db4cc084d8e92647c822c1b7755611ce3ec0c17932acd5490af388"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_three.tex": {
+      "sha256": "f0cef623d54b4c4c7f63d6437954b337d0e234db6252375578e2528f1548857d"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_three.tex": {
+      "sha256": "51efb68722353600e76064d40c73509d5a96baccb96ccae203a1144ec32031e8"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_three.tex": {
+      "sha256": "65e9278efe672da14a5e2ce77da10c4e5f34704d97c85b30d6399512fa15d767"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_four.tex": {
+      "sha256": "38a7a1ccb56ae2211c8464f61ecbf3d09c9caca9444c4c49f8156d53e6fb51d3"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_four.tex": {
+      "sha256": "3a0a3821a17b2ebb1884859e2d51857a91e5ac2a8e04c4bbada121ad8f449a75"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_four.tex": {
+      "sha256": "b318c4c79e169ca8c13d6a3097c61d348ac84d0eebac547bef335f4285e6e2d0"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_four.tex": {
+      "sha256": "771b431f9aea79bdf491f99191b003ab996bd0160cdb108d0b098c717673b7f5"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_four.tex": {
+      "sha256": "119b4f7079a5f7a7b6efdfc0f16f243849a971ebf24f1508a98ba693f37172ee"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_four.tex": {
+      "sha256": "c1878743d42a8d13f11bce6ed17c4f6493b95c569fe446d669d3b42d88eb92b1"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_four.tex": {
+      "sha256": "21e72ebec3718bbd122388977f8f623c4a13b52e5141ffd9a114e729c3c4e825"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_five.tex": {
+      "sha256": "dbffc0fe81d4fe99fcdfacbf4e77978d48a742e9d0084fef2ef667078ca00448"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_five.tex": {
+      "sha256": "bff7d16771b610da4c70747629a361d4ec0b85ad4871145e0fbfe7e198d3d5e9"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_five.tex": {
+      "sha256": "e855c808c3694e2bff4cb9e9f94e7a643b588cadb4d9f4230e606a2100358e08"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_five.tex": {
+      "sha256": "388a71bb5dc9a6f13f543f24b573169be92fd15fb1a987103cf0a1e744c1a78c"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_five.tex": {
+      "sha256": "dc20953a1af48e7ae92c3557fbfb1a61d8fc9fc791bfba12ff258f185a1d78d5"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_five.tex": {
+      "sha256": "dfdbc91e4897ba99d5389de43b2d4e549cfc01160100ae9b67a534f4711e0b6d"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_five.tex": {
+      "sha256": "16522ed976800813fd8da3f0fdfa21e1d9312833e9f387ab5005b3dc60fb62d0"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_six.tex": {
+      "sha256": "dcc9f8611a8d2b06527ea80336bb28b269a49aeba3a23602a1b2b0fdedf7f841"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_six.tex": {
+      "sha256": "c0add36ced3ad5ecd27da4cb397d48a75c239852232623e30a7ddebee08e8cf9"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_six.tex": {
+      "sha256": "a1e5d2231ffa0934f133368a4c700282c7533299b30e6d3dcdccab30950b70e8"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_six.tex": {
+      "sha256": "5383751214ba07e19217d4cd493cdd9d6e01b26ddc7f08d2832dbb91b44d2beb"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_six.tex": {
+      "sha256": "211fe0bd60e821769577c3fc73a5705b2bb098b10b9f9e52db35db8f2359ebb2"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_six.tex": {
+      "sha256": "1a655506d3bac90b66a6d90bd6deedd8dc3e12a3a9f305905ac82d9b32f830e6"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_six.tex": {
+      "sha256": "f8c2f305acf827ace022c06e0f4ec9739941aab3ad6be729a4a844654116c946"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_seven.tex": {
+      "sha256": "87e62d5fe600c0a55dc895561b25ed427dca44bb81adc13c70fdfa5279eda412"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_seven.tex": {
+      "sha256": "e12bc858498c873b85d59623fe3bacb98f07a016a744dde467d64cd7a17f145a"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_seven.tex": {
+      "sha256": "44c47dba5a054c2c8bc5f03777ccb1bdf19369bf64a06420205bd207ea40f95e"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_seven.tex": {
+      "sha256": "e6340b8d6ba0ff81aaee4e59b779bc0f7ba4903032d46625a4a10d586298e2ba"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_seven.tex": {
+      "sha256": "60ee67f4653b4d907cb9c22838d9a6fda7d83db03827c6d6d9edd6edfe94cd32"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_seven.tex": {
+      "sha256": "fb55fdd335d3f6727bbd2d6fb8d886cf0e48d153e0f68fcac44f3c3374fb0ba6"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_seven.tex": {
+      "sha256": "5684caaebe8dc931c0f6fbd8d43d2bcf1cc3124ae6dd0e1854159caee7ad7cf5"
+    },
+    "paper/variables/07e_analysis_prior_x_sigma_eight.tex": {
+      "sha256": "78dc78f8aa027183e37497e1001431c519ac14cf97dbd45ab7943577afa06cdf"
+    },
+    "paper/variables/07e_analysis_prior_y_sigma_eight.tex": {
+      "sha256": "432292aac48ed6206e38dffbaca48939e1d86d5963dee657d1987c734e8a831a"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_eight.tex": {
+      "sha256": "6e9711a2b32ce5cadd7f53243390be4bda4fce7fe8c980954a2b5fd7d0e4ba86"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_sigma_eight.tex": {
+      "sha256": "18b55aa188175635741feda839ea8abf988b155a6a27be47c41ec377b3034570"
+    },
+    "paper/variables/07e_analysis_prior_spatial_sigma_eight.tex": {
+      "sha256": "25549ba46372aec1d5a1361c305df21a9ec19f8ea18b021bfa89b7b5ab098d7f"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_first_quartile_eight.tex": {
+      "sha256": "a1dc1a3a00641b39a8279dbde1cd0d93b2aa0937e26a9ad387e79d2e336a00fd"
+    },
+    "paper/variables/07e_analysis_prior_vertical_sigma_third_quartile_eight.tex": {
+      "sha256": "56777c281612b731934be0195a5e1eab4dfb2c88c2313c319b832b69d2f073d4"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_two.tex": {
+      "sha256": "7e69409a796cede9d35ab8b5bdc22e2e876741ae78e1548f39fa2f1aac4e36a5"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_two.tex": {
+      "sha256": "7e4a6eb57bbc465c871a318cc04100a02802d4550ea28d78830d66cb5947b611"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_two.tex": {
+      "sha256": "f73823f5e0780f3076a96e3dedf35057c8d012b9dca56cc61ff205a23a9102e3"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_two.tex": {
+      "sha256": "1a09a23443e35ec361f143fccde5bd800f42534a43e190f23735e5845589dffa"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_two.tex": {
+      "sha256": "1c4227403ef26c0f50455b5c03044a32c0a3704889071b2eaa6afe6e529baf5c"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_two.tex": {
+      "sha256": "78cffb121a2040d48e702c1d23bd6a5e0116d1671274de9cc66bf28ceacb85a3"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_two.tex": {
+      "sha256": "f10f79b3ed07c0846931af0ce3c656aef11ac0d55872e96f83fff9c929d7905f"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_three.tex": {
+      "sha256": "b83aa08452e1f94ef230fde834e32c9dc60bd15117796467faeb148d96775930"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_three.tex": {
+      "sha256": "0312f24ae2acd3cd7bccbbae7cdd0896108a4dafdf179c049b0baf9fe179736c"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_three.tex": {
+      "sha256": "13211c54154a9a5cf526b4265710153e681b3b99617d5bf617ca34f70761f318"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_three.tex": {
+      "sha256": "0501d5388dbff4bfb4cbd38995872b5bf10d835a5d0c20b7dfe04c4a623b773f"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_three.tex": {
+      "sha256": "4c1dda4dd609739e3026eee4fcf44a53d45f842e5f6ce0d85450d04658d58dc0"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_three.tex": {
+      "sha256": "8e87eb2927677057165974659bb6ddc2c714b793532425cbe3d30098d40d695c"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_three.tex": {
+      "sha256": "cbb8cfcd057bd0c52d5c41ff78c677202a0d5626250ee210277fd4976cae4a0a"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_four.tex": {
+      "sha256": "aec6576702721ae9775d36fb912cfb3e5fcaf09dfb51b46302ea10c1f4c79a1a"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_four.tex": {
+      "sha256": "af65fd46df18aff4fb8ac0a0e3853395d3a9d78e1bccb05ac64bd3d23405fce8"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_four.tex": {
+      "sha256": "5b4a6c729396c10978992e537bfedb725505a717e3488bac8450b11bccfe9edb"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_four.tex": {
+      "sha256": "3b1b09c2db6348cc50fed4c44048897dbef1c5ea99d65357f73cf7e525b269d8"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_four.tex": {
+      "sha256": "bc3e1739c0b2d6cc2c567442b4c9b6ecc16ea5419b6ba92d9bfbbc3791fcae79"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_four.tex": {
+      "sha256": "f5c4e7408553008a0d906c96c060be031ee12b9745bd944a765d15513a118ed6"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_four.tex": {
+      "sha256": "996faa2e32e1c3b8a451cd9a72bb7463a9f5b5df1c33b266576b1090853be165"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_five.tex": {
+      "sha256": "2b861e5c92699a3e28fbcb969e8571ee4daa3920db9503e37b9125bccb0e2d26"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_five.tex": {
+      "sha256": "c2da8823890b0afea01343ec75337cbdbda568255b9b404ce6fcd90d664a682b"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_five.tex": {
+      "sha256": "80cdc20cfd092039eb0fe74ff5c0fd2b59768088e7d48de1890d310f1bedb8f6"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_five.tex": {
+      "sha256": "40573387a80c28f26c60d5f03094228ce362cb2643b05a7d67334933f5f9fd36"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_five.tex": {
+      "sha256": "eb3946ead9ad98438b7d608430662bc119059a87335efe003b3b6e2dbe09fc06"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_five.tex": {
+      "sha256": "167a872bedfaa0c5eae1130425819643b52f64e60947b94bc3f5d625381b0835"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_five.tex": {
+      "sha256": "b08c9d37f040e38b70ff36d5204c853a4cca4340aa55888eaf8f2384efaaf89c"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_six.tex": {
+      "sha256": "f8906491b23229e4eb2b3402147ef0994080eb10482ed2c8c543225830b50c17"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_six.tex": {
+      "sha256": "0f800e929a55cf6ab1516756e2f3bc906a6866a912b6a040678b0dcc7548de53"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_six.tex": {
+      "sha256": "0aff07fefdde06466883987e7ad959372075379718d8e0938e6ba2d79a72b606"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_six.tex": {
+      "sha256": "1019032b371c1ce2f03053d5201dcbf706189be9221c5df56f4bf9d62acd6ab7"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_six.tex": {
+      "sha256": "aa82598c123c14c5135066cc6f6347ab4be2d744960db6b25e418781f28dc7ff"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_six.tex": {
+      "sha256": "27de0e6346d26ec06618eaf4ad614d2906c6ba03fbcda200954f18adf537fd18"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_six.tex": {
+      "sha256": "1cf75e0b17a4b9afdd3e622f0aa5c318b404fc5704524e4e2f6d1a07d4c8d047"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_seven.tex": {
+      "sha256": "4ee20ab88b08f55073486ec56f7abffc1dfed599c1a778139d608725ca1f0f46"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_seven.tex": {
+      "sha256": "94e0d6a8833bd4018d3cc08d0fd1bc9db25ae5da72a3d356a63146e1d2085936"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_seven.tex": {
+      "sha256": "a204855510b8f345f2de918bc27461791b83a9a0615b5a284a2522cfc13ae7a7"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_seven.tex": {
+      "sha256": "536a0d04553900a904d4596a15e8c6818861f832e8ffdad2d4ba486e7c59aca4"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_seven.tex": {
+      "sha256": "260c51b466c9a10a96136d5cd60f47ac344d344759a703ad85b229547befb55c"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_seven.tex": {
+      "sha256": "db4191a31f7dd49f5437d43e4ae4af095699488d9594bb1df72fc86914b8f362"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_seven.tex": {
+      "sha256": "1f1266ebc7f9eb85cc005dcbbd9d600d1d685074f37de77f101deff72a75eb36"
+    },
+    "paper/variables/07e_analysis_posterior_x_sigma_eight.tex": {
+      "sha256": "5e20d3359f6bf0b32c14e8791f59c81d3a599784b2416c846e1a43e05c90efab"
+    },
+    "paper/variables/07e_analysis_posterior_y_sigma_eight.tex": {
+      "sha256": "160ec4967f6e2f8875feaa031ff0792ceca7811ba7ab78eb040acbffa2baf5ec"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_eight.tex": {
+      "sha256": "36ea5f15d5e498211b6c77376b0a5cacbd151b0813ebc6a9ecd209a59678222b"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_sigma_eight.tex": {
+      "sha256": "94e43318aeec3f9a70802a550d0d89451ee29f47f0d011f11cde552013ab5724"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_sigma_eight.tex": {
+      "sha256": "f258f819191ebd592d23416ddb225a6bf62d2dfc78bc8b8b83f891f7b2582692"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_first_quartile_eight.tex": {
+      "sha256": "475f2d5968b64aeb09afe3cc5b14270788b0c962e7ac1cb35ef295c96fe2ef2d"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_sigma_third_quartile_eight.tex": {
+      "sha256": "a9a878b1d8e8f423d500de4769c370d213470f49de9d04b962b2d796b2d47631"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_two.tex": {
+      "sha256": "37f233e493043fe41b8b51427e5e3918b12be31fd65945f2b8da5d9b9f5419ec"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_two.tex": {
+      "sha256": "19f129737988d4e122410870b2840c6a7fe56e8a27660802eb78258403d7b15f"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_two.tex": {
+      "sha256": "c946f819d3b5a8a446f05fe0c05e96a43ca8fd005b8a0e76eaf4b2e2720ae214"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_two.tex": {
+      "sha256": "1525a24de27114812e48e4ef6dea66de9053d596d565df1642ef604da70a7ebf"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_two.tex": {
+      "sha256": "10016817f72810d20522c3dc51b215c775eae0f14f374ceb3eb3673c712e890b"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_two.tex": {
+      "sha256": "0cec880127824c5c2c00e2fff0712664c639a88cdd47ecb2c73c7250dbff82d2"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_two.tex": {
+      "sha256": "f4e8dc2b1185f933ce3572ed7d745f73cb09e7a7e552a3bfb02c1b7fed661c09"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_three.tex": {
+      "sha256": "ae65e168ceb17b88472c808237d021f4470eb95dffd8270c7f46aac8563d582e"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_three.tex": {
+      "sha256": "e97df3252301b7703eea97a87a3c98c3a5396eec9ae16c66753352f02e41b0aa"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_three.tex": {
+      "sha256": "a3b270bcc551b56a97a077aa5900856b08e921f1b1b73de33d778cdf4355cafc"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_three.tex": {
+      "sha256": "8688cf04f5e19dd5c9610f9e1755606ce30af328575b2cad0d5844ee5ea89f47"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_three.tex": {
+      "sha256": "3b41e412705ba8c66733bdcd1a6694059219e78c5cd276e0fd40c11377ab5ec2"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_three.tex": {
+      "sha256": "e823e713e4b37ebca878726ee553007ccadb6736c8fc701bb6ab6ae7493439ae"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_three.tex": {
+      "sha256": "f6fc876b18517ca06fcf620c34af1abd29c82db1e5858fc65ae4a4e9532b07b3"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_four.tex": {
+      "sha256": "6fee85b0b4cce79acf6711ab21feb31ce9a05921e1e875bb3efbf2fe858b2959"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_four.tex": {
+      "sha256": "eed762a4cb7ec1d7317ec4ff172df3fb8c3f7c0ab8da99a6a0245b0529950eb5"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_four.tex": {
+      "sha256": "bf56e132e0ffcb134913d553c7cc34c2598ebe143091169e8eb0b86b15699659"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_four.tex": {
+      "sha256": "2bcdc4b535bea63cd349efd28f128bf1c84e41a50d6ae07d46ae70a65e904a17"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_four.tex": {
+      "sha256": "04849647713d7815966d92d74ec5736b4ff73f51741f5e30210fbc9e967747a1"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_four.tex": {
+      "sha256": "fab9714a90145e15f7654be3699439249f679801a6023ead354df0f738e3c3d4"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_four.tex": {
+      "sha256": "cf4e94389c9caf9aad35ed3416aab8f041e1f8087a80af5ff3d5b5a5814d571e"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_five.tex": {
+      "sha256": "8e183a7b37da3e319249a880984fe3f4493b20f50b90b396d881ae86013e942c"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_five.tex": {
+      "sha256": "0d71bb8dbe436b3298bd7601ca547a71b00e1f92b3f349e7c9d46a5fbfada68b"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_five.tex": {
+      "sha256": "837ac31870969ca3f325e3247c5cf556dbe0931de8a597d0c92ac7072e770c66"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_five.tex": {
+      "sha256": "87009db2f4086af8c5c3a005ea4811f7afed226041243543b2fb31e14bf4803c"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_five.tex": {
+      "sha256": "0ae33e0cd8e04e14e2b9f373e340dfe5769dfa437b9b116c0c32608452221d07"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_five.tex": {
+      "sha256": "73f9705961d24148b487a038b3968038f5d544e34743b449bd9b0fb7619867e5"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_five.tex": {
+      "sha256": "3de3ed9d56caf7a9a03ded7914a2dfbdf798108a696e5d2e2a5899da1972e922"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_six.tex": {
+      "sha256": "22e6727e82be794742ee46ed5d4e89d104816bd86ea7960b8241eb275b30a9e7"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_six.tex": {
+      "sha256": "6d3c9c8b2c6a12c23d384c40a0b8e6022916f44bedccfbc40d508918184b1871"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_six.tex": {
+      "sha256": "1eb7367290d03420fbaae953deb1305fc6384e4af92176ed652247329964328f"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_six.tex": {
+      "sha256": "a9206d1432f531948f2f46e68afa2b0a3145b44a31577b0c2b268f2f39f7a823"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_six.tex": {
+      "sha256": "bf31e2e4a953cbb7276aaa258110329335c6a9a0e7aa520f1dda752a6fd25ab9"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_six.tex": {
+      "sha256": "cf032b94fa08de822cd6c2a020033b397b44d31b74d128309935805001759240"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_six.tex": {
+      "sha256": "eca5b23a8ce06bcd954de4bac9d62392c7ac0fe8a951902215202933690aca3c"
+    },
+    "paper/variables/07e_analysis_internal_rmse_x_seven.tex": {
+      "sha256": "12c8e2d022fc5414b8efc166d81f4e4c34fd1f8aed845e233b7eefdad3aa9dd2"
+    },
+    "paper/variables/07e_analysis_internal_rmse_y_seven.tex": {
+      "sha256": "9f1ae73c223373e5098c3a34114b016b7bf25335b7e2083eace81dc56c74f521"
+    },
+    "paper/variables/07e_analysis_internal_rmse_vertical_seven.tex": {
+      "sha256": "21cbc8f9c51d8ee32a141a78a583ac2b6586a3b006c4a23ffd379a853a2dddef"
+    },
+    "paper/variables/07e_analysis_internal_rmse_horizontal_seven.tex": {
+      "sha256": "d27dd9d7b3093ce2cfb339f43c46df2eec0d5bea430f96dedfeaa5b67514d614"
+    },
+    "paper/variables/07e_analysis_internal_rmse_spatial_seven.tex": {
+      "sha256": "fa59f71394ddb519b92dce998f5e068866a95915436f6bba6671746c2b1e2df6"
+    },
+    "paper/variables/07e_analysis_internal_spatial_median_seven.tex": {
+      "sha256": "b8d14ca9d5c58d7aacea8003c3be4665c4343ac83f429370a97ca3c5a0c13bab"
+    },
+    "paper/variables/07e_analysis_internal_spatial_upper_quantile_seven.tex": {
+      "sha256": "10924f3cfb9a428679213cdfe0c90b959da59f304d5454b515e88f88c783032b"
+    },
+    "paper/variables/07e_analysis_prior_x_gain_two_to_eight.tex": {
+      "sha256": "91ecac211a38624787d2d87620d3facc8a5a627ddf98668df252dd9e8f6f008b"
+    },
+    "paper/variables/07e_analysis_prior_y_gain_two_to_eight.tex": {
+      "sha256": "c6e23849d7d56bcefe39094be211b4b074ea4e818e0440155678fc0f299c1dd0"
+    },
+    "paper/variables/07e_analysis_prior_vertical_gain_two_to_eight.tex": {
+      "sha256": "9489f0e15f10ab7d3756163a544cf9b86cd93ecf9bf9f3c5fd7e92dee331e6e1"
+    },
+    "paper/variables/07e_analysis_prior_horizontal_gain_two_to_eight.tex": {
+      "sha256": "7e3cfc5dadca85a657392fa450aeee7acb0629cb6cfba45337d1ddaaa5e81168"
+    },
+    "paper/variables/07e_analysis_prior_spatial_gain_two_to_eight.tex": {
+      "sha256": "33e2a5ad04ac9bd0cded70156632ecb780600264885860e8ca490eaaf6495027"
+    },
+    "paper/variables/07e_analysis_posterior_x_gain_two_to_eight.tex": {
+      "sha256": "1b95315128de396e789c816c6993165c73979d853edc0d5a796cde78ad6764ed"
+    },
+    "paper/variables/07e_analysis_posterior_y_gain_two_to_eight.tex": {
+      "sha256": "f4fcbdb0ca808c4fa64a667d8daaf78f4d582b034c927de8638f321e9ca10699"
+    },
+    "paper/variables/07e_analysis_posterior_vertical_gain_two_to_eight.tex": {
+      "sha256": "bc54721bfc9b85ce9209f881e1daa90b57f4afa0d05a11043baa7455f44ec850"
+    },
+    "paper/variables/07e_analysis_posterior_horizontal_gain_two_to_eight.tex": {
+      "sha256": "26d6b534c451ff6367d8cf0e33eb5474bee0956f877f666d24de851ecaafaed5"
+    },
+    "paper/variables/07e_analysis_posterior_spatial_gain_two_to_eight.tex": {
+      "sha256": "9bdb5275c5584c1cc1ec9ae28358257578a58bb3ff297a0d41bb8184065dd638"
+    },
+    "paper/variables/07e_analysis_gain_two_to_eight_vertices.tex": {
+      "sha256": "a32fda40da525e2560bc3e3887bd90746ad749c75dba5cd4f25aa27b4dd5d841"
+    },
+    "paper/variables/07e_analysis_extended_tests.tex": {
+      "sha256": "3302a59702e00f5956ba7e13901512506fab0bbd75555a562878a369d95b556c"
+    },
+    "paper/variables/07e_analysis_extended_rejected_percent.tex": {
+      "sha256": "fe397ea1619c7befd54586ef7d1afc3206ac0c3461fe664816cd7e539bcbad2d"
+    },
+    "paper/variables/07e_analysis_extended_not_rejected_percent.tex": {
+      "sha256": "fbbf3e434ca31bf5d75661434275664757a48e10ed4db44f19f75761b9e25a26"
+    },
+    "paper/variables/07e_analysis_extended_median_variance_factor.tex": {
+      "sha256": "3bc1b8a83426595ceef5417bb479f7b7ef7a519c9461503529aba1575994c08b"
+    },
+    "paper/variables/07e_analysis_extended_median_empirical_sigma_px.tex": {
+      "sha256": "4a4f790709a0cbcab36e0aa881f64fa1f2e1939ab489bfd6e3d1b34c69d9c9a6"
+    },
+    "paper/variables/07e_analysis_extended_reprojection_rmse_px.tex": {
+      "sha256": "742a95eb96878ac43562fde4ac294991e8aca7553eff3f3cb51b2ba57586597a"
+    },
+    "paper/variables/07e_analysis_complementary_references_tests.tex": {
+      "sha256": "111567d96a49cd6a55414fc78d0dcf03310ac7d1d9c0252fd5595a3eaa586580"
+    },
+    "paper/variables/07e_analysis_complementary_references_rejected_percent.tex": {
+      "sha256": "d8de6fc77e51dc70850c077543aa1f81702c723724e2ad9702bd2517a9725edf"
+    },
+    "paper/variables/07e_analysis_complementary_references_not_rejected_percent.tex": {
+      "sha256": "da3f087b283af83ca9f57ec0f83efb1ad5c46dfeb950400e096fa29f78f43bef"
+    },
+    "paper/variables/07e_analysis_complementary_references_median_variance_factor.tex": {
+      "sha256": "63c849b69944ebe79fa2b536b3a24f07c76bf0c1b3f312ff77f1e1b3529c8b65"
+    },
+    "paper/variables/07e_analysis_complementary_references_median_empirical_sigma_px.tex": {
+      "sha256": "41e7881cedc56f24535acdb97c49c3f51eaa89421568b3c31d7dbb3053e6c289"
+    },
+    "paper/variables/07e_analysis_complementary_references_reprojection_rmse_px.tex": {
+      "sha256": "f44e6b81717f05fe4db8f32f4cc6fd63cbbf46591741f02801d990e395c98794"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_tests.tex": {
+      "sha256": "187ad3dc45351d6d17a055f26aa3e5d1e9a43f83826e37f4b40fecd815d12d23"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_rejected_percent.tex": {
+      "sha256": "0f2e93062628db326570d9c89739eb956559057d74028c1e86c778f965871d40"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_not_rejected_percent.tex": {
+      "sha256": "783d58e45ff13625b47fe5369aee2b97fc0eb1aaaaf0cf20eb022ab1da51a45c"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_median_variance_factor.tex": {
+      "sha256": "ee02f34427da7b69efa1de5607de1824fd8ab0ec66834a623cf2c3d57458ed62"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_median_empirical_sigma_px.tex": {
+      "sha256": "14940b28962516a9a32290ddfed496428bc6cf60e6ee74b378ef8a4e0b1bcc95"
+    },
+    "paper/variables/07e_analysis_eight_ray_references_reprojection_rmse_px.tex": {
+      "sha256": "c38ecbe1fa271165baf1225f18d8183ce78622ad893c9204d6e47ae1a7c8f185"
+    },
+    "paper/variables/07e_analysis_selected_one_valid_vertices.tex": {
+      "sha256": "40f27edc826daa335d97ea1cb97f5f76b6b16a1f5fe6739d54cb21712e727e8f"
+    },
+    "paper/variables/07e_analysis_selected_one_closed_contours.tex": {
+      "sha256": "5e2136008c6a3c59d1d4b6c418c18d38bd98b9cf4bd14948febf6a932a1e5dd7"
+    },
+    "paper/variables/07e_analysis_selected_one_prior_vertical_sigma.tex": {
+      "sha256": "1b106427d516a0fed88aa49743b1d49610fc3c6727d6280bcf7dd9083d2eede6"
+    },
+    "paper/variables/07e_analysis_selected_one_posterior_vertical_sigma.tex": {
+      "sha256": "d4299a20fda374314bb067175ab8113a62e1bc2744190aa8c06f28708606e207"
+    },
+    "paper/variables/07e_analysis_selected_one_median_reprojection_rmse_px.tex": {
+      "sha256": "33c7d2386ab67a7d4f2780527d4ad460ea57047ba54c4ec17bcafd89d2f9d9b3"
+    },
+    "paper/variables/07e_analysis_selected_one_internal_spatial_rmse.tex": {
+      "sha256": "d85e591c0df0b4c6e55d2bfa0c8e825d411e3c3f89d4d86291fc0b9a39991abe"
+    },
+    "paper/variables/07e_analysis_selected_two_valid_vertices.tex": {
+      "sha256": "1983432e2a505931fb079a7032204d18e0425a24b93cbaeca1d105527edf5fbc"
+    },
+    "paper/variables/07e_analysis_selected_two_closed_contours.tex": {
+      "sha256": "6cca0153b37f98dab2aad4158813219ecd820a0f12e6471c1de1c46ff8666474"
+    },
+    "paper/variables/07e_analysis_selected_two_prior_vertical_sigma.tex": {
+      "sha256": "e27e8753c3d2b7123e01793177d29d89daa64b485fd5a9386847006ecd8cbcd6"
+    },
+    "paper/variables/07e_analysis_selected_two_posterior_vertical_sigma.tex": {
+      "sha256": "044cf2ef0ccb4ddc9818e7cb967b199cfadcd811956083917988851814f74824"
+    },
+    "paper/variables/07e_analysis_selected_two_median_reprojection_rmse_px.tex": {
+      "sha256": "eb2990f0a313d008482ae1b283bbaa5e92725001a0e2ee736f870887acab7295"
+    },
+    "paper/variables/07e_analysis_selected_two_internal_spatial_rmse.tex": {
+      "sha256": "96cea477663913363a54bf826cdde6d1e43115c9b727255d6917f30d68a217ee"
+    },
+    "paper/variables/07e_analysis_selected_three_valid_vertices.tex": {
+      "sha256": "27690e8818d8b2893aad30c5ad598108ecc3bc243fb4357497fb6a3ce7ccaf69"
+    },
+    "paper/variables/07e_analysis_selected_three_closed_contours.tex": {
+      "sha256": "8e10ab9983182b4a72bd36391d76580f8979552f545286e87239608f4260260f"
+    },
+    "paper/variables/07e_analysis_selected_three_prior_vertical_sigma.tex": {
+      "sha256": "c4f77ff0f67b8378b46a64cc28bd271adb188a15cde5023489c82a120db7ed67"
+    },
+    "paper/variables/07e_analysis_selected_three_posterior_vertical_sigma.tex": {
+      "sha256": "d0c358372432e264ead09e20dc807e08c3b7b7ff1826c2c3c07e687d99bf0a15"
+    },
+    "paper/variables/07e_analysis_selected_three_median_reprojection_rmse_px.tex": {
+      "sha256": "60d4ae3321916b2435d6df1863c7bbc229985bdd0e80347c8b84c499865d5dd3"
+    },
+    "paper/variables/07e_analysis_selected_three_internal_spatial_rmse.tex": {
+      "sha256": "ce15eaee114a35464f34d884d51639babea7c6ae9fb0acd522544d82f89141fb"
+    },
+    "paper/variables/07e_analysis_selected_three_nested_prior_vertical_gain.tex": {
+      "sha256": "6d8b03036bceb3e33a48d51f2e732a9634bbca3e2e00317975b8132563559aeb"
+    },
+    "paper/variables/07e_analysis_selected_three_nested_posterior_vertical_gain.tex": {
+      "sha256": "670354e4b6dedd760116d192b12b54ec366f3e88eaa7851bfa6c0dbd7db54e7d"
+    },
+    "paper/variables/07e_analysis_selected_three_nested_paired_vertices.tex": {
+      "sha256": "f5c5a6524a951f48f0169895567d1e4a292e225235272d69074b71e624c9eae9"
+    },
+    "paper/variables/07e_analysis_selected_four_valid_vertices.tex": {
+      "sha256": "5c36b36e8b035c37a9f32a705c7b5602b38932f75d2ebcfb56b3fba46b98a58c"
+    },
+    "paper/variables/07e_analysis_selected_four_closed_contours.tex": {
+      "sha256": "b5d765b0f6b7da030dd66c7d4f5e542621e2f34f745795d254525986ced19ee2"
+    },
+    "paper/variables/07e_analysis_selected_four_prior_vertical_sigma.tex": {
+      "sha256": "3c750e1a12bf544ba7270fafdaa1b40c96030664dd840cf1ef18f7dad4381a12"
+    },
+    "paper/variables/07e_analysis_selected_four_posterior_vertical_sigma.tex": {
+      "sha256": "9de56685441b0dcfd35011db088d85769f3117fb576a7e5ad9df71b7367273d1"
+    },
+    "paper/variables/07e_analysis_selected_four_median_reprojection_rmse_px.tex": {
+      "sha256": "c41ad157c893fa8207315db4fd53db054f2ae89b4e78ccc05b2a03ddf48e4434"
+    },
+    "paper/variables/07e_analysis_selected_four_internal_spatial_rmse.tex": {
+      "sha256": "c9b63ae790de4d83a508cc860e4dae2d650a55bb65bff58ce8e0c570c51f3171"
+    },
+    "paper/variables/07e_analysis_selected_four_nested_prior_vertical_gain.tex": {
+      "sha256": "746b0666e828f0a5f044fedf7ea497ecff0564db6245fc6bf70dd4f52a04f351"
+    },
+    "paper/variables/07e_analysis_selected_four_nested_posterior_vertical_gain.tex": {
+      "sha256": "f4208c94349e706435c8a07ad985b3d73bc954a16d34badf68c658e187f06284"
+    },
+    "paper/variables/07e_analysis_selected_four_nested_paired_vertices.tex": {
+      "sha256": "0d79885126eb1117b6ca43eefc2d279e8fc9840b908d4e1d7eb6066c974b1692"
+    },
+    "paper/variables/07e_analysis_selected_five_valid_vertices.tex": {
+      "sha256": "f131aede7bc46dc1c56f008d5723fbb79d1f4e0d564647c118d0126d1db0ec7f"
+    },
+    "paper/variables/07e_analysis_selected_five_closed_contours.tex": {
+      "sha256": "917fc430e76cdf9b64b8e8e39c7ab8ba805a595fd126b6481afaa778b96ecb1a"
+    },
+    "paper/variables/07e_analysis_selected_five_prior_vertical_sigma.tex": {
+      "sha256": "05b8d0cb1f20e0ccad2ee0bb82f47f507837738bd67a6e6543955af27cb1733b"
+    },
+    "paper/variables/07e_analysis_selected_five_posterior_vertical_sigma.tex": {
+      "sha256": "fe91815ddc1ba3fbbb2acca7f2bf13182b10027a903844ea0d23b4dc2a570ff1"
+    },
+    "paper/variables/07e_analysis_selected_five_median_reprojection_rmse_px.tex": {
+      "sha256": "d28d29f7dc2d4237c3fe743a10b3146b88aa53c7ef84c3150a7e0606fa59b24a"
+    },
+    "paper/variables/07e_analysis_selected_five_internal_spatial_rmse.tex": {
+      "sha256": "473dce82b14a7b75d9af472b62fc050a5e526d03ea1d989420545685985a96ec"
+    },
+    "paper/variables/07e_analysis_selected_five_nested_prior_vertical_gain.tex": {
+      "sha256": "0dbaac486285ccbb713e8ef1e62418e8eeb00ab754f30355eb416603bfada0f7"
+    },
+    "paper/variables/07e_analysis_selected_five_nested_posterior_vertical_gain.tex": {
+      "sha256": "6a2444edb6308af9f9131c2725561dcfba873c8d3237dacc150fa76af7114a16"
+    },
+    "paper/variables/07e_analysis_selected_five_nested_paired_vertices.tex": {
+      "sha256": "83b903891a9cd5c742ea5d35965db41c3bb32a053df499217eadfc8c6bf5a973"
+    },
+    "paper/variables/07e_analysis_selected_six_valid_vertices.tex": {
+      "sha256": "83dcba4c80723edb5e48bec76ae173ea596f61c10eed8dbb996a767fe0d64993"
+    },
+    "paper/variables/07e_analysis_selected_six_closed_contours.tex": {
+      "sha256": "fd4b3fb57893688204695665b7bd08daeeebe77aff41bb6d42c90bd6c811ac07"
+    },
+    "paper/variables/07e_analysis_selected_six_prior_vertical_sigma.tex": {
+      "sha256": "2856aa635017313fe37ed8c252598a3ffe2d47fdf5ef667ab840b8334dcb6a12"
+    },
+    "paper/variables/07e_analysis_selected_six_posterior_vertical_sigma.tex": {
+      "sha256": "ef2cd849a4b78fd13fa2b4ffe5cc0629aa1574395c27b79de3f978c63db0d6e1"
+    },
+    "paper/variables/07e_analysis_selected_six_median_reprojection_rmse_px.tex": {
+      "sha256": "31c960acaf527b9a6cf37db0fc72d5865e80ee8a3afa83516223f80cc52c767d"
+    },
+    "paper/variables/07e_analysis_selected_six_internal_spatial_rmse.tex": {
+      "sha256": "91c5332c8e441aa8b4f874946e7e446b8416311e898c55ccef33398c9ef540b3"
+    },
+    "paper/variables/07e_analysis_selected_six_nested_prior_vertical_gain.tex": {
+      "sha256": "4d93355bbecf003fb37bf305f61145ddfd14c7cf1f51c10c0b2ab316ffde26e3"
+    },
+    "paper/variables/07e_analysis_selected_six_nested_posterior_vertical_gain.tex": {
+      "sha256": "93267d461bc6875501aa90d228a0b12aee7f19e874d898136b9caebf8a9f674f"
+    },
+    "paper/variables/07e_analysis_selected_six_nested_paired_vertices.tex": {
+      "sha256": "ce5b1607664e955a76e31e9721cdcc6703a99f257edbedb36523b3a605aa41df"
+    },
+    "paper/variables/07e_analysis_selected_seven_valid_vertices.tex": {
+      "sha256": "dd7e5001e5ef7b35e573ff40d77d22b1f6dcec97bb23d97a1047155ac1980a6c"
+    },
+    "paper/variables/07e_analysis_selected_seven_closed_contours.tex": {
+      "sha256": "cd155ecb3ca9d467ec7ed4e89b6dc4e7aa2a3e427125e4882f7dbe913f12d101"
+    },
+    "paper/variables/07e_analysis_selected_seven_prior_vertical_sigma.tex": {
+      "sha256": "668250c8c2cd99860bc9ac16b2dc759669881e2cf231ac150ce3ee38be2bb3a7"
+    },
+    "paper/variables/07e_analysis_selected_seven_posterior_vertical_sigma.tex": {
+      "sha256": "e80f1344f3cdddc9400436d262b447ab473c4049dd0d9eafc8c7988c5069c5f6"
+    },
+    "paper/variables/07e_analysis_selected_seven_median_reprojection_rmse_px.tex": {
+      "sha256": "f05befc2a1b429d8157d10a59550333d40b14ddf8b77ef1853f084cccc101dba"
+    },
+    "paper/variables/07e_analysis_selected_seven_internal_spatial_rmse.tex": {
+      "sha256": "ceb322f3b4a9f7bfef0c06eb4b5302abea1bbae5802591a9bd3f97ce186c5dd2"
+    },
+    "paper/variables/07e_analysis_selected_seven_nested_prior_vertical_gain.tex": {
+      "sha256": "39a901a5d5c367e17592b250e489957c40b3019cf45d885511f025562f68878a"
+    },
+    "paper/variables/07e_analysis_selected_seven_nested_posterior_vertical_gain.tex": {
+      "sha256": "43e3fe2f3799d7cc81f85ac84fa0ec360d916a081b1732a0d49d75f95cbf91ea"
+    },
+    "paper/variables/07e_analysis_selected_seven_nested_paired_vertices.tex": {
+      "sha256": "0616000fedd0976d29a0bfa1bd1a81be4b06bbb2d601cabf7375008ec1b6703c"
+    },
+    "paper/variables/07e_analysis_selected_eight_valid_vertices.tex": {
+      "sha256": "a80c406aa79637069dc1912d0ea45eabdb3552bdf16db06bf93d8be814598023"
+    },
+    "paper/variables/07e_analysis_selected_eight_closed_contours.tex": {
+      "sha256": "8c663b7c185279cfb7070831126eec55fd51af15222fce6a956a1eb213254241"
+    },
+    "paper/variables/07e_analysis_selected_eight_prior_vertical_sigma.tex": {
+      "sha256": "db57dce8a5542bc726bf8453650316e7da9fefb6b2499fcb136d42d446fd26ae"
+    },
+    "paper/variables/07e_analysis_selected_eight_posterior_vertical_sigma.tex": {
+      "sha256": "9d6acbc3999fc3f336af96ef76c3ff238384bb1467e9d853da7a719627cc0964"
+    },
+    "paper/variables/07e_analysis_selected_eight_median_reprojection_rmse_px.tex": {
+      "sha256": "72e7715aff6fb14257ab1dc4f807ac91e8e8bd942261e646e3bb428ade0c73dc"
+    },
+    "paper/variables/07e_analysis_selected_eight_internal_spatial_rmse.tex": {
+      "sha256": "2144cbd78c35f2aeef4258a47ea58ee734a3ad363773d5424d7007b4065796f5"
+    },
+    "paper/variables/07e_analysis_selected_eight_nested_prior_vertical_gain.tex": {
+      "sha256": "5edfb678d5bf018060aca087e814be2d4834cf441dc64cfa102031931deabd3d"
+    },
+    "paper/variables/07e_analysis_selected_eight_nested_posterior_vertical_gain.tex": {
+      "sha256": "7293b051d0f6a1902f9a9847f73bf56fdbecdc6a3b38a427a4748a1b13ac0431"
+    },
+    "paper/variables/07e_analysis_selected_eight_nested_paired_vertices.tex": {
+      "sha256": "8dd333496aa002bbc5e5718908a95fd552099341c764e4fa5778aea6389f0d1b"
+    },
+    "paper/variables/07e_analysis_selected_nine_valid_vertices.tex": {
+      "sha256": "87d79c5e750c5ade120917a310d41fb3b108db0620b1ba9e21d4c7854eb57f91"
+    },
+    "paper/variables/07e_analysis_selected_nine_closed_contours.tex": {
+      "sha256": "7de134e8ba8b30dae1e4a6c4abd4c15e8e6944aba208d70028fe8dc4ddf7d933"
+    },
+    "paper/variables/07e_analysis_selected_nine_prior_vertical_sigma.tex": {
+      "sha256": "c0ff762f8ed31cfa6309bb79bc1997ecc57cf06c1f3414582beb65bb0bb3e06c"
+    },
+    "paper/variables/07e_analysis_selected_nine_posterior_vertical_sigma.tex": {
+      "sha256": "9948877e1bf8de2dea7b0d65c3908a9317e426bd2abce853dad67d4bab6f854f"
+    },
+    "paper/variables/07e_analysis_selected_nine_median_reprojection_rmse_px.tex": {
+      "sha256": "6fe1ccaa87cd73e41a09fe77c85d1c040a9c0070c4a606ad2998305dfe1fd1e3"
+    },
+    "paper/variables/07e_analysis_selected_nine_internal_spatial_rmse.tex": {
+      "sha256": "6b2ae03800d78de35ad48c2298e824aadcf4f5a1e6b40e197ccb04eb183d87be"
+    },
+    "paper/variables/07e_analysis_selected_nine_nested_prior_vertical_gain.tex": {
+      "sha256": "35d15d50f148840485e85f35e8e1fcc29be177e1089e251aa6d0fff4b8d9d835"
+    },
+    "paper/variables/07e_analysis_selected_nine_nested_posterior_vertical_gain.tex": {
+      "sha256": "aac1e23a715fef96de93084d8aab3800d4262d40cb10d997d816a9459b6295a5"
+    },
+    "paper/variables/07e_analysis_selected_nine_nested_paired_vertices.tex": {
+      "sha256": "c371f2615f89ce1a428b314c1f753e54639f433ae472e328e37a04faeab3187c"
+    },
+    "paper/variables/07e_analysis_selected_ten_valid_vertices.tex": {
+      "sha256": "f61f044851e73ebb3ee7f380a7fa2ff0ce8f5cf28aa777cdbd0ccefa4cea6069"
+    },
+    "paper/variables/07e_analysis_selected_ten_closed_contours.tex": {
+      "sha256": "f2e1b0d037cfffd903e4bebc430a65853e1c09c36703c097c3cced813bf9cba2"
+    },
+    "paper/variables/07e_analysis_selected_ten_prior_vertical_sigma.tex": {
+      "sha256": "59e1b6760d291f523f7c1ff0f8b8a9a6df26416686e84c821df4915b8e028880"
+    },
+    "paper/variables/07e_analysis_selected_ten_posterior_vertical_sigma.tex": {
+      "sha256": "caa700f840f119cb378f64afd689cab474361cec4ea85435c588b87a30501c0f"
+    },
+    "paper/variables/07e_analysis_selected_ten_median_reprojection_rmse_px.tex": {
+      "sha256": "6e56f3ca91a4c48315b6f1d514d101ebc22cbc71e67eb14276a1b11ebf137b6d"
+    },
+    "paper/variables/07e_analysis_selected_ten_nested_prior_vertical_gain.tex": {
+      "sha256": "1a01791101e964e81f36cb8b5cef112aa5100b798893a7982418a04ccca83128"
+    },
+    "paper/variables/07e_analysis_selected_ten_nested_posterior_vertical_gain.tex": {
+      "sha256": "2a6f5a458ebee7bac0f64e6710c1f0d837f24e3efc54c099a23be12be2309fd3"
+    },
+    "paper/variables/07e_analysis_selected_ten_nested_paired_vertices.tex": {
+      "sha256": "1caf01a652a4752435c6e839b09ad722278241351e5ffb21ed41224e5913b824"
+    },
+    "paper/variables_all.tex": {
+      "sha256": "008a39a580cec8f4dc4f0f08af7683cf08293d7c1fba5d9e72c08fd25b48c8ed"
+    }
+  }
+}

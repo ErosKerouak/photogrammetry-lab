@@ -18,7 +18,7 @@
     },
     "intersection_module": {
       "path": "code/intersecao_fotogrametrica.py",
-      "sha256": "760bebaec5e1da789000d058e6b0b8608601a71fef9cd071a0924481f9e4ce56"
+      "sha256": "a270f99e96c25ffa0a63ad18918baaabf7c6cf42ac138f85a8efa17602f9a26f"
     },
     "measurement_loader": {
       "path": "code/medicao_pontos.py",
@@ -46,7 +46,7 @@
     "finite_difference_step_m": 0.001,
     "parameter_tolerance_m": 1e-06,
     "objective_relative_tolerance": 1e-10,
-    "optimality_tolerance_px": 1e-06,
+    "optimality_tolerance_px": 1e-05,
     "max_iterations": 30,
     "max_backtracks": 12,
     "condition_limit": 8192.0,
@@ -68,7 +68,7 @@
   "residual_sign": "observed minus reprojected",
   "discrepancy_sign": "estimated minus reference",
   "compatibility_sigma_floor_m": 1e-12,
-  "combined_variance_factor": 0.8485351305239625,
+  "combined_variance_factor": 0.8485351305249231,
   "combined_degrees_of_freedom": 23,
   "stage04_comparison": {
     "status": "matched",
@@ -212,6 +212,7 @@
     "paper/variables/07b_check_point_validation_min_ray_count.tex",
     "paper/variables/07b_check_point_validation_nominal_sigma_px.tex",
     "paper/variables/07b_check_point_validation_observation_count.tex",
+    "paper/variables/07b_check_point_validation_optimality_tolerance_px.tex",
     "paper/variables/07b_check_point_validation_rmse_col_px.tex",
     "paper/variables/07b_check_point_validation_rmse_horizontal_m.tex",
     "paper/variables/07b_check_point_validation_rmse_row_px.tex",

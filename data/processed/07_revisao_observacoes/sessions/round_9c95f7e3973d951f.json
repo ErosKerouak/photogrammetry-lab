@@ -1,0 +1,161 @@
+{
+  "analysis_id": "9c95f7e3973d951f1cb213b04180d1a2df660e0e365b0e893ef634117646373a",
+  "cursor": "E05:V19:I_265",
+  "events": [
+    {
+      "type": "proposal",
+      "event_id": "c5f5f01b34604895adf367e99f5880ab",
+      "task_id": "E05:V19:I_264",
+      "timestamp": "2026-12-07T15:53:13+00:00",
+      "action": "unidentifiable",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Vértice não identificável inequivocamente devido à sobreposição de superfícies da cobertura situadas em diferentes níveis altimétricos, resultando em oclusão dependente da perspectiva da fotografia.",
+      "visual_confirmed": true,
+      "changes_pixels": false,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_264",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": null,
+            "row_obs": null,
+            "origem": "",
+            "status": "pendente"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 1,
+        "building_id": "E05",
+        "vertex_id": "V19",
+        "image": "I_264",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 3,
+        "unlocks_contours": 1.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 31.0
+      },
+      "round_id": "round_9c95f7e3973d951f",
+      "analysis_id": "9c95f7e3973d951f1cb213b04180d1a2df660e0e365b0e893ef634117646373a",
+      "reconstruction_execution_id": "12131507f41d0001ec44d5fd5b019efa33da9630a6d2d8c8c3abf06a78a2e3fa"
+    },
+    {
+      "type": "proposal",
+      "event_id": "5842cfdc208b4486aa7422f6a365c111",
+      "task_id": "E05:V19:I_265",
+      "timestamp": "2026-12-07T15:53:28+00:00",
+      "action": "unidentifiable",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Vértice não identificável inequivocamente devido à sobreposição de superfícies da cobertura situadas em diferentes níveis altimétricos, resultando em oclusão dependente da perspectiva da fotografia.",
+      "visual_confirmed": true,
+      "changes_pixels": false,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_265",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": null,
+            "row_obs": null,
+            "origem": "",
+            "status": "pendente"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 2,
+        "building_id": "E05",
+        "vertex_id": "V19",
+        "image": "I_265",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 2,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 31.0
+      },
+      "round_id": "round_9c95f7e3973d951f",
+      "analysis_id": "9c95f7e3973d951f1cb213b04180d1a2df660e0e365b0e893ef634117646373a",
+      "reconstruction_execution_id": "12131507f41d0001ec44d5fd5b019efa33da9630a6d2d8c8c3abf06a78a2e3fa"
+    },
+    {
+      "type": "applied",
+      "timestamp": "2026-12-07T15:53:33+00:00",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "changes_pixels": false,
+      "proposal_ids": [
+        "c5f5f01b34604895adf367e99f5880ab",
+        "5842cfdc208b4486aa7422f6a365c111"
+      ],
+      "decisions": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_264",
+          "event_id": "c5f5f01b34604895adf367e99f5880ab",
+          "action": "unidentifiable",
+          "reviewer": "Eros Kerouak Cordeiro Pereira",
+          "reason": "Vértice não identificável inequivocamente devido à sobreposição de superfícies da cobertura situadas em diferentes níveis altimétricos, resultando em oclusão dependente da perspectiva da fotografia.",
+          "before_col_obs": null,
+          "before_row_obs": null,
+          "before_status": "pendente",
+          "before_origem": null,
+          "after_col_obs": null,
+          "after_row_obs": null,
+          "after_status": "pendente",
+          "after_origem": null,
+          "shift_px": null,
+          "changes_pixels": false
+        },
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_265",
+          "event_id": "5842cfdc208b4486aa7422f6a365c111",
+          "action": "unidentifiable",
+          "reviewer": "Eros Kerouak Cordeiro Pereira",
+          "reason": "Vértice não identificável inequivocamente devido à sobreposição de superfícies da cobertura situadas em diferentes níveis altimétricos, resultando em oclusão dependente da perspectiva da fotografia.",
+          "before_col_obs": null,
+          "before_row_obs": null,
+          "before_status": "pendente",
+          "before_origem": null,
+          "after_col_obs": null,
+          "after_row_obs": null,
+          "after_status": "pendente",
+          "after_origem": null,
+          "shift_px": null,
+          "changes_pixels": false
+        }
+      ]
+    }
+  ],
+  "closed": false
+}

@@ -191,14 +191,6 @@ E04,V05,I_357,10730.791321554041,5338.354020621516,medido,,referencia
 E04,V05,I_358,10476.462227558599,7433.223784846372,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V05,I_574,8026.385189081491,4961.641842230848,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V05,I_575,7617.739800180425,7097.823503122201,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E04,V06,I_264,6862.704150152015,349.34836404950295,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E04,V06,I_265,8158.4736438827,2913.91214999747,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E04,V06,I_266,7026.806662338215,6003.0667073102595,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E04,V06,I_356,,,pendente,,
-E04,V06,I_357,10696.880936246382,5260.360730638299,medido,,referencia
-E04,V06,I_358,,,pendente,,
-E04,V06,I_574,8097.724040680001,4908.432609826052,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E04,V06,I_575,,,pendente,,
 E04,V07,I_264,7096.382437324093,668.5051028402928,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V07,I_265,8403.911310935182,3229.344279134262,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E04,V07,I_266,7264.910670476771,6310.886589407034,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -247,62 +239,6 @@ E05,V05,I_357,9396.799708731734,3549.217082563597,medido,,referencia
 E05,V05,I_358,9149.93569302087,5687.314567524222,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V05,I_574,9520.260815512804,3349.6196133931458,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V05,I_575,9086.633732599494,5508.809338860465,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_264,8440.778129384182,1832.3460595879008,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_265,9821.507689927534,4367.657294464485,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_266,8608.589791287504,7379.020832733534,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_356,9327.083752351045,968.6857587777112,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V06,I_357,9379.958329450945,3559.4370904732104,medido,,referencia
-E05,V06,I_358,9133.968536468235,5699.399101543411,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_574,9512.817022269383,3333.819036900888,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V06,I_575,9077.812687650998,5494.058126902331,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V07,I_264,8499.175771352357,1788.6830433536425,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V07,I_265,9883.174653260086,4316.7069764814,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V07,I_266,8664.900795022835,7323.13581793623,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V07,I_356,9247.822788144298,1004.5215514756408,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V07,I_357,9299.913049831826,3598.9608725618095,medido,,referencia
-E05,V07,I_358,9055.608690410983,5735.942145385427,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
-E05,V07,I_574,9461.013291212392,3269.5506455384884,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V07,I_575,9025.558192080915,5425.576162897841,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_264,8507.314666947887,1798.3139014467968,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_265,9896.595130979098,4331.638555954073,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_266,8678.398048510559,7340.860280035975,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_356,9239.65828750126,988.5365326398186,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_357,9295.573222704881,3591.0051622061383,medido,,referencia
-E05,V08,I_358,,,pendente,,
-E05,V08,I_574,9478.969581652816,3257.2959313693946,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V08,I_575,9045.185297480299,5413.732921146099,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V09,I_264,8570.996686751056,1755.8200868026684,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V09,I_265,9957.989892480507,4295.165501532697,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V09,I_266,8735.499372555183,7314.177810080432,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V09,I_356,9210.451192619543,1000.8204163284886,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V09,I_357,9262.247406916893,3608.8019834824713,medido,,referencia
-E05,V09,I_358,9017.703017407248,5759.2731614699505,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V09,I_574,9458.388785957377,3211.022066413261,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V09,I_575,9026.34660039179,5380.536874219886,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V10,I_264,,,pendente,,
-E05,V10,I_265,,,pendente,,
-E05,V10,I_266,8786.17087615196,7260.65818033083,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V10,I_356,9128.419603087892,1048.7052782240335,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V10,I_357,9179.362474304526,3648.7279518915075,medido,,referencia
-E05,V10,I_358,,,pendente,,
-E05,V10,I_574,9397.612269065927,3156.0177068824887,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V10,I_575,8970.25342493603,5313.563990096017,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V11,I_264,,,pendente,,
-E05,V11,I_265,,,pendente,,
-E05,V11,I_266,8770.296015661892,7242.165511818161,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V11,I_356,9136.129106997241,1061.3359460309764,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V11,I_357,9185.690117893977,3658.4304163089773,medido,,referencia
-E05,V11,I_358,,,pendente,,
-E05,V11,I_574,9386.242426293475,3166.5203164941177,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V11,I_575,8956.512976538894,5325.5123151277985,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V12,I_264,8663.402773476415,1670.071705351848,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V12,I_265,10053.814553192089,4192.617411792404,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V12,I_266,8823.62322316919,7205.918484275197,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V12,I_356,9079.4803736519,1086.658446952636,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V12,I_357,9129.88789513562,3688.91148116679,medido,,referencia
-E05,V12,I_358,8886.533376494914,5832.745730036588,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
-E05,V12,I_574,9351.546428316678,3109.2057393847954,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
-E05,V12,I_575,8924.698306183554,5275.431822122185,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V13,I_264,8701.28559346997,1643.8510269224203,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E05,V13,I_265,10093.110807624109,4160.428734742694,medido_revisado,Proposta SIFT/epipolar aceita após conferência visual,proposta_aceita
 E05,V13,I_266,8857.380978597737,7169.2500996396675,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -356,7 +292,7 @@ E05,V19,I_265,,,pendente,,
 E05,V19,I_266,,,pendente,,
 E05,V19,I_356,9092.882557726325,862.616956805849,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V19,I_357,9148.830261706984,3464.8693342711995,medido,,referencia
-E05,V19,I_358,,,pendente,,
+E05,V19,I_358,8906.51370827444,5614.9647523532,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V19,I_574,9579.400416101505,3086.05882402592,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V19,I_575,9139.596480875847,5250.739295844189,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V20,I_264,8674.104284163948,1896.63757987031,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
@@ -380,7 +316,7 @@ E05,V22,I_265,9987.727843472449,4528.572755391494,medido_revisado,Vértice medid
 E05,V22,I_266,,,pendente,,
 E05,V22,I_356,9184.330443850049,782.2595626647476,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V22,I_357,9235.144371689805,3379.8584043405976,medido,,referencia
-E05,V22,I_358,,,pendente,,
+E05,V22,I_358,8992.461034276135,5515.443212612424,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V22,I_574,9660.954973398733,3174.4175164347935,medido_revisado,"Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",manual
 E05,V22,I_575,9224.910729203704,5330.791662613498,medido_revisado,Vértice medido manualmente na revisão sequencial,manual
 E05,V23,I_264,8662.509591345515,2096.9923098220324,medido_revisado,Vértice medido manualmente na revisão sequencial,manual

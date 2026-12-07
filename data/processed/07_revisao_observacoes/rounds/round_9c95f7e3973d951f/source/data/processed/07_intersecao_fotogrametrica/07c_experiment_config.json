@@ -1,0 +1,850 @@
+{
+  "execution_status": "finished",
+  "products_current": true,
+  "notebook": "code/07c-configuracoes_imagens.ipynb",
+  "plan_version": "f6f220c6e2d661d6e242a31aad1bd4ea5e0624a1c39411b426fae65b99cae69b",
+  "previous_plan_version": "bfa00d553c66c06dac15310ce2d90830417139a85409be1aaa0980497e5aa695",
+  "inputs": {
+    "eop": {
+      "path": "data/raw/Pa_exte_trabalho.txt",
+      "sha256": "1b3a1a4310208cbb685b8a6a238706ad29cb588fba7622fa5a6bce45b21c0bce"
+    },
+    "coverage_settings": {
+      "path": "data/processed/05_recobrimentos/configuracao.json",
+      "sha256": "e6cc5dea471ff57ba457a6a56ced37b531c8bd2030c7784e032475e6640e8b18"
+    },
+    "selection_settings": {
+      "path": "data/processed/06_selecao_edificacoes/configuracao.json",
+      "sha256": "4b82b8baaf4386bd4df69a20dffbbdf695bd9fc8b6c914b4faee5f3279de51bc"
+    },
+    "buildings": {
+      "path": "data/processed/06_selecao_edificacoes/edificacoes_candidatas.csv",
+      "sha256": "3fc44aef34ed344e3f23db3fdc624848db4cb30f24c44ed52924e1cb2cb41065"
+    },
+    "vertices": {
+      "path": "data/processed/06_selecao_edificacoes/vertices_referencia.csv",
+      "sha256": "42f0e51901e96d546f4eeb0ceafdbf7f33e3a1ccd50ec6f9fda5e644a6c949b0"
+    },
+    "visibility": {
+      "path": "data/processed/06_selecao_edificacoes/visibilidade_edificacoes.csv",
+      "sha256": "efe46635f9e00245ae68c46a18be28d181f2b263e736988aa92e73db6fcd6189"
+    },
+    "measurement_plan": {
+      "path": "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv",
+      "sha256": "5b58590836d84753386417c2b9970accfaedee6e36cd40bce3b37d56cceeccf8"
+    },
+    "confirmed": {
+      "path": "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv",
+      "sha256": "c133249579366430c8139da4e8974c30f1bd92bf33abbb0052aaa4be42c8b6fe"
+    },
+    "approved": {
+      "path": "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv",
+      "sha256": "e9b4e6e4447d9581f30b5e04a53ddeba5cc9d7d590b15cac430dbd08170e7e06"
+    },
+    "readiness": {
+      "path": "data/results/06_selecao_edificacoes/prontidao_intersecao.csv",
+      "sha256": "afde16341400d3d8e8c1bd0d64245a202d4afb2259153d0a6a9fad69466608d7"
+    },
+    "selection_summary": {
+      "path": "data/results/06_selecao_edificacoes/resumo_selecao.csv",
+      "sha256": "e9b4e6e4447d9581f30b5e04a53ddeba5cc9d7d590b15cac430dbd08170e7e06"
+    },
+    "fotogrametria": {
+      "path": "code/fotogrametria.py",
+      "sha256": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed"
+    },
+    "dados_selecao": {
+      "path": "code/dados_selecao.py",
+      "sha256": "27d3964c4770c9fb6df487282af215b725b0ae76c5e1e18491c22592c9a0a660"
+    },
+    "intersecao_fotogrametrica": {
+      "path": "code/intersecao_fotogrametrica.py",
+      "sha256": "a270f99e96c25ffa0a63ad18918baaabf7c6cf42ac138f85a8efa17602f9a26f"
+    },
+    "prontidao_intersecao": {
+      "path": "code/prontidao_intersecao.py",
+      "sha256": "ed26269a5a25a08d4e35450c208492666fc5c3da2b707f2ef0e9da7191dce6e5"
+    },
+    "recobrimentos": {
+      "path": "code/recobrimentos.py",
+      "sha256": "57d87678d8349e365228f762eaf2e6243dac93bd4cacf393b74fed464f40a7b6"
+    },
+    "reference_footprints": {
+      "path": "data/processed/05_recobrimentos/pegadas_wkt.csv",
+      "sha256": "dd7c8cbc96c91d110b5a309d9ab4139337b8e051e514829ad9c1b82dcdcd5c73"
+    },
+    "reference_common": {
+      "path": "data/processed/05_recobrimentos/regiao_comum_zref.wkt",
+      "sha256": "4437d4b5ce152ecf7435a06d6bdb7f391bb58e953b8cba244a9a843143a869e7"
+    },
+    "robust_zone": {
+      "path": "data/processed/05_recobrimentos/zona_triagem_cotas.wkt",
+      "sha256": "68c878626483fd094b2b7622dd3ed9c7f6ca63aeac1a401c9ededa0eb72c6591"
+    },
+    "margin_zone": {
+      "path": "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt",
+      "sha256": "1411eaa9ecbf5757adf7e267d4d120638c310b182b531001e960f64428907e31"
+    },
+    "footprint_summary": {
+      "path": "data/results/05_recobrimentos/pegadas_resumo.csv",
+      "sha256": "dd600b8e6448729de834804c8c7aafba1c4c675355e93154cead033637c22afe"
+    },
+    "elevation_sensitivity": {
+      "path": "data/results/05_recobrimentos/sensibilidade_cota.csv",
+      "sha256": "b028f25e7e01e9812d70474dfb26815257cdd08b88c8e8357568e93fbefae367"
+    },
+    "proposals": {
+      "path": "data/processed/06_selecao_edificacoes/propostas_correspondencia.csv",
+      "sha256": "9f8623112d35e616e581be1af5abaf8db1b1f3f0b1a95510673f012ee68c99a6"
+    },
+    "review_history": {
+      "path": "data/processed/06_selecao_edificacoes/historico_revisao.json",
+      "sha256": "20cdcdfbb8375928f76f71ca386d6f788777f05ebf3be5bd4fbfce92a263f766"
+    }
+  },
+  "method": {
+    "protocol_version": 1,
+    "canonical_images": [
+      "I_264",
+      "I_265",
+      "I_266",
+      "I_356",
+      "I_357",
+      "I_358",
+      "I_574",
+      "I_575"
+    ],
+    "evaluation_heights_m": [
+      0.0,
+      3.0,
+      10.0,
+      20.0,
+      40.0
+    ],
+    "roof_inspection_height_m": 10.0,
+    "reference_coverage_height_m": 3.0,
+    "stage05_footprint_samples_per_side": 80,
+    "stage05_margin_m": 10.0,
+    "coverage_relative_tolerance": 1e-09,
+    "planning_overlap_ratio": 0.0,
+    "overlap_sensitivity_ratios": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "overlap_denominator": "smaller footprint",
+    "selection_reference_buildings_required": 5,
+    "angle_contrast_tie_deg": 1e-09,
+    "minimum_acute_pair_angle_deg": 1.0,
+    "normal_condition_limit": 67108864.0,
+    "jacobian_condition_limit": 8192.0,
+    "sigma_px": 0.5,
+    "finite_difference_step_m": 0.001,
+    "projection_mode": "direct",
+    "distortion_enabled": true,
+    "rotation_order": "R(kappa) @ R(phi) @ R(omega)",
+    "eop_fixed": true,
+    "iop_fixed": true,
+    "sfm_configuration_sizes": [
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      6
+    ],
+    "minimum_rays": 2,
+    "maximum_rays": 8,
+    "angle_sample": "measured_common_vertices",
+    "pending_priority": "Shared measurements, target-building completion, eight-ray reference, individual unlock and breadth.",
+    "selection_priorities": [
+      "strictly_feasible",
+      "usable_seed_contrast",
+      "min_footprint_buildings",
+      "connected_configurations",
+      "common_documented_buildings",
+      "common_potential_contours",
+      "common_fully_measured_buildings",
+      "total_fully_measured_buildings",
+      "total_available_vertices",
+      "negative_geometry_losses",
+      "seed_angle_gap_deg"
+    ],
+    "tie_break": "Canonical catalog IDs in long then short path order. Seven-photo extension ranked then smallest catalog ID.",
+    "candidate_availability": "All configuration photos present as confirmed observations.",
+    "shape_coverage": "Hypothetical reference contour in the stage 06 inspection plane, or the center for open contours.",
+    "ready_geometry": "Full-rank well-conditioned normal matrix, at least one adequate pair, and all rays physically valid."
+  },
+  "notebook_source_sha256": "e731aa6feb6e32868f10ef460203dc445d16bc7a358027fef711ecf3a099e53f",
+  "building_ids": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05"
+  ],
+  "active_vertices": [
+    {
+      "building_id": "E01",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E01",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V06",
+      "order": 6
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V07",
+      "order": 7
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V08",
+      "order": 8
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V09",
+      "order": 9
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V10",
+      "order": 10
+    },
+    {
+      "building_id": "E02",
+      "vertex_id": "V14",
+      "order": 11
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E03",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E04",
+      "vertex_id": "V07",
+      "order": 6
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V01",
+      "order": 1
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V02",
+      "order": 2
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V03",
+      "order": 3
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V04",
+      "order": 4
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V05",
+      "order": 5
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V13",
+      "order": 6
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V14",
+      "order": 7
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V15",
+      "order": 8
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V16",
+      "order": 9
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V17",
+      "order": 10
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V18",
+      "order": 11
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V19",
+      "order": 12
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V20",
+      "order": 13
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V21",
+      "order": 14
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V22",
+      "order": 15
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V23",
+      "order": 16
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V24",
+      "order": 17
+    }
+  ],
+  "samples": {
+    "common": "Vértices com medições em todas as fotografias orientadas.",
+    "extended": "Interseções com todas as medições exigidas no catálogo, incluindo a amostra comum."
+  },
+  "counts": {
+    "photograph_count": 8,
+    "configuration_count": 247,
+    "building_count": 5,
+    "active_vertex_count": 42,
+    "planned_observation_count": 336,
+    "confirmed_observation_count": 330,
+    "pending_observation_count": 6,
+    "confirmed_observation_fraction": 0.9821428571428571,
+    "common_sample_vertex_count": 39,
+    "extended_sample_vertex_count": 42,
+    "common_sample_vertex_fraction": 0.9285714285714286,
+    "common_sample_intersection_count": 9633,
+    "extended_sample_intersection_count": 9836,
+    "theoretical_intersection_count": 10374,
+    "missing_observation_intersection_count": 538,
+    "ready_intersection_count": 9836,
+    "geometry_blocked_intersection_count": 0,
+    "proposed_sfm_configuration_count": 8,
+    "intersection_only_configuration_count": 2,
+    "preliminarily_eligible_configuration_count": 11,
+    "provisional_configuration_count": 10,
+    "configuration_count_with_target_buildings_complete": 11,
+    "pending_for_shared_configuration_count": 2
+  },
+  "configuration_counts_by_image_count": {
+    "2": 28,
+    "3": 56,
+    "4": 70,
+    "5": 56,
+    "6": 28,
+    "7": 8,
+    "8": 1
+  },
+  "planning_status_counts": {
+    "ready_for_adjustment": 9836,
+    "missing_observations": 538
+  },
+  "selection": {
+    "short_path_count": 840,
+    "long_path_count": 10080,
+    "distinct_path_pairs": 7983360,
+    "valid_contrast_pairs": 7983360,
+    "strict_path_pairs": 0,
+    "strict_feasible": false,
+    "continuation": "A",
+    "common_eligible_buildings": [
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ],
+    "rank": {
+      "strictly_feasible": false,
+      "usable_seed_contrast": true,
+      "min_footprint_buildings": 5,
+      "connected_configurations": 8,
+      "common_documented_buildings": 5,
+      "common_potential_contours": 5,
+      "common_fully_measured_buildings": 4,
+      "total_fully_measured_buildings": 37,
+      "total_available_vertices": 333,
+      "negative_geometry_losses": 0,
+      "seed_angle_gap_deg": 19.20612168339735
+    },
+    "continuation_configuration_ids": [
+      "K02_022",
+      "K03_049",
+      "K04_028",
+      "K05_013",
+      "K06_012",
+      "K07_006",
+      "K08_001"
+    ]
+  },
+  "selection_approved_by_researcher": false,
+  "sfm_verification_performed": false,
+  "nonlinear_adjustment_executed": false,
+  "selected_configurations": [
+    {
+      "experiment_id": "C01",
+      "configuration_id": "K02_022",
+      "images": [
+        "I_356",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": null,
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 0,
+      "available_vertices": 42,
+      "complete_buildings": 5
+    },
+    {
+      "experiment_id": "C02",
+      "configuration_id": "K02_027",
+      "images": [
+        "I_358",
+        "I_575"
+      ],
+      "sequence": "B",
+      "predecessor": null,
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 0,
+      "available_vertices": 42,
+      "complete_buildings": 5
+    },
+    {
+      "experiment_id": "C03",
+      "configuration_id": "K03_049",
+      "images": [
+        "I_356",
+        "I_357",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C01",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 0,
+      "available_vertices": 42,
+      "complete_buildings": 5
+    },
+    {
+      "experiment_id": "C04",
+      "configuration_id": "K03_051",
+      "images": [
+        "I_356",
+        "I_358",
+        "I_575"
+      ],
+      "sequence": "B",
+      "predecessor": "C02",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 0,
+      "available_vertices": 42,
+      "complete_buildings": 5
+    },
+    {
+      "experiment_id": "C05",
+      "configuration_id": "K04_028",
+      "images": [
+        "I_264",
+        "I_356",
+        "I_357",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C03",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 1,
+      "available_vertices": 41,
+      "complete_buildings": 4
+    },
+    {
+      "experiment_id": "C06",
+      "configuration_id": "K04_067",
+      "images": [
+        "I_356",
+        "I_357",
+        "I_358",
+        "I_575"
+      ],
+      "sequence": "B",
+      "predecessor": "C04",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 0,
+      "available_vertices": 42,
+      "complete_buildings": 5
+    },
+    {
+      "experiment_id": "C07",
+      "configuration_id": "K05_013",
+      "images": [
+        "I_264",
+        "I_265",
+        "I_356",
+        "I_357",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C05",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 2,
+      "available_vertices": 41,
+      "complete_buildings": 4
+    },
+    {
+      "experiment_id": "C08",
+      "configuration_id": "K06_012",
+      "images": [
+        "I_264",
+        "I_265",
+        "I_356",
+        "I_357",
+        "I_358",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C07",
+      "status": "provisional",
+      "shared_with_sfm": true,
+      "missing_observations": 2,
+      "available_vertices": 41,
+      "complete_buildings": 4
+    },
+    {
+      "experiment_id": "C09",
+      "configuration_id": "K07_006",
+      "images": [
+        "I_264",
+        "I_265",
+        "I_356",
+        "I_357",
+        "I_358",
+        "I_574",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C08",
+      "status": "provisional",
+      "shared_with_sfm": false,
+      "missing_observations": 3,
+      "available_vertices": 40,
+      "complete_buildings": 3
+    },
+    {
+      "experiment_id": "C10",
+      "configuration_id": "K08_001",
+      "images": [
+        "I_264",
+        "I_265",
+        "I_266",
+        "I_356",
+        "I_357",
+        "I_358",
+        "I_574",
+        "I_575"
+      ],
+      "sequence": "A",
+      "predecessor": "C09",
+      "status": "provisional",
+      "shared_with_sfm": false,
+      "missing_observations": 6,
+      "available_vertices": 39,
+      "complete_buildings": 3
+    }
+  ],
+  "footprint_reference_sources": {
+    "I_264": "stage05",
+    "I_265": "stage05",
+    "I_266": "stage05",
+    "I_356": "stage05",
+    "I_357": "stage05",
+    "I_358": "stage05",
+    "I_574": "stage05",
+    "I_575": "stage05"
+  },
+  "coverage_notes": [],
+  "pending_shared_keys": [
+    {
+      "building_id": "E05",
+      "vertex_id": "V19",
+      "image": "I_264"
+    },
+    {
+      "building_id": "E05",
+      "vertex_id": "V19",
+      "image": "I_265"
+    }
+  ],
+  "pending_priority_file": "data/results/07_intersecao_fotogrametrica/07c_pending_observation_priority.csv",
+  "intersection_plan_file": "data/processed/07_intersecao_fotogrametrica/07c_intersection_plan.csv",
+  "mathematical_information": "Conditional prior covariance at a fixed approximate XYZ. Population of actual adjusted coordinates is deferred.",
+  "limitations": [
+    "Teoretical horizontal footprints do not establish effective image correspondences or SfM success.",
+    "Predicted precision is based on an assumed horizontal evaluation plane.",
+    "Subsets and vertices share photographs and observations.",
+    "Future internal references may not pass adjustment checks and are statistically dependent on subsets."
+  ],
+  "timings_seconds": {
+    "overlap_s": 0.7983483439893462,
+    "ray_cache_s": 0.1071971959900111,
+    "triage_s": 2.801547995011788,
+    "predicted_precision_s": 4.677604998985771,
+    "selection_s": 1.9221392619947437,
+    "join_plan_s": 0.3104510710109025,
+    "verification_s": 2.0444508630025666,
+    "figures_s": 9.283163234998938,
+    "export_preparation_s": 0.5269158619921654
+  },
+  "products": [
+    "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_configuration_overlap.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_image_configurations.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_intersection_plan.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_observation_rays.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_overlap_connectivity.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_pairwise_camera_geometry.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_pairwise_image_overlap.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_pending_observations.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_predicted_geometry_precision.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_selected_coverage_wkt.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_configuration_inventory.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_observation_availability.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_ray_pairs.csv",
+    "data/processed/07_intersecao_fotogrametrica/07c_vertex_reference_plan.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_building_completeness.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_configuration_summary.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_nested_sequences.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_pending_observation_priority.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_selected_configurations.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_selection_diagnostics.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_shared_configuration_missing_observations.csv",
+    "data/results/07_intersecao_fotogrametrica/07c_summary_by_image_count.csv",
+    "paper/figures/07c-building-completeness.pdf",
+    "paper/figures/07c-building-completeness.png",
+    "paper/figures/07c-camera-layout.pdf",
+    "paper/figures/07c-camera-layout.png",
+    "paper/figures/07c-combinatorial-configurations.pdf",
+    "paper/figures/07c-combinatorial-configurations.png",
+    "paper/figures/07c-configuration-availability.pdf",
+    "paper/figures/07c-configuration-availability.png",
+    "paper/figures/07c-image-overlap-matrix.pdf",
+    "paper/figures/07c-image-overlap-matrix.png",
+    "paper/figures/07c-intersection-geometry.pdf",
+    "paper/figures/07c-intersection-geometry.png",
+    "paper/figures/07c-nested-configurations.pdf",
+    "paper/figures/07c-nested-configurations.png",
+    "paper/figures/07c-pending-observation-priority.pdf",
+    "paper/figures/07c-pending-observation-priority.png",
+    "paper/figures/07c-predicted-precision.pdf",
+    "paper/figures/07c-predicted-precision.png",
+    "paper/figures/07c-selected-configurations.pdf",
+    "paper/figures/07c-selected-configurations.png",
+    "paper/figures/07c-vertex-observation-availability.pdf",
+    "paper/figures/07c-vertex-observation-availability.png",
+    "paper/variables/07c_experiment_active_vertex_count.tex",
+    "paper/variables/07c_experiment_building_count.tex",
+    "paper/variables/07c_experiment_common_sample_intersection_count.tex",
+    "paper/variables/07c_experiment_common_sample_vertex_count.tex",
+    "paper/variables/07c_experiment_common_sample_vertex_fraction.tex",
+    "paper/variables/07c_experiment_configuration_count.tex",
+    "paper/variables/07c_experiment_configuration_count_with_target_buildings_complete.tex",
+    "paper/variables/07c_experiment_configuration_eight_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_eight_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_eight_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_eight_images.tex",
+    "paper/variables/07c_experiment_configuration_eight_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_eight_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_eight_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_five_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_five_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_five_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_five_images.tex",
+    "paper/variables/07c_experiment_configuration_five_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_five_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_five_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_four_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_four_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_four_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_four_images.tex",
+    "paper/variables/07c_experiment_configuration_four_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_four_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_four_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_nine_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_nine_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_nine_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_nine_images.tex",
+    "paper/variables/07c_experiment_configuration_nine_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_nine_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_nine_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_one_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_one_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_one_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_one_images.tex",
+    "paper/variables/07c_experiment_configuration_one_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_one_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_one_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_seven_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_seven_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_seven_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_seven_images.tex",
+    "paper/variables/07c_experiment_configuration_seven_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_seven_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_seven_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_six_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_six_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_six_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_six_images.tex",
+    "paper/variables/07c_experiment_configuration_six_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_six_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_six_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_ten_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_ten_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_ten_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_ten_images.tex",
+    "paper/variables/07c_experiment_configuration_ten_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_ten_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_ten_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_three_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_three_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_three_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_three_images.tex",
+    "paper/variables/07c_experiment_configuration_three_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_three_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_three_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_configuration_two_available_vertex_count.tex",
+    "paper/variables/07c_experiment_configuration_two_common_area_square_meters.tex",
+    "paper/variables/07c_experiment_configuration_two_complete_building_count.tex",
+    "paper/variables/07c_experiment_configuration_two_images.tex",
+    "paper/variables/07c_experiment_configuration_two_photograph_count.tex",
+    "paper/variables/07c_experiment_configuration_two_predicted_median_sigma_z_m.tex",
+    "paper/variables/07c_experiment_configuration_two_representative_acute_angle_deg.tex",
+    "paper/variables/07c_experiment_confirmed_observation_count.tex",
+    "paper/variables/07c_experiment_confirmed_observation_fraction.tex",
+    "paper/variables/07c_experiment_extended_sample_intersection_count.tex",
+    "paper/variables/07c_experiment_extended_sample_vertex_count.tex",
+    "paper/variables/07c_experiment_geometry_blocked_intersection_count.tex",
+    "paper/variables/07c_experiment_image_configuration_count_eight.tex",
+    "paper/variables/07c_experiment_image_configuration_count_five.tex",
+    "paper/variables/07c_experiment_image_configuration_count_four.tex",
+    "paper/variables/07c_experiment_image_configuration_count_seven.tex",
+    "paper/variables/07c_experiment_image_configuration_count_six.tex",
+    "paper/variables/07c_experiment_image_configuration_count_three.tex",
+    "paper/variables/07c_experiment_image_configuration_count_two.tex",
+    "paper/variables/07c_experiment_intersection_only_configuration_count.tex",
+    "paper/variables/07c_experiment_missing_observation_intersection_count.tex",
+    "paper/variables/07c_experiment_pending_for_shared_configuration_count.tex",
+    "paper/variables/07c_experiment_pending_observation_count.tex",
+    "paper/variables/07c_experiment_photograph_count.tex",
+    "paper/variables/07c_experiment_planned_observation_count.tex",
+    "paper/variables/07c_experiment_preliminarily_eligible_configuration_count.tex",
+    "paper/variables/07c_experiment_proposed_sfm_configuration_count.tex",
+    "paper/variables/07c_experiment_provisional_configuration_count.tex",
+    "paper/variables/07c_experiment_ready_intersection_count.tex",
+    "paper/variables/07c_experiment_theoretical_intersection_count.tex",
+    "paper/variables_all.tex"
+  ]
+}

@@ -1,4 +1,4 @@
 dimension,status,count
-observations,review_recommended,46
-experimental_completeness,experimental_completeness_pending,8
-numerical,numerical_investigation_required,136
+observations,review_recommended,29
+experimental_completeness,experimental_completeness_pending,3
+numerical,ready_for_researcher_approval,0

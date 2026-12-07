@@ -1,0 +1,201 @@
+{
+  "analysis_id": "0c26b937f12645f586a62ba5513c55cbea7082a427eb345a4808b6cfd0432379",
+  "cursor": "E02:V05:I_357",
+  "events": [
+    {
+      "type": "proposal",
+      "event_id": "cdc574f0a28e4f45aadd78343671f85e",
+      "task_id": "E05:V22:I_358",
+      "timestamp": "2026-12-07T15:20:16+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V22",
+          "image": "I_358",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 8992.461034276135,
+            "row_obs": 5515.443212612424,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 2,
+        "building_id": "E05",
+        "vertex_id": "V22",
+        "image": "I_358",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 1,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 63.0
+      },
+      "round_id": "round_0c26b937f12645f5",
+      "analysis_id": "0c26b937f12645f586a62ba5513c55cbea7082a427eb345a4808b6cfd0432379",
+      "reconstruction_execution_id": "9af343e19987366bef2d6f4e567e1455a760b2b7f6b13f65018515855f539006"
+    },
+    {
+      "type": "proposal",
+      "event_id": "7d35f06c40934fda8e8171d3f4a6bcb4",
+      "task_id": "E05:V19:I_358",
+      "timestamp": "2026-12-07T15:22:02+00:00",
+      "action": "confirm_pending",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+      "visual_confirmed": true,
+      "changes_pixels": true,
+      "observations": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_358",
+          "previous": {
+            "col_obs": null,
+            "row_obs": null,
+            "status": "pendente",
+            "origem": null
+          },
+          "new": {
+            "col_obs": 8906.51370827444,
+            "row_obs": 5614.9647523532,
+            "origem": "manual",
+            "status": "medido_revisado"
+          }
+        }
+      ],
+      "diagnostics": {
+        "priority": 4,
+        "building_id": "E05",
+        "vertex_id": "V19",
+        "image": "I_358",
+        "other_vertex_id": null,
+        "category": "pending_shared",
+        "reason": "Medição necessária a uma configuração compartilhada.",
+        "prediction_error_px": null,
+        "mahalanobis_sq": null,
+        "reference_residual_px": null,
+        "influence_3d_m": null,
+        "remaining_rmse_px": null,
+        "vertex_ssr_fraction": null,
+        "shared_impact": 1,
+        "unlocks_contours": 0.0,
+        "unlocks_eight": false,
+        "unlocks_intersections": 15.0
+      },
+      "round_id": "round_0c26b937f12645f5",
+      "analysis_id": "0c26b937f12645f586a62ba5513c55cbea7082a427eb345a4808b6cfd0432379",
+      "reconstruction_execution_id": "9af343e19987366bef2d6f4e567e1455a760b2b7f6b13f65018515855f539006"
+    },
+    {
+      "type": "applied",
+      "timestamp": "2026-12-07T15:22:29+00:00",
+      "reviewer": "Eros Kerouak Cordeiro Pereira",
+      "changes_pixels": true,
+      "proposal_ids": [
+        "cdc574f0a28e4f45aadd78343671f85e",
+        "7d35f06c40934fda8e8171d3f4a6bcb4"
+      ],
+      "decisions": [
+        {
+          "building_id": "E05",
+          "vertex_id": "V22",
+          "image": "I_358",
+          "event_id": "cdc574f0a28e4f45aadd78343671f85e",
+          "action": "confirm_pending",
+          "reviewer": "Eros Kerouak Cordeiro Pereira",
+          "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+          "before_col_obs": null,
+          "before_row_obs": null,
+          "before_status": "pendente",
+          "before_origem": null,
+          "after_col_obs": 8992.461034276135,
+          "after_row_obs": 5515.443212612424,
+          "after_origem": "manual",
+          "after_status": "medido_revisado",
+          "shift_px": null,
+          "changes_pixels": true
+        },
+        {
+          "building_id": "E05",
+          "vertex_id": "V19",
+          "image": "I_358",
+          "event_id": "7d35f06c40934fda8e8171d3f4a6bcb4",
+          "action": "confirm_pending",
+          "reviewer": "Eros Kerouak Cordeiro Pereira",
+          "reason": "Feição homóloga identificada mediante inspeção visual, permitindo a medição manual da observação pendente.",
+          "before_col_obs": null,
+          "before_row_obs": null,
+          "before_status": "pendente",
+          "before_origem": null,
+          "after_col_obs": 8906.51370827444,
+          "after_row_obs": 5614.9647523532,
+          "after_origem": "manual",
+          "after_status": "medido_revisado",
+          "shift_px": null,
+          "changes_pixels": true
+        }
+      ],
+      "reprocessing_required": true,
+      "changed_files": {
+        "data/processed/06_selecao_edificacoes/historico_revisao.json": {
+          "before": "8cdb62e40fc24e85958cd4f07a85a26834f1f9eb76c49d16ba316f97431c9dc7",
+          "after": "20cdcdfbb8375928f76f71ca386d6f788777f05ebf3be5bd4fbfce92a263f766"
+        },
+        "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv": {
+          "before": "c84877677e240b73e146c943cf58c0a1e258967f0d5e12d387ab0aa967b7d59c",
+          "after": "5b58590836d84753386417c2b9970accfaedee6e36cd40bce3b37d56cceeccf8"
+        },
+        "data/processed/06_selecao_edificacoes/observacoes_confirmadas.csv": {
+          "before": "a0ec1a59432f8c079faa209265af65e8859bc6575a3f508c770f968801e82908",
+          "after": "c133249579366430c8139da4e8974c30f1bd92bf33abbb0052aaa4be42c8b6fe"
+        },
+        "data/results/06_selecao_edificacoes/prontidao_intersecao.csv": {
+          "before": "b20eac755a2a96caeae3ae4f54f3a0c29e162f840e102175f8563e5be1637a11",
+          "after": "afde16341400d3d8e8c1bd0d64245a202d4afb2259153d0a6a9fad69466608d7"
+        }
+      },
+      "observations_changed": true,
+      "reference_vertices_changed": false,
+      "availability_changed": true,
+      "required_steps": [
+        "07C",
+        "07D",
+        "07E",
+        "07F"
+      ],
+      "selection_baseline": {
+        "C01": "I_356 I_575",
+        "C02": "I_357 I_575",
+        "C03": "I_264 I_356 I_575",
+        "C04": "I_356 I_357 I_575",
+        "C05": "I_264 I_265 I_356 I_575",
+        "C06": "I_264 I_356 I_357 I_575",
+        "C07": "I_264 I_265 I_356 I_357 I_575",
+        "C08": "I_264 I_265 I_356 I_357 I_358 I_575",
+        "C09": "I_264 I_265 I_266 I_356 I_357 I_358 I_575",
+        "C10": "I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575"
+      }
+    }
+  ],
+  "closed": true
+}

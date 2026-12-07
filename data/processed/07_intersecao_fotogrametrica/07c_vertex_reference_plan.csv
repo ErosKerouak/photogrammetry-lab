@@ -23,29 +23,21 @@ E04,V02,2,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_r
 E04,V03,3,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E04,V04,4,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E04,V05,5,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E04,V06,6,K05_006,5,I_264 I_265 I_266 I_357 I_574,False,all_available_rays,ready_for_adjustment
-E04,V07,7,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E04,V07,6,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E05,V01,1,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E05,V02,2,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E05,V03,3,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E05,V04,4,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
 E05,V05,5,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V06,6,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V07,7,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V08,8,K07_003,7,I_264 I_265 I_266 I_356 I_357 I_574 I_575,False,all_available_rays,ready_for_adjustment
-E05,V09,9,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V10,10,K05_053,5,I_266 I_356 I_357 I_574 I_575,False,all_available_rays,ready_for_adjustment
-E05,V11,11,K05_053,5,I_266 I_356 I_357 I_574 I_575,False,all_available_rays,ready_for_adjustment
-E05,V12,12,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V13,13,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V14,14,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V15,15,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V16,16,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V17,17,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V18,18,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V19,19,K04_068,4,I_356 I_357 I_574 I_575,False,all_available_rays,ready_for_adjustment
-E05,V20,20,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V21,21,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V22,22,K06_013,6,I_264 I_265 I_356 I_357 I_574 I_575,False,all_available_rays,ready_for_adjustment
-E05,V23,23,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
-E05,V24,24,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V13,6,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V14,7,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V15,8,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V16,9,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V17,10,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V18,11,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V19,12,K05_056,5,I_356 I_357 I_358 I_574 I_575,False,all_available_rays,ready_for_adjustment
+E05,V20,13,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V21,14,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V22,15,K07_006,7,I_264 I_265 I_356 I_357 I_358 I_574 I_575,False,all_available_rays,ready_for_adjustment
+E05,V23,16,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
+E05,V24,17,K08_001,8,I_264 I_265 I_266 I_356 I_357 I_358 I_574 I_575,True,eight_rays,ready_for_adjustment
