@@ -8,8 +8,14 @@ paper/figures/
 paper/variables/
 paper/variables_all.tex
 tools/
+*.zip
+*.log
 
 
 # Runtime checkpoints and locks
 .07d-checkpoints/
 .review.lock
+
+
+# Regenerable stage 08 diagnostics and camera models
+/data/processed/08_sfm/

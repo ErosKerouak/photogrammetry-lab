@@ -1,0 +1,7 @@
+name: openmvs-test
+channels:
+  - conda-forge
+  - tobiasrobotics
+  - nodefaults
+dependencies:
+  - tobiasrobotics::openmvs=2.4.0=cpu_h59d1794_200

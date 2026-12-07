@@ -73,6 +73,78 @@ checkpoint name includes the effective adjustment options. A different
 tolerance creates a new checkpoint, and archived review rounds retain their
 original configurations.
 
+### Stage 08 computational audit and camera geometry
+
+Use the `photogrammetry` kernel for [08A](code/08a-ambiente_computacional.ipynb)
+and [08B](code/08b-modelo_camera_colmap.ipynb). The
+[stage 08 index](code/08-sfm.ipynb) lists the planned continuation. Create the
+main environment with `conda env create -f environment.yml` if needed. Create
+the two auxiliary environments separately.
+
+```bash
+conda env create -f envs/colmap.yml
+conda env create -f envs/openmvs.yml
+conda env list
+conda run -n colmap-test python -c 'import pycolmap; print(pycolmap.__version__, pycolmap.has_cuda)'
+```
+
+`colmap-test` uses PyCOLMAP 4.2.1 from PyPI for the camera API and model I/O.
+`openmvs-test` uses the community `tobiasrobotics` channel with the OpenMVS
+2.4.0 CPU build `cpu_h59d1794_200` for Linux x86-64. Use a compatible CPU build
+and record its version if reproducing on another platform. This workflow runs
+on CPU and requires neither CUDA nor ROCm.
+
+Run 08A first to inventory the current kernel, host and external programs. It
+runs `InterfaceCOLMAP --help` and `DensifyPointCloud --help` in a temporary
+directory. Both may return exit code 1 with a valid help screen in OpenMVS
+2.4.0. Check the recorded help, version and options in the
+`data/processed/08_sfm/environment/` outputs. The `CondaSettings` cell in each
+notebook accepts environment names and an executable path. By default, it
+looks for Conda through `CONDA_EXE` and then `PATH`.
+
+Run 08B with the original POE file in `data/raw/` and the current published
+07C plan and its inputs. The numerical checks require only the photograph
+names and open no original JPEGs. Python passes JSON requests to PyCOLMAP
+using `conda run -n colmap-test`, then reads its structured responses. The
+OpenMVS probe uses temporary synthetic images with matched 2D–3D tracks.
+Missing external environments are recorded as checks not run. Both notebooks
+leave installation to the shell commands above.
+
+From the repository root, the same execution can be run in batch with
+temporary notebook outputs.
+
+```bash
+conda activate photogrammetry
+stage08_notebooks=$(mktemp -d)
+jupyter nbconvert --execute --to notebook --output-dir "$stage08_notebooks" \
+  code/08a-ambiente_computacional.ipynb code/08b-modelo_camera_colmap.ipynb
+python -m unittest discover -s tests -p 'test_camera_colmap.py'
+python -m unittest discover -s tests
+```
+
+The 08B manifest under `data/processed/08_sfm/camera/` records the numerical
+and external validation independently. Its known-camera model contains
+eight fixed poses, one shared ideal calibration and zero feature
+observations or 3D points. The names in `images.txt` are reserved for future
+ideal images. A local copy of the tables, diagnostic logs and camera model
+can be regenerated from the notebooks. Figures go to `paper/figures/` in PDF
+and PNG, and LaTeX macros go to `paper/variables/` and `paper/variables_all.tex`.
+The [COLMAP model format](https://colmap.github.io/format.html) specifies the
+text pose convention and how newer versions read models without rig files.
+
+In the synthetic OpenMVS 2.4.0 check, the binary round trip preserved the
+geometry within the stage 08B tolerances. The text re-export rounded the
+camera and pose parameters and exceeded the projection tolerance. Both
+exports reindexed the shared camera and used paths relative to the export
+directory. The diagnostics compare geometry by synthetic image name and
+record the IDs, paths and differences.
+
+Stage 08C still needs to establish the ideal-image sampling, masks, crop
+coverage and filename contract. Validate the converter again on the
+sparse model that will be generated in later stages. The 08A options are a
+candidate CPU configuration. A future dense pilot must test two photographs
+and a fusion threshold of two agreeing views before processing the full plan.
+
 ## Generating the preprint PDF
 
 The `paper` folder provides all of the LaTeX sources used to generate the paper
