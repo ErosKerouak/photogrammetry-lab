@@ -8,3 +8,8 @@ paper/figures/
 paper/variables/
 paper/variables_all.tex
 tools/
+
+
+# Runtime checkpoints and locks
+.07d-checkpoints/
+.review.lock
