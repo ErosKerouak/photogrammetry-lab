@@ -12,12 +12,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"code"))
-from dados_selecao import KEY, save_json, save_table
+from dados_selecao import KEY, load_vertices, save_json, save_table
 from fotogrametria import ground_to_pixels
 from reconstrucao_telhados import FIT_KEY, RUN_OPTIONS, XYZ, file_hash, process_intersection, require_keys
 from revisao_observacoes import (
     CHANGE_FILES, MANIFEST_E, OBS_FILE, REVIEW_DATA, ReviewThresholds, StaleReviewError,
-    compute_predictions, detect_vertex_swaps, propagate_prediction_covariance, validate_review_inputs,
+    checked_hashes, compute_predictions, detect_vertex_swaps, propagate_prediction_covariance,
+    validate_review_inputs,
 )
 from rodadas_revisao import (
     ReviewSession, _equivalent_fits, apply_review_changes, compare_review_rounds,
@@ -126,6 +127,12 @@ class PredictionTests(unittest.TestCase):
 
 
 class SessionTests(unittest.TestCase):
+    """Cópias de trabalho dos produtos da 06 para testar a persistência da 07F.
+
+    Correção, troca e simulação usam as medições confirmadas de E03/V03 e
+    E03/V04 em I_574. A edição de referência usa E03/V03 em I_357.
+    """
+
     def setUp(self):
         self.tmp=TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -136,27 +143,57 @@ class SessionTests(unittest.TestCase):
             Path("data/raw/Pa_exte_trabalho.txt"),Path("data/processed/05_recobrimentos/zona_triagem_com_margem.wkt"),
             *(CHANGE_FILES[0].parent/name for name in ("configuracao.json","edificacoes_candidatas.csv",
                                                       "propostas_correspondencia.csv","visibilidade_edificacoes.csv")))
+        self.scientific_hashes = {str(path): file_hash(ROOT / path) for path in required}
         for path in required:
             (self.root/path).parent.mkdir(parents=True,exist_ok=True)
             copyfile(ROOT/path,self.root/path)
         for im in ("i_574.jpg","i_357.jpg","i_575.jpg"):
             (self.root/"data/raw"/im).symlink_to(ROOT/"data/raw"/im)
+
+        tasks = [
+            ("swap", "E03", "V03", "I_574", "V04", "swap"),
+            ("correct", "E03", "V03", "I_574", None, "severe"),
+            ("reference", "E03", "V03", "I_357", None, "severe"),
+        ]
+        selection = rounds._selection(self.root)
+        additional_images = [
+            image for image, jpeg in selection.jpeg_paths.items()
+            if image != selection.ref and jpeg is not None
+        ]
+        reserved_buildings = {task[1] for task in tasks}
+        confirmed = selection.confirmed_observations()
+        eligible = confirmed.loc[
+            confirmed.image.isin(additional_images) & ~confirmed.building_id.isin(reserved_buildings)
+        ].set_index(KEY).sort_index()
+        self.assertFalse(eligible.empty, "A fixture requer uma medição confirmada em fotografia adicional.")
+        preferred = ("E01", "V01", "I_575")
+        self.pending_key = preferred if preferred in eligible.index else eligible.index[0]
+        self.pending_pixel = tuple(float(eligible.loc[self.pending_key, col]) for col in ("col_obs", "row_obs"))
+
+        # O histórico temporário é a fonte das tabelas derivadas e do instantâneo.
+        selection.review_log.save([
+            *selection.review_log.load(),
+            dict(zip(KEY, self.pending_key)) | {
+                "status": "pendente", "col_obs": None, "row_obs": None, "origem": "",
+                "observacoes": "Pendência preparada para o teste.", "acao": "fixture",
+            },
+        ])
+        selection._sync_observation_exports()
+
         self.hashes={str(name):file_hash(self.root/name) for name in CHANGE_FILES}
         home=self.root/REVIEW_DATA/"rounds"/"round_test"
         home.mkdir(parents=True)
-        save_json(dict(round_id="round_test",analysis_id="version",reconstruction_execution_id="execution",
-                       source_hashes=self.hashes,selected={"C01":"I_357 I_574"},thresholds={"residual_px":3.},
-                       snapshot_hashes={},created_at="2026-12-04T00:00:00+00:00"),home/"snapshot.json")
         before=home/"source"/CHANGE_FILES[2]
         before.parent.mkdir(parents=True)
         copyfile(self.root/CHANGE_FILES[2],before)
-        queue=pd.DataFrame([
-            ("swap","E03","V03","I_574","V04","swap"),
-            ("correct","E03","V03","I_574",None,"severe"),
-            ("reference","E03","V03","I_357",None,"severe"),
-            ("pending","E04","V06","I_575",None,"pending_shared"),
-        ],columns=["task_id",*KEY,"other_vertex_id","category"])
-        save_table(queue,home/"queue.csv")
+        tasks.append(("pending", *self.pending_key, None, "pending"))
+        queue = pd.DataFrame(tasks, columns=["task_id", *KEY, "other_vertex_id", "category"])
+        queue_path = home / "queue.csv"
+        save_table(queue, queue_path)
+        snapshot_hashes = {str(path.relative_to(home)): file_hash(path) for path in (before, queue_path)}
+        save_json(dict(round_id="round_test",analysis_id="version",reconstruction_execution_id="execution",
+                       source_hashes=self.hashes,selected={"C01":"I_357 I_574"},thresholds={"residual_px":3.},
+                       snapshot_hashes=snapshot_hashes,created_at="2026-12-04T00:00:00+00:00"),home/"snapshot.json")
         self.session=ReviewSession(self.root,home)
 
     def source(self, path):
@@ -223,17 +260,49 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(result["reference_vertices_changed"])
 
     def test_clicked_pending_measurement_updates_availability(self):
-        key=("E04","V06","I_575")
-        self.assertNotIn(key,self.source(OBS_FILE).index)
-        with self.assertRaises(ValueError):
-            self.session.propose("pending","confirm_pending","Teste","Sem clique",visual_confirmed=True)
-        clicked=(8001.2,4020.5)
-        self.session.propose("pending","confirm_pending","Teste","Clique de teste em cópia",
-                             pixel=clicked,visual_confirmed=True)
-        impact=apply_review_changes(self.session,"Teste",confirmed=True)
-        np.testing.assert_array_equal(self.source(OBS_FILE).loc[key,["col_obs","row_obs"]].to_numpy(float),clicked)
+        key = self.pending_key
+        vertex_key = key[:2]
+        pixels = ["col_obs", "row_obs"]
+        vertices = load_vertices(self.root / CHANGE_FILES[0]).set_index(KEY[:2])
+        self.assertTrue(vertices.loc[vertex_key, "ativo"])
+        self.assertNotEqual(key[2], vertices.loc[vertex_key, "image"])
+        plan = self.source(CHANGE_FILES[2])
+        self.assertIn(key, plan.index)
+        self.assertEqual(plan.loc[key, "status"], "pendente")
+        self.assertTrue(plan.loc[key, pixels].isna().all())
+        pd.testing.assert_frame_equal(plan, self.session.plan_before(), check_exact=True)
+        self.assertEqual(tuple(self.session.queue().set_index("task_id").loc["pending", KEY]), key)
+        self.assertEqual(checked_hashes(self.root, self.session.metadata["source_hashes"]), [])
+        self.assertEqual(checked_hashes(self.session.directory, self.session.metadata["snapshot_hashes"]), [])
+
+        before = self.source(OBS_FILE)
+        self.assertNotIn(key, before.index)
+        readiness_path = self.root / CHANGE_FILES[4]
+        readiness_before = pd.read_csv(readiness_path).set_index(KEY[:2]).loc[vertex_key]
+        self.assertNotIn(key[2], readiness_before.fotos_confirmadas.split())
+        with self.assertRaisesRegex(ValueError, "posição válida clicada"):
+            self.session.propose("pending", "confirm_pending", "Teste", "Sem clique", visual_confirmed=True)
+        self.assertNotIn("pending", self.session.proposals())
+
+        clicked = self.pending_pixel
+        self.session.propose("pending", "confirm_pending", "Teste", "Clique de teste em cópia",
+                             pixel=clicked, visual_confirmed=True)
+        impact = apply_review_changes(self.session, "Teste", confirmed=True)
+        after = self.source(OBS_FILE)
+        np.testing.assert_array_equal(after.loc[key, pixels].to_numpy(float), clicked)
+        pd.testing.assert_frame_equal(before, after.drop(index=key), check_exact=True)
+        final_plan = self.source(CHANGE_FILES[2])
+        self.assertEqual(final_plan.loc[key, "status"], "medido_revisado")
+        np.testing.assert_array_equal(final_plan.loc[key, pixels].to_numpy(float), clicked)
+        pd.testing.assert_frame_equal(plan.drop(index=key), final_plan.drop(index=key), check_exact=True)
+        readiness_after = pd.read_csv(readiness_path).set_index(KEY[:2]).loc[vertex_key]
+        self.assertEqual(readiness_after.n_fotos_confirmadas, readiness_before.n_fotos_confirmadas + 1)
+        self.assertEqual(set(readiness_after.fotos_confirmadas.split()),
+                         set(readiness_before.fotos_confirmadas.split()) | {key[2]})
         self.assertTrue(impact["availability_changed"])
         self.assertTrue(impact["observations_changed"])
+        self.assertEqual(checked_hashes(self.session.directory, self.session.metadata["snapshot_hashes"]), [])
+        self.assertEqual(checked_hashes(ROOT, self.scientific_hashes), [])
 
     def test_version_guard_and_resume(self):
         self.session.move("swap")
@@ -308,6 +377,9 @@ class SessionTests(unittest.TestCase):
         copyfile(old/"source"/CHANGE_FILES[2],new_source)
         config=self.session.metadata | {"round_id":"round_new","created_at":"2026-12-04T01:00:00+00:00",
                                         "analysis_id":"new","selected":{"C01":"I_357 I_266"}}
+        config["snapshot_hashes"] = {
+            str(path.relative_to(new)): file_hash(path) for path in new.rglob("*") if path.is_file()
+        }
         save_json(config,new/"snapshot.json")
         old_hash=file_hash(old/"snapshot.json")
         impact=compare_review_rounds(ReviewSession(self.root,new))
