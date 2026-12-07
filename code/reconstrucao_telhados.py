@@ -19,6 +19,7 @@ from fotogrametria import IMAGE_IDS, load_eop
 from intersecao_fotogrametrica import (
     APPLY_DISTORTION,
     DEFAULT_DIFFERENCE_STEP_M,
+    DEFAULT_OPTIMALITY_TOLERANCE_PX,
     DEFAULT_SIGMA_PX,
     MAX_JACOBIAN_CONDITION_NUMBER,
     MAX_NORMAL_CONDITION_NUMBER,
@@ -45,7 +46,7 @@ RUN_OPTIONS = dict(
     finite_difference_step_m=DEFAULT_DIFFERENCE_STEP_M,
     parameter_tolerance_m=1e-6,
     objective_relative_tolerance=1e-10,
-    optimality_tolerance_px=1e-6,
+    optimality_tolerance_px=DEFAULT_OPTIMALITY_TOLERANCE_PX,
     max_iterations=30,
     max_backtracks=12,
     condition_limit=MAX_JACOBIAN_CONDITION_NUMBER,
@@ -607,6 +608,8 @@ def _json_data(value):
 
 
 def execution_parameters(plan, options=RUN_OPTIONS, significance=GLOBAL_SIGNIFICANCE):
+    adjustment = dict(options)
+    adjustment.setdefault("optimality_tolerance_px", DEFAULT_OPTIMALITY_TOLERANCE_PX)
     try:
         import scipy
         scipy_version = scipy.__version__
@@ -616,7 +619,7 @@ def execution_parameters(plan, options=RUN_OPTIONS, significance=GLOBAL_SIGNIFIC
         checkpoint_schema=1, plan_version=plan["manifest"]["plan_version"],
         planning_hashes=plan["planning_hashes"], source_inputs=plan["manifest"]["inputs"],
         reconstruction_module_sha256=file_hash(Path(__file__)),
-        adjustment=dict(options), significance=significance,
+        adjustment=adjustment, significance=significance,
         software=dict(numpy=np.__version__, pandas=pd.__version__, scipy=scipy_version,
                       sqlite=sqlite3.sqlite_version),
     )
@@ -667,7 +670,8 @@ def run_intersection_batch(plan, path, *, options=RUN_OPTIONS, significance=GLOB
                         continue
                     photos = plan["compositions"][key[-1]]
                     observations = collect_vertex_observations(plan["observation_index"], key[:2], photos)
-                    result = process_intersection(plan["exterior"], photos, observations, options, significance)
+                    result = process_intersection(plan["exterior"], photos, observations,
+                                                  parameters["adjustment"], significance)
                     blob = zlib.compress(json.dumps(_json_data(result), ensure_ascii=False, allow_nan=False).encode())
                     connection.execute("INSERT INTO outcomes VALUES (?, ?, ?, ?)", (*key, blob))
                     newly_processed += 1

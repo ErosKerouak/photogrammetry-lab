@@ -2,19 +2,40 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
 from analise_precisao import (
     COMPONENTS, DELTAS, FIT_KEY, XYZ, compare_roofs, coordinate_discrepancies,
     covariance_metrics, internal_discrepancies, match_paired_solutions,
-    pair_definitions, relative_gain, rmse_summary, summarize,
+    pair_definitions, relative_gain, rmse_summary, summarize, validate_analysis_inputs,
 )
+from reconstrucao_telhados import RUN_OPTIONS, execution_parameters, identity
 
 
 class AnalysisTests(unittest.TestCase):
+    def test_validation_rejects_inconsistent_stationarity_tolerance(self):
+        method = dict(sigma_px=RUN_OPTIONS["sigma_px"], projection_mode="direct",
+                      distortion_enabled=True, rotation_order="R(kappa) @ R(phi) @ R(omega)",
+                      eop_fixed=True, iop_fixed=True)
+        plan = dict(manifest=dict(plan_version="test", inputs={}, method=method), planning_hashes={})
+        params = execution_parameters(plan)
+        finished = dict(execution_status="finished", products_current=True, execution_id=identity(params))
+        reconstruction = finished | dict(parameters=params, plan_version="test",
+                                         residual_sign="observed minus reprojected")
+        state = finished | dict(expected=1, committed=1)
+        external = method | dict(execution_status="finished", products_current=True, native_pixels_zero_based=True,
+                                 adjustment=RUN_OPTIONS | {"optimality_tolerance_px": 1e-6},
+                                 residual_sign=reconstruction["residual_sign"])
+        with patch("analise_precisao.load_experiment_plan", return_value=plan), \
+                patch("analise_precisao._json", side_effect=[reconstruction, state, external]):
+            with self.assertRaisesRegex(ValueError, "tolerâncias de estacionariedade"):
+                validate_analysis_inputs(ROOT)
+
     def test_pair_uses_intersection_of_valid_vertices(self):
         frame = pd.DataFrame([
             ("E", "V1", "A", True, 2.), ("E", "V2", "A", True, 100.),

@@ -15,7 +15,7 @@ sys.path.insert(0, str(CODE))
 
 from fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
 from intersecao_fotogrametrica import (
-    build_normal_system, build_rays, compute_jacobian, compute_residuals,
+    DEFAULT_OPTIMALITY_TOLERANCE_PX, build_normal_system, build_rays, compute_jacobian, compute_residuals,
     coordinate_precision, covariance_to_correlation, estimate_covariances,
     gauss_newton, gauss_newton_step, global_variance_test, intersect_point,
     linear_intersection, normalized_residuals, orthogonal_projectors,
@@ -192,6 +192,24 @@ class MultiViewTests(unittest.TestCase):
         self.assertTrue(np.all(np.diff(history["objective"]) <= 0))
         self.assertLess(history["objective"].iloc[-1], history["objective"].iloc[0])
         self.assertTrue(np.isfinite(point).all())
+
+    def test_default_optimality_tolerance_and_explicit_override(self):
+        start = self.truth + np.array([2e-8, 0., 0.])
+        args = (start, self.observations, self.exterior, self.images)
+        point, history, status = gauss_newton(*args, max_iterations=0)
+        explicit, explicit_history, explicit_status = gauss_newton(
+            *args, max_iterations=0, optimality_tolerance_px=DEFAULT_OPTIMALITY_TOLERANCE_PX,
+        )
+        self.assertEqual(status, "converged")
+        self.assertEqual(status, explicit_status)
+        np.testing.assert_array_equal(point, explicit)
+        pd.testing.assert_frame_equal(history, explicit_history)
+
+        _, strict_history, strict_status = gauss_newton(
+            *args, max_iterations=0, optimality_tolerance_px=1e-6,
+        )
+        self.assertGreater(strict_history.loc[0, "optimality_px"], 1e-6)
+        self.assertEqual(strict_status, "max_iterations")
 
     def test_degenerate_adjustment_and_linear_failure(self):
         images = ("A", "B")

@@ -51,6 +51,18 @@ def validate_analysis_inputs(root):
             or params["adjustment"]["sigma_px"] != plan["manifest"]["method"]["sigma_px"]):
         raise ValueError("Versão ou convenções da reconstrução divergentes.")
 
+    external_path = processed / "07b_validation_config.json"
+    external = _json(external_path)
+    conventions = ("projection_mode", "distortion_enabled", "rotation_order", "eop_fixed", "iop_fixed")
+    if (external["execution_status"] != "finished" or not external["products_current"]
+            or external["adjustment"]["sigma_px"] != params["adjustment"]["sigma_px"]
+            or external["residual_sign"] != manifest["residual_sign"]
+            or not external["native_pixels_zero_based"]
+            or any(external[key] != plan["manifest"]["method"][key] for key in conventions)):
+        raise ValueError("A avaliação externa 07B está incompleta ou usa convenções incompatíveis.")
+    if external["adjustment"].get("optimality_tolerance_px") != params["adjustment"]["optimality_tolerance_px"]:
+        raise ValueError("As tolerâncias de estacionariedade da 07B e da 07D divergem.")
+
     hashes = {entry["path"]: entry["sha256"] for entry in params["source_inputs"].values()} | plan["planning_hashes"]
 
     def read(path, expected=None):
@@ -88,15 +100,6 @@ def validate_analysis_inputs(root):
             raise ValueError("A precisão prevista não cobre o inventário 07C.")
     verify_input_hashes(plan)
 
-    external_path = processed / "07b_validation_config.json"
-    external = _json(external_path)
-    conventions = ("projection_mode", "distortion_enabled", "rotation_order", "eop_fixed", "iop_fixed")
-    if (external["execution_status"] != "finished" or not external["products_current"]
-            or external["adjustment"]["sigma_px"] != params["adjustment"]["sigma_px"]
-            or external["residual_sign"] != manifest["residual_sign"]
-            or not external["native_pixels_zero_based"]
-            or any(external[key] != plan["manifest"]["method"][key] for key in conventions)):
-        raise ValueError("A avaliação externa 07B está incompleta ou usa convenções incompatíveis.")
     for item in external["sources"].values():
         path = root / item["path"]
         if file_hash(path) != item["sha256"]:

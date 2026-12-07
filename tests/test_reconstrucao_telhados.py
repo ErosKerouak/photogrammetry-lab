@@ -12,10 +12,11 @@ from shapely import from_wkt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from fotogrametria import ground_to_pixels
+from intersecao_fotogrametrica import DEFAULT_OPTIMALITY_TOLERANCE_PX
 from reconstrucao_telhados import (
     COVARIANCES, FIT_KEY, READY, RUN_OPTIONS, XYZ, assemble_execution,
     build_reference_solutions, build_roof_contour, collect_vertex_observations,
-    execution_parameters, index_observations, intersect_point, process_intersection, read_checkpoint,
+    execution_parameters, identity, index_observations, intersect_point, process_intersection, read_checkpoint,
     run_intersection_batch,
 )
 
@@ -117,7 +118,20 @@ class BatchTests(unittest.TestCase):
             self.assertEqual(resumed["newly_processed"], 1)
             self.assertEqual(resumed["committed"], 2)
             self.assertEqual(run_intersection_batch(plan, checkpoint)["newly_processed"], 0)
-            tables = read_checkpoint(checkpoint, execution_parameters(plan))
+            parameters = execution_parameters(plan)
+            tables = read_checkpoint(checkpoint, parameters)
+            self.assertEqual(parameters["adjustment"]["optimality_tolerance_px"], DEFAULT_OPTIMALITY_TOLERANCE_PX)
+            defaulted = RUN_OPTIONS.copy()
+            defaulted.pop("optimality_tolerance_px")
+            self.assertEqual(execution_parameters(plan, defaulted), parameters)
+            self.assertEqual(run_intersection_batch(plan, checkpoint, options=defaulted)["newly_processed"], 0)
+            strict = RUN_OPTIONS | {"optimality_tolerance_px": 1e-6}
+            self.assertNotEqual(identity(execution_parameters(plan, strict)), identity(parameters))
+            with self.assertRaisesRegex(ValueError, "Checkpoint incompatível"):
+                run_intersection_batch(plan, checkpoint, options=strict)
+            with patch("reconstrucao_telhados.intersect_point", wraps=intersect_point) as engine:
+                run_intersection_batch(plan, Path(tmp) / "strict.sqlite3", options=strict, keys=[good])
+            self.assertEqual(engine.call_args.kwargs["optimality_tolerance_px"], strict["optimality_tolerance_px"])
             with self.assertRaisesRegex(ValueError, "Checkpoint incompatível"):
                 run_intersection_batch(plan, checkpoint, options=RUN_OPTIONS | {"max_iterations": 10})
             altered = plan | {"manifest": {"plan_version": "test", "inputs": {"confirmed": {"sha256": "different"}}}}

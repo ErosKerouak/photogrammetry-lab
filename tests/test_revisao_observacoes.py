@@ -262,11 +262,20 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(len(self.session.state()["events"]),3)
 
     def test_simulation_only_touches_memory(self):
+        # Simula a troca no instantâneo temporário da sessão.
+        plan = self.session.plan_before()
+        keys = [("E03","V03","I_574"),("E03","V04","I_574")]
+        pixels = ["col_obs","row_obs"]
+        plan.loc[keys,pixels] = plan.loc[keys,pixels].to_numpy()[::-1]
+        snapshot = self.session.directory/"source"/CHANGE_FILES[2]
+        save_table(plan.reset_index(), snapshot)
+        snapshot_hash = file_hash(snapshot)
         self.session.propose("swap","swap","Teste","Revisão",visual_confirmed=True)
         selection=rounds._selection(self.root)
         result=simulate_observation_change(self.session,"swap",selection.eop,RUN_OPTIONS)
         self.assertEqual(len(result),2)
         self.assertTrue((result.simulated_rmse_2d_px < result.before_rmse_2d_px).all())
+        self.assertEqual(file_hash(snapshot),snapshot_hash)
         self.assertEqual(self.hashes,{str(p):file_hash(self.root/p) for p in CHANGE_FILES})
 
     def test_comparison_and_preserved_snapshots(self):

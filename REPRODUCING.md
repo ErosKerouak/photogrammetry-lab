@@ -61,6 +61,18 @@ Once in JupyterLab, open each notebook in turn and run them from top to bottom.
 > Some notebooks might take several minutes to run, depending on the resources
 > of your system.
 
+For the intersection and review workflow, run 07A (intersection and adjustment),
+07B (validation), 07C (experimental configurations), 07D (roof reconstruction),
+07E (precision analysis), then 07F (observation review). The review interface in
+07F requires the researcher's visual inspection and decisions.
+
+The stationarity limit comes from `DEFAULT_OPTIMALITY_TOLERANCE_PX` in
+`code/intersecao_fotogrametrica.py`. After changing it, regenerate the 07C
+planning manifest because it records the intersection module's hash. The 07D
+checkpoint name includes the effective adjustment options. A different
+tolerance creates a new checkpoint, and archived review rounds retain their
+original configurations.
+
 ## Generating the preprint PDF
 
 The `paper` folder provides all of the LaTeX sources used to generate the paper

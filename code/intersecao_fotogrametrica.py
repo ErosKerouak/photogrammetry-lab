@@ -31,6 +31,7 @@ PROJECTION_MODE = "direct"
 APPLY_DISTORTION = True
 DEFAULT_SIGMA_PX = 0.5
 DEFAULT_DIFFERENCE_STEP_M = 1e-3
+DEFAULT_OPTIMALITY_TOLERANCE_PX = 1e-5
 UNIT_RAY_TOLERANCE = 1e-12
 # Different limits for the linear normal matrix and the weighted image Jacobian.
 MAX_NORMAL_CONDITION_NUMBER = float(1.0 / np.sqrt(np.finfo(float).eps))
@@ -660,8 +661,9 @@ def gauss_newton(point_start: ArrayLike, observations: ArrayLike, exterior: pd.D
                  photographs: Sequence[str], *, sigma_px: float = DEFAULT_SIGMA_PX,
                  finite_difference_step_m: float = DEFAULT_DIFFERENCE_STEP_M,
                  parameter_tolerance_m: float = 1e-6, objective_relative_tolerance: float = 1e-10,
-                 optimality_tolerance_px: float = 1e-6, max_iterations: int = 30,
-                 max_backtracks: int = 12, condition_limit: float = MAX_JACOBIAN_CONDITION_NUMBER):
+                 optimality_tolerance_px: float = DEFAULT_OPTIMALITY_TOLERANCE_PX,
+                 max_iterations: int = 30, max_backtracks: int = 12,
+                 condition_limit: float = MAX_JACOBIAN_CONDITION_NUMBER):
     """Ajusta XYZ por Gauss–Newton com busca linear e câmeras fixas.
 
     Parameters
@@ -683,7 +685,8 @@ def gauss_newton(point_start: ArrayLike, observations: ArrayLike, exterior: pd.D
     objective_relative_tolerance : float, optional
         Tolerância adimensional para a alteração do objetivo do passo integral.
     optimality_tolerance_px : float, optional
-        Tolerância para a estacionariedade escalada em px.
+        Limite para a norma do gradiente escalada em px. O padrão é
+        DEFAULT_OPTIMALITY_TOLERANCE_PX.
     max_iterations, max_backtracks : int, optional
         Limites de atualizações aceitas e reduções por tentativa.
     condition_limit : float, optional
@@ -1044,7 +1047,8 @@ def intersect_point(exterior: pd.DataFrame, photographs: Sequence[str], observed
         Limite da matriz normal geométrica, distinto de condition_limit.
     **adjustment_options
         Opções nomeadas de gauss_newton, como sigma_px,
-        finite_difference_step_m, max_iterations e condition_limit.
+        finite_difference_step_m, optimality_tolerance_px, max_iterations
+        e condition_limit.
 
     Returns
     -------

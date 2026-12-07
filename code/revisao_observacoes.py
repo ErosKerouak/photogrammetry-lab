@@ -355,8 +355,10 @@ def numerical_failures(inputs, thresholds):
     failed = failed.merge(history.rename(columns={c:"last_"+c for c in fields if c not in FIT_KEY}),
                           on=FIT_KEY, how="left", validate="one_to_one")
     limits = inputs["reconstruction"]["parameters"]["adjustment"]
+    optimality_tolerance_px = limits["optimality_tolerance_px"]
+    failed["optimality_tolerance_px"] = optimality_tolerance_px
     near = (failed.last_next_proposal_norm_m.le(10 * limits["parameter_tolerance_m"])
-            | failed.last_optimality_px.le(10 * limits["optimality_tolerance_px"]))
+            | failed.last_optimality_px.le(10 * optimality_tolerance_px))
     failed["diagnostic"] = np.select([
         failed.execution_status.eq("invalid_final_geometry"),
         failed.last_jacobian_condition.gt(limits["condition_limit"]),
