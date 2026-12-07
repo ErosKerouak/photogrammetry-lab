@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -10,9 +9,8 @@ import numpy as np
 import pandas as pd
 from numpy.testing import assert_allclose, assert_array_equal
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 
-from camera_colmap import (
+from photogrammetry_lab.camera_colmap import (
     MIN_DEPTH_M,
     PHOTOGRAMMETRIC_TO_COLMAP,
     ColmapPose,
@@ -31,8 +29,8 @@ from camera_colmap import (
     quaternion_wxyz,
     quaternion_xyzw,
 )
-from fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
-from sfm_environment import CondaSettings, run_pycolmap
+from photogrammetry_lab.fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
+from photogrammetry_lab.sfm_environment import CondaSettings, run_pycolmap
 
 ROTATION_TOL = 1e-12
 CENTRE_TOL_M = 1e-9

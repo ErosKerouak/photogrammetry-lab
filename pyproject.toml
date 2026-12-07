@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photogrammetry-lab"
+version = "0.1.0"
+description = "Photogrammetric geometry and experiments for CGEO7004 at UFPR"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["code"]
+include = ["photogrammetry_lab"]
+namespaces = false

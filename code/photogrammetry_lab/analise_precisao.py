@@ -5,7 +5,8 @@ import json
 import numpy as np
 import pandas as pd
 
-from reconstrucao_telhados import (
+from .paths import module_path
+from .reconstrucao_telhados import (
     COVARIANCES, FIT_KEY, KEY, SIGMAS, STAGE, VERTEX_KEY, XYZ, file_hash,
     identity, labels, load_experiment_plan, require_keys, verify_input_hashes,
 )
@@ -46,7 +47,7 @@ def validate_analysis_inputs(root):
             or params["source_inputs"] != plan["manifest"]["inputs"]
             or state["expected"] != state["committed"]):
         raise ValueError("Publicação 07D incompleta ou incompatível com o planejamento atual.")
-    if (file_hash(root / "code/reconstrucao_telhados.py") != params["reconstruction_module_sha256"]
+    if (file_hash(root / module_path("reconstrucao_telhados")) != params["reconstruction_module_sha256"]
             or manifest["residual_sign"] != "observed minus reprojected"
             or params["adjustment"]["sigma_px"] != plan["manifest"]["method"]["sigma_px"]):
         raise ValueError("Versão ou convenções da reconstrução divergentes.")
@@ -121,7 +122,14 @@ def validate_analysis_inputs(root):
     require_keys(tables["external_residuals"], ["point_id", "image"], "resíduos 07B")
     for path in (manifest_path, state_path, external_path):
         hashes[path.relative_to(root).as_posix()] = file_hash(path)
-    hashes["code/reconstrucao_telhados.py"] = params["reconstruction_module_sha256"]
+    hashes[module_path("reconstrucao_telhados")] = params["reconstruction_module_sha256"]
+    for relative, expected in manifest.get("publication_module_hashes", {}).items():
+        if file_hash(root / relative) != expected:
+            raise ValueError(f"Módulo de publicação da 07D divergente: {relative}.")
+        hashes[relative] = expected
+    for module in ("plotting", "latex_utils", "build_variables_tex"):
+        relative = module_path(module)
+        hashes[relative] = file_hash(root / relative)
     validate_associations(plan, tables)
     return plan, manifest, external, tables, hashes
 
@@ -421,3 +429,43 @@ def compare_roofs(contours, edges, full, pairs):
         segment["delta_edge_length_3d_m"] = segment.edge_length_3d_m_after-segment.edge_length_3d_m_before
         segments.append(segment.assign(reference=strategy,before=a,after=b))
     return pd.concat(outlines,ignore_index=True),pd.concat(segments,ignore_index=True)
+
+
+def comparison_row(
+    label, kind, ref_count, res_count, rmse, sigma, emp, *, buildings, configs, range_k
+):
+    """Package matched intersection and reprojection statistics for publication."""
+    return dict(
+        sample=label,
+        reference=kind,
+        n_vertices=ref_count,
+        n_buildings=buildings,
+        n_configurations=configs,
+        n_intersections=ref_count,
+        n_residuals=res_count,
+        minimum_rays=range_k[0],
+        maximum_rays=range_k[1],
+        aggregation="pooled_residual_rmse_and_median_formal_sigma",
+        rmse_2d_px=rmse,
+        median_prior_sigma_z_m=sigma,
+        pooled_empirical_sigma_px=emp,
+    )
+
+
+def stochastic_macros(prefix, rows, measurements, *, write_metric):
+    """Write the pooled stochastic statistics for one analysis sample."""
+    total = int(rows.tests.sum())
+    if not total:
+        return
+    rejected = int((rows.rejected_low + rows.rejected_high).sum())
+    for key, value in dict(
+        tests=total,
+        rejected_percent=100 * rejected / total,
+        not_rejected_percent=100 * (total - rejected) / total,
+        median_variance_factor=measurements.variance_factor.median(),
+        median_empirical_sigma_px=measurements.empirical_sigma_px.median(),
+        reprojection_rmse_px=np.sqrt(
+            measurements.ssr_px2.sum() / measurements.n_images.sum()
+        ),
+    ).items():
+        write_metric(f"{prefix}_{key}", value)

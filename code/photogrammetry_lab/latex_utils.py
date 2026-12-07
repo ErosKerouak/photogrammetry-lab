@@ -97,7 +97,7 @@ def save_variable_as_tex(
     if rebuild:
         # Reutiliza o script de consolidação fornecido pelo projeto.
         try:
-            from build_variables_tex import build_variables_tex
+            from .build_variables_tex import build_variables_tex
         except ImportError as erro:
             raise ImportError(
                 "Não foi possível importar build_variables_tex. "
@@ -112,3 +112,51 @@ def save_variable_as_tex(
         )
         build_variables_tex(variables_dir=output.parent, output_file=consolidado)
 
+
+
+def scientific_tex(value, decimals=7, *, zero_as_integer=True):
+    """Format a finite scalar in LaTeX scientific notation."""
+    if not math.isfinite(value):
+        raise ValueError("Valor não finito.")
+    if value == 0 and zero_as_integer:
+        return r"\ensuremath{0}"
+    mantissa, exponent = f"{value:.{decimals}e}".split("e")
+    return rf"\ensuremath{{{mantissa}\times10^{{{int(exponent)}}}}}"
+
+
+def export_check_point_macro(directory, suffix, value, precision=4, scientific=False):
+    """Write a check-point validation macro with its original formatting."""
+    import numpy as np
+    import pandas as pd
+
+    if not pd.notna(value):
+        return
+    if scientific:
+        value = scientific_tex(value, decimals=3, zero_as_integer=False)
+    elif isinstance(value, str):
+        value = value.translate(str.maketrans({
+            "_": r"\_", "%": r"\%", "&": r"\&", "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}",
+            "\\": r"\textbackslash{}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+        }))
+    elif precision == 3 and isinstance(value, (float, np.floating)):
+        value = f"{value:,.3f}".replace(",", "{,}")
+    name = f"check_point_validation_{suffix}"
+    save_variable_as_tex(name, value, directory / f"07b_{name}.tex",
+                         precision=precision, rebuild=False)
+
+
+def write_analysis_metric(name, value, ndigits=5, *, staging, variables, macro_paths):
+    """Write a finite stage 07E metric and record its relative path."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    import numpy as np
+    import pandas as pd
+
+    if pd.isna(value) or not np.isfinite(value):
+        return
+    name = "analysis_" + name
+    path = variables / f"07e_{name}.tex"
+    with redirect_stdout(StringIO()):
+        save_variable_as_tex(name, value, staging / path, precision=ndigits, rebuild=False)
+    macro_paths.append(path)

@@ -4,27 +4,25 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json
-import sys
 import unittest
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/"code"))
-from dados_selecao import KEY, load_vertices, save_json, save_table
-from fotogrametria import ground_to_pixels
-from reconstrucao_telhados import FIT_KEY, RUN_OPTIONS, XYZ, file_hash, process_intersection, require_keys
-from revisao_observacoes import (
+from photogrammetry_lab.dados_selecao import KEY, load_vertices, save_json, save_table
+from photogrammetry_lab.fotogrametria import ground_to_pixels
+from photogrammetry_lab.reconstrucao_telhados import FIT_KEY, RUN_OPTIONS, XYZ, file_hash, process_intersection, require_keys
+from photogrammetry_lab.revisao_observacoes import (
     CHANGE_FILES, MANIFEST_E, OBS_FILE, REVIEW_DATA, ReviewThresholds, StaleReviewError,
     checked_hashes, compute_predictions, detect_vertex_swaps, propagate_prediction_covariance,
     validate_review_inputs,
 )
-from rodadas_revisao import (
+from photogrammetry_lab.rodadas_revisao import (
     ReviewSession, _equivalent_fits, apply_review_changes, compare_review_rounds,
     recover_transactions, simulate_observation_change,
 )
-import rodadas_revisao as rounds
+from photogrammetry_lab import rodadas_revisao as rounds
 
 
 class PredictionTests(unittest.TestCase):
@@ -67,7 +65,7 @@ class PredictionTests(unittest.TestCase):
 
     def test_subsets_and_independent_prediction(self):
         data, actual = self.fixture((19.,-32.))
-        with patch("intersecao_fotogrametrica.intersect_point",side_effect=AssertionError("Novo ajustamento")):
+        with patch("photogrammetry_lab.intersecao_fotogrametrica.intersect_point",side_effect=AssertionError("Novo ajustamento")):
             held,pending = compute_predictions(data)
         self.assertTrue(pending.empty)
         target = held.loc[held.image.eq("D")].iloc[0]

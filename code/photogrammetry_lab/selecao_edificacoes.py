@@ -24,15 +24,16 @@ from matplotlib.colors import ListedColormap
 from shapely import wkt
 from shapely.geometry import Point
 
-from fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, load_eop, orientation, pixel_rays, plane_intersection
-from dados_selecao import (
+from .fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, load_eop, orientation, pixel_rays, plane_intersection
+from .dados_selecao import (
     CONFIRMED, KEY, PLAN_COLUMNS, SUGGESTION_COLUMNS, VERTEX_COLUMNS, ReviewLog,
     archive_legacy, contour_error, load_vertices, proposal_signature, read_csv, save_json,
     save_table as _save_table, sensor_point,
 )
-from prontidao_intersecao import SIGMA_OBSERVACAO_PX, ray_diagnostics
-from latex_utils import save_variable_as_tex
-from build_variables_tex import build_variables_tex
+from .prontidao_intersecao import SIGMA_OBSERVACAO_PX, ray_diagnostics
+from .latex_utils import save_variable_as_tex
+from .build_variables_tex import build_variables_tex
+from .paths import find_repository_root
 
 CANDIDATE_COLUMNS = ["building_id", "ref_image", "col_ref_px", "row_ref_px", "z_assumido_m", "x_aprox_m", "y_aprox_m", "inside_triagem", "observacoes"]
 VISIBILITY_COLUMNS = ["building_id", "image", "status", "observacoes"]
@@ -40,14 +41,6 @@ SUMMARY_COLUMNS = ["building_id", "inside_triagem", "vertex_count", "verified_im
 VALID_STATUSES = ("pendente", "sim", "duvida", "nao")
 _ACTIVE_SESSION = None
 VIEW_COLORS = {"pendente": "#7a8492", "sim": "#0b8b67", "duvida": "#cf9224", "nao": "#c84b48"}
-
-
-def find_repository_root(start=None):
-    p = (Path.cwd() if start is None else Path(start)).resolve()
-    for folder in (p, *p.parents):
-        if all((folder / sub).is_dir() for sub in ("code", "data", "paper")):
-            return folder
-    raise FileNotFoundError("Não encontrei a raiz: esperados code/, data/ e paper/.")
 
 
 def _combine(old, new):
@@ -671,7 +664,7 @@ class SelecaoEdificacoes:
         return self.open_visibility_workflow([str(building_id)], radius=radius)
 
     def open_vertices_workflow(self, ids=None, radius=None):
-        from interface_contornos import ContourEditor
+        from .interface_contornos import ContourEditor
 
         self.close_session()
         editor = ContourEditor(self, ids, radius)
@@ -1256,7 +1249,7 @@ class SequentialMatchReviewer:
                     position=self.index + 1, photos=len(self.slots))
 
     def show(self):
-        from interface_contornos import widget_figure
+        from .interface_contornos import widget_figure
         from IPython.display import display
         import ipywidgets as widgets
 
@@ -1357,7 +1350,7 @@ class SequentialMatchReviewer:
             self._rendering = False
 
     def _draw_current(self, plan, proposals):
-        from interface_contornos import plot_vertices
+        from .interface_contornos import plot_vertices
 
         s = self.selection
         bid, image = self.slot

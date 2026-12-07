@@ -9,40 +9,29 @@ git clone https://github.com/compgeolab/NAME_OF_THIS_REPOSITORY
 
 or downloading a zip archive from the provided DOI in the `README.md`.
 
-All source code used to generate the results and figures in the paper are in
-the `code` folder. There you can find the [Jupyter](https://jupyter.org/)
-notebooks and `.py` modules that perform the calculations and generate the
-figures and results presented in the paper.
+The scientific notebooks are in `code/` and import the corresponding
+algorithms, callbacks and publication routines from `code/photogrammetry_lab/`.
+Automated tests are in `tests/`. The [code guide](code/README.md) explains
+where to put new routines.
 
 The LaTeX sources for the manuscript text and figures are in `paper`.
 
 ## Setting up your environment
 
-You'll need a working Python 3 environment with all the standard
-scientific packages installed (numpy, pandas, scipy, matplotlib, etc).
-The easiest (and recommended) way to get this is to download and install the
-[Mambaforge Python distribution](https://github.com/conda-forge/miniforge#mambaforge).
-This will give you access to a Python 3 environment and the excellent `mamba`
-package manager (a drop-in replacement for `conda`).
+Conda manages the scientific dependencies listed in `environment.yml`. From
+the repository root, create the environment if needed and install the local
+distribution in editable mode.
 
-Besides the standard scientific packages, you'll also need to install some
-extra libraries which are specified in the `environment.yml` file.
-**Instead of manually installing them**, they can all be automatically
-installed at the exact version we used for this paper with a conda environment:
+```bash
+conda env create -f environment.yml
+conda activate photogrammetry
+python -m pip install -e . --no-deps
+```
 
-1. Install the [conda-lock](https://github.com/conda/conda-lock) package:
-   ```
-   conda install conda-lock
-   ```
-1. Inside the cloned repository (or an unzipped version), create a new virtual
-   environment that replicates the one we used from the `conda-lock.yml` file:
-   ```
-   conda-lock install --name NAME_OF_THE_ENVIRONMENT_HERE conda-lock.yml
-   ```
-1. Activate the new environment by running:
-   ```
-   conda activate NAME_OF_THE_ENVIRONMENT_HERE
-   ```
+The distribution is named `photogrammetry-lab` and its import name is
+`photogrammetry_lab`. The editable installation keeps imports available in
+tests and notebooks launched from subdirectories. The PyCOLMAP and OpenMVS
+environments are created separately below.
 
 ## Generating the results from the paper
 
@@ -50,13 +39,18 @@ All results and their associated figures are created by the notebooks in the
 `code` folder. To fully reproduce them, run each notebook from top to bottom
 following the numerical order of notebook file names.
 
-With the environment activated, start a JupyterLab server by running:
+In VS Code, select the Python interpreter from the `photogrammetry` Conda
+environment as the notebook kernel. From that environment, you can also start
+JupyterLab.
 
 ```
 jupyter lab
 ```
 
 Once in JupyterLab, open each notebook in turn and run them from top to bottom.
+The notebooks locate `data/` and `paper/` by walking up from the kernel's
+working directory. Start the kernel at the repository root, in `code/`, or
+in another project subdirectory.
 
 > Some notebooks might take several minutes to run, depending on the resources
 > of your system.
@@ -67,19 +61,42 @@ For the intersection and review workflow, run 07A (intersection and adjustment),
 07F requires the researcher's visual inspection and decisions.
 
 The stationarity limit comes from `DEFAULT_OPTIMALITY_TOLERANCE_PX` in
-`code/intersecao_fotogrametrica.py`. After changing it, regenerate the 07C
+`code/photogrammetry_lab/intersecao_fotogrametrica.py`. After changing it, regenerate the 07C
 planning manifest because it records the intersection module's hash. The 07D
 checkpoint name includes the effective adjustment options. A different
 tolerance creates a new checkpoint, and archived review rounds retain their
 original configurations.
+
+### Tests and historical results
+
+Run the [test suite](tests/README.md) from the repository root with
+`python -m unittest discover -s tests`. The suite checks the active notebooks
+with `nbformat` and the IPython input transformer before inspecting their AST.
+
+Existing 07C–07F and 08A–08B manifests retain the paths and SHA-256 digests
+recorded at publication. The package migration changes those code inputs.
+The currentness checks require a new publication where the recorded paths
+or digests diverge. Historical round comparisons still use the recorded
+digests. Existing 07D checkpoints retain their original IDs and remain tied
+to the matching source and plan.
+
+To publish with the new layout, run 07A and 07B, regenerate 07C, then run
+07D, 07E and 07F in that order. Regenerated 07B sources and the new 07D
+publication are both inputs of 07E. Run 08A independently and run 08B after
+the new 07C plan is published. Use the matching repository revision when
+reproducing a historical publication. Executing a notebook may replace its
+published products. Preserve any versions you need to keep before a new run.
+
+The ChatGPT source exporter reads the package tree and the active
+notebooks. Preview the selection with
+`python tools/export_chatgpt_sources.py --only code docs --dry-run`.
 
 ### Stage 08 computational audit and camera geometry
 
 Use the `photogrammetry` kernel for [08A](code/08a-ambiente_computacional.ipynb)
 and [08B](code/08b-modelo_camera_colmap.ipynb). The
 [stage 08 index](code/08-sfm.ipynb) lists the planned continuation. Create the
-main environment with `conda env create -f environment.yml` if needed. Create
-the two auxiliary environments separately.
+two auxiliary environments separately.
 
 ```bash
 conda env create -f envs/colmap.yml
@@ -105,7 +122,9 @@ looks for Conda through `CONDA_EXE` and then `PATH`.
 Run 08B with the original POE file in `data/raw/` and the current published
 07C plan and its inputs. The numerical checks require only the photograph
 names and open no original JPEGs. Python passes JSON requests to PyCOLMAP
-using `conda run -n colmap-test`, then reads its structured responses. The
+using `conda run -n colmap-test`, then reads its structured responses.
+The worker `code/photogrammetry_lab/pycolmap_probe.py` runs as a script and
+loads its dependencies from that auxiliary environment. The
 OpenMVS probe uses temporary synthetic images with matched 2D–3D tracks.
 Missing external environments are recorded as checks not run. Both notebooks
 leave installation to the shell commands above.

@@ -52,7 +52,7 @@ clean-outputs: clean
 		paper/variables/[0-9][0-9]_*.tex paper/variables.tex paper/variables_all.tex
 
 format:
-	black code/
+	black code/photogrammetry_lab
 
 # The lock file specifies all packages installed at their exact versions. This
 # can be used to completely replicate the environment on another computer. See

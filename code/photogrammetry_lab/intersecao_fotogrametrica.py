@@ -24,7 +24,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 import pandas as pd
 
-from fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
+from .fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
 
 
 PROJECTION_MODE = "direct"
@@ -1142,3 +1142,11 @@ def intersect_point(exterior: pd.DataFrame, photographs: Sequence[str], observed
     result["ray_diagnostics"]["adjusted"] = ray_distances(point, centers, directions, rotations)
     return result
 
+
+
+def weighted_image_residuals(point, *, observations, exterior, photographs, sigma_px):
+    """Return weighted image residuals for the independent SciPy check."""
+    residuals, _ = evaluate_adjustment(
+        point, observations, exterior, photographs, sigma_px
+    )
+    return residuals / sigma_px

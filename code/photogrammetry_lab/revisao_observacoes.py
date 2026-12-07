@@ -7,11 +7,12 @@ import json
 import numpy as np
 import pandas as pd
 
-from analise_precisao import validate_analysis_inputs
-from dados_selecao import KEY
-from fotogrametria import ground_to_pixels
-from intersecao_fotogrametrica import compute_jacobian
-from reconstrucao_telhados import FIT_KEY, PIXELS, SIGMAS, STAGE, VERTEX_KEY, XYZ, file_hash, identity, require_keys
+from .paths import module_path
+from .analise_precisao import validate_analysis_inputs
+from .dados_selecao import KEY
+from .fotogrametria import ground_to_pixels
+from .intersecao_fotogrametrica import compute_jacobian
+from .reconstrucao_telhados import FIT_KEY, PIXELS, SIGMAS, STAGE, VERTEX_KEY, XYZ, file_hash, identity, require_keys
 
 REVIEW_STAGE = "07_revisao_observacoes"
 REVIEW_DATA = Path("data/processed") / REVIEW_STAGE
@@ -64,7 +65,7 @@ def validate_review_inputs(root):
         diffs = checked_hashes(root, report["input_hashes"])
         if diffs:
             raise StaleReviewError("Aguardando reprocessamento. Entradas alteradas: " + ", ".join(diffs))
-        code_hash = file_hash(root / "code/analise_precisao.py")
+        code_hash = file_hash(root / module_path("analise_precisao"))
         if (report["analysis_code_sha256"] != code_hash
                 or source_hash(root, report["notebook"]) != report["notebook_source_sha256"]
                 or report["analysis_id"] != identity(dict(reconstruction=report["reconstruction_execution_id"],
@@ -425,7 +426,7 @@ def build_review_diagnostics(inputs, thresholds=None):
 def compare_failed_solver(inputs, key):
     """Compara localmente uma falha oficial com SciPy, mantendo observações, pesos e projeção."""
     from scipy.optimize import least_squares
-    from intersecao_fotogrametrica import predict_observations
+    from .intersecao_fotogrametrica import predict_observations
 
     fits = inputs["tables"]["solutions"]
     record = fits.set_index(FIT_KEY).loc[key]

@@ -6,8 +6,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from shapely.geometry import LineString
 
-from dados_selecao import contour_error, save_json
-from selecao_edificacoes import _valid_click
+from .dados_selecao import contour_error, save_json
+from .selecao_edificacoes import _valid_click
 
 
 def widget_figure(columns=1):

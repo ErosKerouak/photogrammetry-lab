@@ -14,9 +14,10 @@ import pandas as pd
 from shapely import to_wkt
 from shapely.geometry import LineString, MultiLineString, Polygon
 
-from dados_selecao import CONFIRMED, KEY, PLAN_COLUMNS, VERTEX_COLUMNS, load_vertices, read_csv, sensor_point
-from fotogrametria import IMAGE_IDS, load_eop
-from intersecao_fotogrametrica import (
+from .paths import module_path
+from .dados_selecao import CONFIRMED, KEY, PLAN_COLUMNS, VERTEX_COLUMNS, load_vertices, read_csv, save_json, sensor_point
+from .fotogrametria import IMAGE_IDS, load_eop
+from .intersecao_fotogrametrica import (
     APPLY_DISTORTION,
     DEFAULT_DIFFERENCE_STEP_M,
     DEFAULT_OPTIMALITY_TOLERANCE_PX,
@@ -136,10 +137,11 @@ def _validate_manifest(root, manifest):
         "measurement_plan": "data/processed/06_selecao_edificacoes/plano_medicoes_vertices.csv",
         "buildings": "data/processed/06_selecao_edificacoes/edificacoes_candidatas.csv",
         "approved": "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv",
-        "intersecao_fotogrametrica": "code/intersecao_fotogrametrica.py",
-        "fotogrametria": "code/fotogrametria.py",
-        "dados_selecao": "code/dados_selecao.py",
-        "prontidao_intersecao": "code/prontidao_intersecao.py",
+        "intersecao_fotogrametrica": module_path("intersecao_fotogrametrica"),
+        "fotogrametria": module_path("fotogrametria"),
+        "dados_selecao": module_path("dados_selecao"),
+        "prontidao_intersecao": module_path("prontidao_intersecao"),
+        "configuracoes_experimentais": module_path("configuracoes_experimentais"),
     }
     for role, path in expected.items():
         if manifest["inputs"].get(role, {}).get("path") != path:
@@ -868,4 +870,54 @@ def build_reference_solutions(references, execution, covariance):
     table["reference_status"] = table.execution_status.fillna("insufficient_rays")
     return table.drop(columns=["valid_solution", "execution_status"]).sort_values(
         ["building_id", "vertex_order"], ignore_index=True,
+    )
+
+
+def mark_execution(state_path, metadata, status, committed, current=False, **details):
+    """Publish the state of a 07D execution or checkpoint."""
+    save_json(
+        dict(
+            execution_status=status,
+            products_current=current,
+            committed=committed,
+            **metadata,
+            **details,
+        ),
+        state_path,
+    )
+
+
+def on_progress(committed, expected, *, state_path, metadata, progress_display):
+    """Update the checkpoint progress record and the notebook display."""
+    from IPython.display import Markdown
+
+    mark_execution(state_path, metadata, "processing", committed)
+    progress_display.update(
+        Markdown(f"**Lote 07D** · {committed:,} / {expected:,} chaves no checkpoint.")
+    )
+
+
+def operation_counts(data):
+    """Summarize planned, executed and valid intersections."""
+    planned = len(data)
+    executed = int(data.executed.sum())
+    converged = int(data.converged.sum())
+    valid = int(data.valid_solution.sum())
+    return dict(
+        configuration_count=data.configuration_id.nunique(),
+        planned_intersections=planned,
+        available_intersections=int(data.complete_availability.sum()),
+        eligible_intersections=int(data.planning_status.eq(READY).sum()),
+        missing_observation_intersections=int(data.planning_status.eq(MISSING).sum()),
+        geometry_blocked_intersections=int(
+            (data.complete_availability & data.planning_status.ne(READY)).sum()
+        ),
+        executed_intersections=executed,
+        converged_intersections=converged,
+        valid_intersections=valid,
+        failed_intersections=int((data.executed & ~data.valid_solution).sum()),
+        convergence_rate=converged / executed if executed else np.nan,
+        valid_solution_rate=valid / planned if planned else np.nan,
+        fit_elapsed_s=data.loc[data.executed, "elapsed_s"].sum(),
+        mean_elapsed_s=data.loc[data.executed, "elapsed_s"].mean(),
     )

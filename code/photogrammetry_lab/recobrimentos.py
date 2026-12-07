@@ -26,9 +26,10 @@ from shapely import contains_xy
 from shapely.geometry import Point, Polygon, MultiPolygon
 from shapely.ops import unary_union
 
-from fotogrametria import IMAGE_IDS, CHECK_POINTS, footprint, ground_to_pixels, load_eop
-from latex_utils import save_variable_as_tex
-from build_variables_tex import build_variables_tex
+from .fotogrametria import IMAGE_IDS, CHECK_POINTS, footprint, ground_to_pixels, load_eop
+from .latex_utils import save_variable_as_tex
+from .build_variables_tex import build_variables_tex
+from .paths import find_repository_root as repository_root
 
 
 @dataclass(frozen=True)
@@ -93,16 +94,6 @@ class CoverageResult:
     @property
     def triage_area_m2(self) -> float:
         return float(self.triage.area)
-
-
-def repository_root(start: str | Path | None = None) -> Path:
-    """Busca raiz com code/, data/, paper/ a partir de cwd ou caminho dado."""
-    start = Path.cwd() if start is None else Path(start)
-    start = start.resolve()
-    for parent in (start, *start.parents):
-        if all((parent / dirname).is_dir() for dirname in ("code", "data", "paper")):
-            return parent
-    raise FileNotFoundError("Raiz não encontrada: diretórios code/, data/, paper/ ausentes.")
 
 
 def _common(polygons):

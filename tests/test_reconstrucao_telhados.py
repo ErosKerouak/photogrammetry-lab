@@ -2,7 +2,6 @@
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import sys
 import unittest
 from unittest.mock import patch
 
@@ -10,10 +9,9 @@ import numpy as np
 import pandas as pd
 from shapely import from_wkt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
-from fotogrametria import ground_to_pixels
-from intersecao_fotogrametrica import DEFAULT_OPTIMALITY_TOLERANCE_PX
-from reconstrucao_telhados import (
+from photogrammetry_lab.fotogrametria import ground_to_pixels
+from photogrammetry_lab.intersecao_fotogrametrica import DEFAULT_OPTIMALITY_TOLERANCE_PX
+from photogrammetry_lab.reconstrucao_telhados import (
     COVARIANCES, FIT_KEY, READY, RUN_OPTIONS, XYZ, assemble_execution,
     build_reference_solutions, build_roof_contour, collect_vertex_observations,
     execution_parameters, identity, index_observations, intersect_point, process_intersection, read_checkpoint,
@@ -89,7 +87,7 @@ class BatchTests(unittest.TestCase):
         self.assertIsNone(collect_vertex_observations(original, key, ("A", "D")))
         with self.assertRaisesRegex(ValueError, "duplicadas"):
             collect_vertex_observations(original, key, ("A", "A"))
-        with patch("reconstrucao_telhados.intersect_point", wraps=intersect_point) as engine:
+        with patch("photogrammetry_lab.reconstrucao_telhados.intersect_point", wraps=intersect_point) as engine:
             result = process_intersection(self.eop, photos, values)
             args, kwargs = engine.call_args
         self.assertEqual(len(args), 3)
@@ -129,7 +127,7 @@ class BatchTests(unittest.TestCase):
             self.assertNotEqual(identity(execution_parameters(plan, strict)), identity(parameters))
             with self.assertRaisesRegex(ValueError, "Checkpoint incompatível"):
                 run_intersection_batch(plan, checkpoint, options=strict)
-            with patch("reconstrucao_telhados.intersect_point", wraps=intersect_point) as engine:
+            with patch("photogrammetry_lab.reconstrucao_telhados.intersect_point", wraps=intersect_point) as engine:
                 run_intersection_batch(plan, Path(tmp) / "strict.sqlite3", options=strict, keys=[good])
             self.assertEqual(engine.call_args.kwargs["optimality_tolerance_px"], strict["optimality_tolerance_px"])
             with self.assertRaisesRegex(ValueError, "Checkpoint incompatível"):

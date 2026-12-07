@@ -399,3 +399,13 @@ def audit_openmvs(
             re.search(r"only PINHOLE", interface, re.IGNORECASE)
         ),
     }, help_texts
+
+
+def run_interface_colmap(workspace, args, *, settings):
+    """Run the OpenMVS converter on an isolated working directory."""
+    return conda_command(
+        settings,
+        ["InterfaceCOLMAP", "--max-threads", "1", *args],
+        cwd=workspace,
+        environment=settings.openmvs,
+    )

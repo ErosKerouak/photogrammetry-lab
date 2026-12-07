@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.spatial.transform import Rotation
 
-from fotogrametria import (
+from .fotogrametria import (
     CAM,
     Camera,
     distort_mm,

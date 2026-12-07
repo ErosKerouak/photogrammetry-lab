@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext, redirect_stdout
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from datetime import datetime
 from hashlib import sha256
@@ -20,10 +21,12 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 
-from fotogrametria import CAM, CHECK_POINTS, IMAGE_IDS, load_eop, ground_to_pixels
-from medicao_pontos import load_observations
-from latex_utils import save_variable_as_tex
-from build_variables_tex import build_variables_tex
+from .fotogrametria import CAM, CHECK_POINTS, IMAGE_IDS, load_eop, ground_to_pixels
+from .medicao_pontos import MeasurementQueue, load_observations
+from .latex_utils import save_variable_as_tex
+from .build_variables_tex import build_variables_tex
+from .paths import find_repository_root as repository_root
+from .paths import module_path
 
 REGION_ORDER = ("borda", "intermediaria", "interior")
 REGION_LABELS = {"borda": "Borda", "intermediaria": "Intermediária", "interior": "Interior"}
@@ -57,14 +60,6 @@ class ExtendedValidation:
         """Priority P35, then varied photos; never include out-of-frame targets."""
         pending = self.pending.sort_values(["point_priority", "region_priority", "image"])
         return tuple((r.image, int(r.point_id)) for r in pending.itertuples())
-
-
-def repository_root(start: str | Path | None = None) -> Path:
-    start = Path.cwd() if start is None else Path(start)
-    for folder in (start.resolve(), *start.resolve().parents):
-        if all((folder / d).is_dir() for d in ("code", "data", "paper")):
-            return folder
-    raise FileNotFoundError("Raiz do repositório não encontrada: esperado code/, data/, paper/.")
 
 
 def rms(values) -> float:
@@ -419,7 +414,7 @@ def run_validation04(root=None, *, warning_threshold_px=3.0,
         "notebook": "04-validacao_ampliada.ipynb",
         "observation_source": obs_path.relative_to(root).as_posix(),
         "eop_source": "data/raw/Pa_exte_trabalho.txt",
-        "camera_source": "code/fotogrametria.py",
+        "camera_source": module_path("fotogrametria"),
         "modes": ["direct","transposed"],
         "primary_mode": "direct",
         "eop_fixed": True, "lens_correction": True,
@@ -440,3 +435,44 @@ def run_validation04(root=None, *, warning_threshold_px=3.0,
             for row in summary.itertuples():
                 print(f"  {row.mode}: RMSE 2D = {row.RMSE_2D_px:.3f} px")
     return out
+
+
+def campaign_has_exploratory_coverage(result, *, min_observations, min_photos, min_points):
+    """Test the operational coverage criteria before suggesting more measurements."""
+    regions = set(result.regions.regiao) if not result.regions.empty else set()
+    return (
+        len(result.observations) >= min_observations
+        and result.observations.image.nunique() >= min_photos
+        and result.observations.point_id.nunique() >= min_points
+        and {"borda", "intermediaria", "interior"}.issubset(regions)
+    )
+
+
+def _refresh_extended_measurements(image_id, point_id, _col, _row, *, root, result):
+    """Update the expanded validation after an observation is saved."""
+    refreshed = run_validation04(root, warning_threshold_px=3.0, nominal_sigma_px=0.5, verbose=False)
+    vars(result).update(vars(refreshed))
+    print(f"Atualizado após {image_id}/P{point_id}; "
+          f"observações={len(result.observations)}, pendências={len(result.pending)}.")
+
+
+def start_extended_measurement_session(root, raw_dir, result, *, missing_only=True):
+    """Back up observations and start the expanded measurement queue."""
+    import ipympl  # noqa: F401
+    from IPython import get_ipython
+
+    get_ipython().run_line_magic("matplotlib", "widget")
+    old_backup = backup_measurements(result.observations_path, result.processed_dir / "backups")
+    print("Backup das medidas:", old_backup or "CSV ainda inexistente")
+    targets = tuple(
+        (row.image, int(row.point_id)) for row in result.plan.loc[result.plan.inside_pred].itertuples()
+    )
+    queue = MeasurementQueue(
+        raw_dir=raw_dir,
+        observations_path=result.observations_path,
+        eop=load_eop(raw_dir),
+        targets=targets,
+        radius=240,
+        on_saved=partial(_refresh_extended_measurements, root=root, result=result),
+    )
+    return queue.start(missing_only=missing_only)

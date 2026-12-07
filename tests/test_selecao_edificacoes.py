@@ -3,7 +3,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import importlib.util
 import json
-import sys
 import unittest
 from unittest.mock import patch
 
@@ -12,13 +11,12 @@ matplotlib.use("Agg")
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 
-from dados_selecao import KEY, SUGGESTION_COLUMNS, save_table
-from fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, plane_intersection
-from medicao_pontos import load_observations, save_observation
-from prontidao_intersecao import ray_diagnostics
-from selecao_edificacoes import SelecaoEdificacoes, SequentialMatchReviewer
+from photogrammetry_lab.dados_selecao import KEY, SUGGESTION_COLUMNS, save_table
+from photogrammetry_lab.fotogrametria import CAM, IMAGE_IDS, ground_to_pixels, plane_intersection
+from photogrammetry_lab.medicao_pontos import load_observations, save_observation
+from photogrammetry_lab.prontidao_intersecao import ray_diagnostics
+from photogrammetry_lab.selecao_edificacoes import SelecaoEdificacoes, SequentialMatchReviewer
 
 FOUR = [(5800, 4370), (5820, 4370), (5820, 4390), (5800, 4390)]
 SIX = [(5900, 4370), (5920, 4370), (5920, 4380), (5910, 4380), (5910, 4390), (5900, 4390)]
@@ -206,7 +204,7 @@ class Notebook06Tests(unittest.TestCase):
         s.add_vertex("E01", 5790, 4380)
         s.jpeg_paths["I_264"] = self.root / "I_264.jpg"
         grey = np.zeros((40, 40), np.uint8)
-        with patch.object(s, "_crop", return_value=(grey, (0, 0, 40, 40))), patch("selecao_edificacoes.warnings.warn"):
+        with patch.object(s, "_crop", return_value=(grey, (0, 0, 40, 40))), patch("photogrammetry_lab.selecao_edificacoes.warnings.warn"):
             s.suggest_correspondences("E01")
             before = s.suggestion_file.read_bytes()
             s.suggest_correspondences("E01")

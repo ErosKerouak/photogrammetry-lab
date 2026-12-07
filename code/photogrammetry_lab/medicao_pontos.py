@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fotogrametria import CAM, CHECK_POINTS, IMAGE_IDS, ground_to_pixels
+from .fotogrametria import CAM, CHECK_POINTS, IMAGE_IDS, ground_to_pixels
 
 COLUMNS = ("image", "point_id", "col_obs", "row_obs")
 

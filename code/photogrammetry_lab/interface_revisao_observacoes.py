@@ -7,10 +7,14 @@ from matplotlib.patches import Ellipse
 import numpy as np
 import pandas as pd
 
-from dados_selecao import CONFIRMED, KEY, sensor_point
-from interface_contornos import plot_vertices, widget_figure
-from rodadas_revisao import _selection, apply_review_changes, export_session, simulate_observation_change
-from selecao_edificacoes import _valid_click
+from .dados_selecao import CONFIRMED, KEY, sensor_point
+from .interface_contornos import plot_vertices, widget_figure
+from .revisao_observacoes import compare_failed_solver
+from .rodadas_revisao import (
+    _selection, apply_review_changes, export_session, record_experimental_decision,
+    simulate_observation_change,
+)
+from .selecao_edificacoes import _valid_click
 
 
 CATEGORIES = {
@@ -342,3 +346,48 @@ class ObservationReviewer:
         self.confirm.value = False
         self._session_buttons()
         self._render()
+
+
+class ReviewLauncher:
+    """Keep track of the open reviewer for a single notebook session."""
+
+    def __init__(self, session, inputs, diagnostics, output):
+        self.session = session
+        self.inputs = inputs
+        self.diagnostics = diagnostics
+        self.output = output
+        self.reviewer = None
+
+    def __call__(self, _button):
+        with self.output:
+            self.output.clear_output(wait=True)
+            if self.reviewer is not None:
+                self.reviewer.close()
+            try:
+                self.reviewer = ObservationReviewer(self.session, self.inputs, self.diagnostics).show()
+            except (ValueError, RuntimeError, FileNotFoundError) as error:
+                print(error)
+
+
+def inspect_solver(_button, *, output, inputs, choice):
+    """Show the solver comparison for the current dropdown selection."""
+    with output:
+        output.clear_output(wait=True)
+        try:
+            display(compare_failed_solver(inputs, choice.value))
+        except (ValueError, ArithmeticError) as error:
+            print(error)
+
+
+def document_change(_button, *, output, session, drift, challenge, author, rationale, criterion, consent):
+    """Record a confirmed composition decision from the notebook controls."""
+    with output:
+        output.clear_output(wait=True)
+        try:
+            display(record_experimental_decision(
+                session, drift.loc[challenge.value], author.value, rationale.value,
+                criterion.value, confirmed=consent.value,
+            ))
+            consent.value = False
+        except ValueError as error:
+            print(error)

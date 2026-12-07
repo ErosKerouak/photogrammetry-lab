@@ -9,6 +9,7 @@ Arquivos de saída seguem a convenção do template CompGeoLab.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 import io
 import json
 from contextlib import redirect_stdout, nullcontext
@@ -21,10 +22,11 @@ from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
 
-from fotogrametria import IMAGE_IDS, CHECK_POINTS, load_eop, ground_to_pixels
-from medicao_pontos import load_observations
-from latex_utils import save_variable_as_tex
-from build_variables_tex import build_variables_tex
+from .fotogrametria import IMAGE_IDS, CHECK_POINTS, load_eop, ground_to_pixels
+from .medicao_pontos import MeasurementQueue, load_observations
+from .latex_utils import save_variable_as_tex
+from .build_variables_tex import build_variables_tex
+from .paths import find_repository_root
 
 # Três pares efetivamente empregados na validação inicial (não todas as
 # observações que seriam coletadas posteriormente para o notebook 04).
@@ -49,14 +51,6 @@ class ValidationResult:
     @property
     def pending(self) -> pd.DataFrame:
         return self.status.loc[self.status["status"] == "pendente"].copy()
-
-
-def find_repository_root(start: Path | str | None = None) -> Path:
-    start = Path.cwd() if start is None else Path(start)
-    for folder in (start.resolve(), *start.resolve().parents):
-        if all((folder / name).is_dir() for name in ("code", "data", "paper")):
-            return folder
-    raise FileNotFoundError("Raiz não encontrada; são necessários code/, data/ e paper/.")
 
 
 def _rms(series: Iterable[float]) -> float:
@@ -319,3 +313,27 @@ def run_validation03(
         if not flagged.empty:
             print("  Atenção: alertas indicam pontos a conferir, não rejeições automáticas.")
     return result
+
+
+def _refresh_initial_measurements(image_id, point_id, _col, _row, *, root, result):
+    """Update the validation results after an observation is saved."""
+    refreshed = run_validation03(root, campaign="initial", warning_threshold_px=3.0, verbose=False)
+    vars(result).update(vars(refreshed))
+    print(f"Atualizado após {image_id}/P{point_id}. Pendentes: {len(result.pending)}")
+
+
+def start_measurement_session(root, raw_dir, result, *, missing_only=True):
+    """Start the guided queue and update the caller's result after each click."""
+    import ipympl  # noqa: F401
+    from IPython import get_ipython
+
+    get_ipython().run_line_magic("matplotlib", "widget")
+    queue = MeasurementQueue(
+        raw_dir=raw_dir,
+        observations_path=result.observations_path,
+        eop=load_eop(raw_dir),
+        targets=INITIAL_TARGETS,
+        radius=220,
+        on_saved=partial(_refresh_initial_measurements, root=root, result=result),
+    )
+    return queue.start(missing_only=missing_only)

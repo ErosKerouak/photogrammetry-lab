@@ -13,7 +13,7 @@ import pandas as pd
 from shapely.geometry import Polygon
 from shapely.validation import explain_validity
 
-from fotogrametria import CAM
+from .fotogrametria import CAM
 
 KEY = ["building_id", "vertex_id", "image"]
 CONFIRMED = frozenset(("medido", "medido_revisado"))

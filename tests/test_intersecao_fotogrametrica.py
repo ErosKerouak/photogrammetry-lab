@@ -10,11 +10,9 @@ import warnings
 import numpy as np
 import pandas as pd
 
-CODE = Path(__file__).resolve().parents[1] / "code"
-sys.path.insert(0, str(CODE))
 
-from fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
-from intersecao_fotogrametrica import (
+from photogrammetry_lab.fotogrametria import CAM, ground_to_pixels, orientation, pixel_rays
+from photogrammetry_lab.intersecao_fotogrametrica import (
     DEFAULT_OPTIMALITY_TOLERANCE_PX, build_normal_system, build_rays, compute_jacobian, compute_residuals,
     coordinate_precision, covariance_to_correlation, estimate_covariances,
     gauss_newton, gauss_newton_step, global_variance_test, intersect_point,
@@ -157,7 +155,7 @@ class MultiViewTests(unittest.TestCase):
     def test_distortion_warning_invalidates_projection(self):
         def failed_projection(*args, **kwargs):
             warnings.warn("Distorção direta: não convergiu", RuntimeWarning)
-        with patch("intersecao_fotogrametrica.ground_to_pixels", side_effect=failed_projection):
+        with patch("photogrammetry_lab.intersecao_fotogrametrica.ground_to_pixels", side_effect=failed_projection):
             with self.assertRaisesRegex(ValueError, "Distorção direta"):
                 predict_observations(self.truth, self.exterior, self.images)
 
@@ -232,7 +230,7 @@ class MultiViewTests(unittest.TestCase):
         _, history, status = gauss_newton(center, self.observations, self.exterior, self.images)
         self.assertEqual(status, "invalid_projection")
         self.assertIn("horizonte", history.iloc[-1]["detail"])
-        with patch("intersecao_fotogrametrica.compute_jacobian", side_effect=ValueError("derivada")):
+        with patch("photogrammetry_lab.intersecao_fotogrametrica.compute_jacobian", side_effect=ValueError("derivada")):
             _, history, status = gauss_newton(self.start, self.observations, self.exterior, self.images)
         self.assertEqual(status, "invalid_linearization")
         self.assertIn("derivada", history.iloc[-1]["detail"])
@@ -250,7 +248,7 @@ class MultiViewTests(unittest.TestCase):
         self.assertEqual(status, "accepted")
         self.assertEqual(trial[-1], 0.25)
         self.assertGreater(decrease, 0)
-        with patch("intersecao_fotogrametrica.search_gauss_newton_update",
+        with patch("photogrammetry_lab.intersecao_fotogrametrica.search_gauss_newton_update",
                    return_value=("line_search_failed", None, None, "falha de teste")):
             result = intersect_point(self.exterior, self.images, self.noisy_pixels)
         self.assertEqual(result["status"], "line_search_failed")
@@ -397,17 +395,16 @@ class ModuleBoundaryTests(unittest.TestCase):
 import sys
 import numpy as np
 import pandas
-sys.path.insert(0, sys.argv[1])
 sys.modules["scipy"] = None
 before = np.random.get_state()
-import intersecao_fotogrametrica
+from photogrammetry_lab import intersecao_fotogrametrica
 after = np.random.get_state()
 np.testing.assert_array_equal(before[1], after[1])
 assert before[0] == after[0] and before[2:] == after[2:]
 assert "IPython.display" not in sys.modules and "matplotlib.pyplot" not in sys.modules
 """
         with TemporaryDirectory() as folder:
-            subprocess.run([sys.executable, "-B", "-c", code, str(CODE)], cwd=folder, check=True)
+            subprocess.run([sys.executable, "-B", "-c", code], cwd=folder, check=True)
             self.assertEqual(list(Path(folder).iterdir()), [])
 
 

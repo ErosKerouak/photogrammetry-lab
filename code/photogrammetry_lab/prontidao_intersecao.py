@@ -4,7 +4,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-from fotogrametria import orientation, pixel_rays
+from .fotogrametria import orientation, pixel_rays
 
 SIGMA_OBSERVACAO_PX = 0.5
 DIAGNOSTIC_COLUMNS = [

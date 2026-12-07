@@ -13,12 +13,13 @@ import os
 import numpy as np
 import pandas as pd
 
-from dados_selecao import CONFIRMED, KEY, ReviewLog, contour_error, save_json, save_table, sensor_point
-from intersecao_fotogrametrica import intersect_point
-from reconstrucao_telhados import FIT_KEY, PIXELS, SIGMAS, VERTEX_KEY, XYZ, file_hash, require_keys
-from revisao_observacoes import (CHANGE_FILES, MANIFEST_E, OBS_FILE, P07, R07, REVIEW_DATA,
+from .dados_selecao import CONFIRMED, KEY, ReviewLog, contour_error, save_json, save_table, sensor_point
+from .intersecao_fotogrametrica import intersect_point
+from .reconstrucao_telhados import FIT_KEY, PIXELS, SIGMAS, VERTEX_KEY, XYZ, file_hash, require_keys
+from .paths import module_path
+from .revisao_observacoes import (CHANGE_FILES, MANIFEST_E, OBS_FILE, P07, R07, REVIEW_DATA,
     StaleReviewError, checked_hashes, read_json)
-from selecao_edificacoes import SelecaoEdificacoes, SelectionSettings
+from .selecao_edificacoes import SelecaoEdificacoes, SelectionSettings
 
 UTC = ZoneInfo("UTC")
 PIXEL_ACTIONS = {"correct", "confirm_pending", "swap"}
@@ -537,6 +538,16 @@ def _equivalent_fits(previous,current):
     return paired
 
 
+def _recorded_geometry_hashes(metadata):
+    """Read the original geometry digests from either repository layout."""
+    hashes = metadata["source_hashes"]
+    return (
+        hashes.get("data/raw/Pa_exte_trabalho.txt"),
+        *(hashes.get(module_path(name), hashes.get(f"code/{name}.py"))
+          for name in ("fotogrametria", "intersecao_fotogrametrica")),
+    )
+
+
 def compare_review_rounds(session):
     """Retorna a evolução cronológica, os denominadores e os efeitos comparáveis."""
     current = session.metadata
@@ -549,8 +560,7 @@ def compare_review_rounds(session):
         if meta["round_id"] != current["round_id"]:
             if meta.get("created_at","") > current["created_at"]:
                 continue
-            stable_model = ("data/raw/Pa_exte_trabalho.txt","code/fotogrametria.py","code/intersecao_fotogrametrica.py")
-            if all(meta["source_hashes"].get(k)==current["source_hashes"].get(k) for k in stable_model):
+            if _recorded_geometry_hashes(meta) == _recorded_geometry_hashes(current):
                 previous.append((meta,folder))
         history.append(_read(folder/"quality.csv").assign(round_id=meta["round_id"],created_at=meta["created_at"]))
     result = {"round_history":pd.concat(history,ignore_index=True).sort_values(["created_at","round_id"])}

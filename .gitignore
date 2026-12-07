@@ -1,5 +1,6 @@
 .ipynb_checkpoints
 __pycache__
+*.egg-info/
 paper/*.pdf
 data/raw/*jpg
 chatgpt_sources/
@@ -7,7 +8,8 @@ rascunho.md
 paper/figures/
 paper/variables/
 paper/variables_all.tex
-tools/
+/tools/*
+!/tools/export_chatgpt_sources.py
 *.zip
 *.log
 

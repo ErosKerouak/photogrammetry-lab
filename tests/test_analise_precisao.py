@@ -1,6 +1,5 @@
 """Testes da agregação e das associações analíticas da 07E."""
 from pathlib import Path
-import sys
 import unittest
 from unittest.mock import patch
 
@@ -8,13 +7,12 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "code"))
-from analise_precisao import (
+from photogrammetry_lab.analise_precisao import (
     COMPONENTS, DELTAS, FIT_KEY, XYZ, compare_roofs, coordinate_discrepancies,
     covariance_metrics, internal_discrepancies, match_paired_solutions,
     pair_definitions, relative_gain, rmse_summary, summarize, validate_analysis_inputs,
 )
-from reconstrucao_telhados import RUN_OPTIONS, execution_parameters, identity
+from photogrammetry_lab.reconstrucao_telhados import RUN_OPTIONS, execution_parameters, identity
 
 
 class AnalysisTests(unittest.TestCase):
@@ -31,8 +29,8 @@ class AnalysisTests(unittest.TestCase):
         external = method | dict(execution_status="finished", products_current=True, native_pixels_zero_based=True,
                                  adjustment=RUN_OPTIONS | {"optimality_tolerance_px": 1e-6},
                                  residual_sign=reconstruction["residual_sign"])
-        with patch("analise_precisao.load_experiment_plan", return_value=plan), \
-                patch("analise_precisao._json", side_effect=[reconstruction, state, external]):
+        with patch("photogrammetry_lab.analise_precisao.load_experiment_plan", return_value=plan), \
+                patch("photogrammetry_lab.analise_precisao._json", side_effect=[reconstruction, state, external]):
             with self.assertRaisesRegex(ValueError, "tolerâncias de estacionariedade"):
                 validate_analysis_inputs(ROOT)
 
