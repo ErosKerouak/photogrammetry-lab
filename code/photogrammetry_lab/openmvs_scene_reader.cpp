@@ -26,7 +26,7 @@ void csv_string(std::ostream& out, const std::string& value) {
     out << '"';
 }
 
-void inspect(const std::string& filename, const std::string& output) {
+void inspect(const std::string& filename, const std::string& output, bool list_neighbors) {
     MVS::Interface scene;
     uint32_t version = 0;
     if (!MVS::ARCHIVE::SerializeLoad(scene, filename, &version) || version == 0)
@@ -115,17 +115,33 @@ void inspect(const std::string& filename, const std::string& output) {
     meta.close();
     images.close();
     points.close();
+
+    if (list_neighbors) {
+        std::ofstream neighbors(output + "/scene_neighbors.csv");
+        neighbors.exceptions(std::ios::failbit | std::ios::badbit);
+        neighbors << "reference_index,neighbor_index,shared_points,scale,angle_rad,area_fraction,score\n";
+        neighbors << std::setprecision(17);
+        for (size_t i = 0; i < scene.images.size(); ++i) {
+            for (const auto& view : scene.images[i].viewScores) {
+                if (view.ID >= scene.images.size() || view.ID == i)
+                    throw std::runtime_error("Invalid OpenMVS neighbor index.");
+                neighbors << i << ',' << view.ID << ',' << view.points << ',' << view.scale << ','
+                          << view.angle << ',' << view.area << ',' << view.score << '\n';
+            }
+        }
+        neighbors.close();
+    }
 }
 
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        std::cerr << "Usage: openmvs_scene_reader scene.mvs output_directory\n";
+    if (argc != 3 && (argc != 4 || std::strcmp(argv[3], "--neighbors") != 0)) {
+        std::cerr << "Usage: openmvs_scene_reader scene.mvs output_directory [--neighbors]\n";
         return 2;
     }
     try {
-        inspect(argv[1], argv[2]);
+        inspect(argv[1], argv[2], argc == 4);
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return 1;

@@ -305,13 +305,13 @@ class InfrastructureTests(unittest.TestCase):
             self.assertFalse(new_run(1)._convert()["reused"])
         self.assertEqual(external.call_count, 3)
 
-    def test_08e_notebook_default_and_definition_count(self):
+    def test_08e_notebook_modes_and_definition_count(self):
         path = Path(__file__).resolve().parents[1] / "code/08e-conversao_openmvs.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         source = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
         nodes = ast.walk(ast.parse(source))
         self.assertFalse(any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) for node in nodes))
-        self.assertIn('MODE = "plan"', source)
+        self.assertIn('if MODE not in {"plan", "synthetic", "pilot"}:', source)
 
 
 class OpenMVSIntegrationTests(unittest.TestCase):
