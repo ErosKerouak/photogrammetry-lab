@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from mmap import ACCESS_READ, mmap
 from pathlib import Path
+from struct import Struct
 
 import numpy as np
 import pandas as pd
@@ -108,35 +110,60 @@ def _uniform_vertices(path, offset, count, fields, n_images):
 
 
 def _variable_vertices(stream, count, fields, n_images):
-    # C01 usually takes the vectorized path. This also audits incomplete or mixed view support.
+    # The native exporter writes scalar coordinates and attributes, then the
+    # visibility lists. Decode each mixed-length record with one unpack.
     xyz = np.empty((count, 3), dtype="<f4")
     rgb = np.empty((count, 3), dtype="u1") if set(RGB_FIELDS) <= fields.keys() else None
     normals = np.empty_like(xyz) if set(NORMAL_FIELDS) <= fields.keys() else None
     views = np.empty(count, dtype="u1") if "view_indices" in fields else None
-    for i in range(count):
-        row = {}
-        for key, field in fields.items():
+    codes = {"u1": "B", "<u4": "I", "<i4": "i", "<f4": "f", "<f8": "d"}
+    first_list = next(i for i, field in enumerate(fields.values()) if isinstance(field, tuple))
+    prefix = sum(np.dtype(field).itemsize for field in tuple(fields.values())[:first_list])
+    descriptors = []
+    for length in range(n_images + 1):
+        code, numbers, counters = "<", {}, {}
+        index = 0
+        for name, field in fields.items():
             if isinstance(field, tuple):
-                size = stream.read(1)
-                if not size or size[0] > n_images:
-                    raise ValueError("Lista de vistas truncada ou inválida no PLY.")
-                dtype = np.dtype(field[1])
-                row[key] = np.frombuffer(stream.read(size[0] * dtype.itemsize), dtype)
-                if len(row[key]) != size[0]:
-                    raise ValueError("Lista PLY truncada.")
+                counters[name] = index
+                code += f"B{length}{codes[field[1]]}"
+                index += length + 1
             else:
-                dtype = np.dtype(field)
-                row[key] = np.frombuffer(stream.read(dtype.itemsize), dtype)[0]
-        xyz[i] = [row[key] for key in XYZ_FIELDS]
-        if rgb is not None:
-            rgb[i] = [row[key] for key in RGB_FIELDS]
-        if normals is not None:
-            normals[i] = [row[key] for key in NORMAL_FIELDS]
-        if views is not None:
-            views[i] = _view_masks(row["view_indices"], n_images)
-            if "view_weights" in row and len(row["view_weights"]) != len(row["view_indices"]):
+                numbers[name] = index
+                code += codes[field]
+                index += 1
+        descriptors.append((Struct(code), numbers, counters))
+    offset = stream.tell()
+    with mmap(stream.fileno(), 0, access=ACCESS_READ) as data:
+        for i in range(count):
+            if offset + prefix >= len(data) or data[offset + prefix] > n_images:
+                raise ValueError("Lista de vistas truncada ou inválida no PLY.")
+            length = data[offset + prefix]
+            entry, numbers, counters = descriptors[length]
+            if offset + entry.size > len(data):
+                raise ValueError("Lista de vistas truncada no PLY.")
+            row = entry.unpack_from(data, offset)
+            if any(row[loc] != length for loc in counters.values()):
                 raise ValueError("Quantidade de índices e pesos de vistas diferente no PLY.")
-    if stream.read(1):
+            xyz[i] = [row[numbers[key]] for key in XYZ_FIELDS]
+            if rgb is not None:
+                rgb[i] = [row[numbers[key]] for key in RGB_FIELDS]
+            if normals is not None:
+                normals[i] = [row[numbers[key]] for key in NORMAL_FIELDS]
+            if views is not None:
+                start = counters["view_indices"] + 1
+                mask = 0
+                for view in row[start:start + length]:
+                    if view >= n_images:
+                        raise ValueError("O PLY referencia uma vista fora da cena.")
+                    bit = 1 << view
+                    if mask & bit:
+                        raise ValueError("O PLY repete uma vista no mesmo ponto.")
+                    mask |= bit
+                views[i] = mask
+            offset += entry.size
+        complete = offset == len(data)
+    if not complete:
         raise ValueError("Dados excedentes após o último vértice do PLY.")
     return PointCloud(xyz, views, rgb, normals)
 
@@ -187,7 +214,7 @@ def pointcloud_diagnostics(cloud, cameras, *, block_size=BLOCK_POINTS):
     forward = dict.fromkeys(cameras, 0)
     inside = dict.fromkeys(cameras, 0)
     associated, associated_inside = dict.fromkeys(cameras, 0), dict.fromkeys(cameras, 0)
-    all_forward = 0
+    all_forward, behind_associated = 0, 0
     for block_index, block in enumerate(_blocks(xyz, block_size)):
         block_finite = np.isfinite(block).all(axis=1)
         block = block[block_finite]
@@ -204,6 +231,7 @@ def pointcloud_diagnostics(cloud, cameras, *, block_size=BLOCK_POINTS):
                 seen = (views & (1 << index)) != 0
                 associated[image] += int(seen.sum())
                 associated_inside[image] += int((seen & projected).sum())
+                behind_associated += int((seen & ~ahead).sum())
             joint &= ahead
         all_forward += int(joint.sum())
     report["front_all_fraction"] = all_forward / len(valid) if len(valid) else np.nan
@@ -213,6 +241,8 @@ def pointcloud_diagnostics(cloud, cameras, *, block_size=BLOCK_POINTS):
     }
     if cloud.views is None:
         return report, pd.DataFrame(columns=["distinct_views", "points", "fraction"])
+    report["associated_counts_by_image"] = associated
+    report["points_behind_associated_views"] = behind_associated
     report["associated_inside_crop_fraction_by_image"] = {
         k: associated_inside[k] / count if count else np.nan for k, count in associated.items()
     }
@@ -220,6 +250,31 @@ def pointcloud_diagnostics(cloud, cameras, *, block_size=BLOCK_POINTS):
     support = pd.DataFrame(dict(distinct_views=np.arange(len(counts)), points=counts,
                                 fraction=counts / len(xyz) if len(xyz) else np.nan))
     return report, support
+
+
+def height_extremes(xyz, cell_metres=1., *, block_size=BLOCK_POINTS):
+    """Quantiles of the integral cloud and spatial counts for the P1/P99 tails."""
+    col = xyz[:, 2]
+    values = col[np.isfinite(xyz).all(axis=1)]
+    columns = ["i", "j", "cell_metres", "tail", "points"]
+    if not len(values):
+        return {}, pd.DataFrame(columns=columns)
+    percentiles = (0, 1, 5, 25, 50, 75, 95, 99, 100)
+    heights = np.percentile(values, percentiles)
+    summary = {f"z_p{percentile:02}_m": float(z) for percentile, z in zip(percentiles, heights, strict=True)}
+    summary["z_range_m"] = float(heights[-1] - heights[0])
+    del values
+    cells = []
+    for points in _blocks(xyz, block_size):
+        valid = np.isfinite(points).all(axis=1)
+        for side, selected in (("below_p01", points[:, 2] < heights[1]), ("above_p99", points[:, 2] > heights[-2])):
+            xy = np.floor(points[valid & selected, :2].astype(np.float64) / cell_metres).astype(np.int64)
+            ij, counts = np.unique(xy, axis=0, return_counts=True)
+            cells.append(pd.DataFrame(dict(i=ij[:, 0], j=ij[:, 1], cell_metres=cell_metres, tail=side, points=counts)))
+    grid = pd.concat(cells, ignore_index=True).groupby(columns[:-1], as_index=False).points.sum()
+    for side in ("below_p01", "above_p99"):
+        summary[side] = int(grid.loc[grid["tail"].eq(side), "points"].sum())
+    return summary, grid
 
 
 def building_outlines(preparation):

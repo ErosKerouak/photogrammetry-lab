@@ -37,6 +37,7 @@ from .reconstrucao_sfm import (
     verify_products,
 )
 from .reconstrucao_telhados import identity
+from .revisao_sfm import APPROVED, latest_decision
 from .sfm_environment import CondaSettings, audit_openmvs, conda_command, openmvs_reported_version, run_command, run_pycolmap
 
 OPENMVS = STAGE / "openmvs"
@@ -93,15 +94,24 @@ class OpenMVSPlan:
     manifest: dict
     manifest_sha256: str
     candidate: dict
+    decision: tuple[Path, dict] | None = None
 
     @property
-    def ready(self):
-        return (
-            self.sparse.ready and self.manifest["visual_approval_recorded"] is True
+    def approved_review_id(self):
+        if self.decision is not None:
+            return self.manifest["review_id"] if self.decision[1]["status"] in APPROVED else None
+        if (
+            self.manifest["visual_approval_recorded"] is True
             and self.manifest["inputs_ready_for_08e"] is True
             and self.manifest["approved_review_id"] == self.manifest["review_id"]
             and self.manifest["validation"].get("coverage_reviewed") is True
-        )
+        ):
+            return self.manifest["review_id"]
+        return None
+
+    @property
+    def ready(self):
+        return bool(self.sparse.ready and self.approved_review_id)
 
     @property
     def model(self):
@@ -194,15 +204,19 @@ def candidate_options(root, photos):
     )
 
 
-def load_openmvs_plan(root=None, experiment="C01"):
+def load_openmvs_plan(root=None, experiment="C01", *, sparse=None, manifest_path=None):
     root = find_repository_root(root)
-    path = locate_sparse_manifest(root, experiment)
+    path = Path(manifest_path) if manifest_path is not None else locate_sparse_manifest(root, experiment)
     digest = _sha256(path)
-    sparse = load_sparse_plan(root, experiment)
+    sparse = sparse or load_sparse_plan(root, experiment)
+    if sparse.experiment != experiment:
+        raise ValueError("Experimento esparso incompatível com a conversão solicitada.")
     manifest = verify_sparse_manifest(root, path, sparse)
+    decision_path, decision = latest_decision(path, manifest, "sparse")
     if _sha256(path) != digest:
         raise ValueError("Manifesto 08D alterado durante a inspeção.")
-    return OpenMVSPlan(root, sparse, path, manifest, digest, candidate_options(root, sparse.photos))
+    return OpenMVSPlan(root, sparse, path, manifest, digest, candidate_options(root, sparse.photos),
+                       (decision_path, decision) if decision else None)
 
 
 def _link_targets(model, photos):
@@ -1016,13 +1030,14 @@ def _regular_products(directory):
 class OpenMVSRun:
     """Execute one conversion with a validated immutable input and cached import."""
 
-    def __init__(self, plan, conda=None, *, options=None, backend=None, synthetic=None, timeout=120):
+    def __init__(self, plan, conda=None, *, options=None, backend=None, synthetic=None, timeout=120, pinned=False):
         if not plan.ready:
-            raise ValueError("O piloto 08E exige aprovação visual da 08D vinculada ao review_id da publicação atual.")
+            raise ValueError("A conversão exige aprovação visual vinculada aos produtos da reconstrução esparsa.")
         self.plan = plan
         self.conda = conda or CondaSettings()
         self.options = options or InterfaceOptions()
         self.timeout = timeout
+        self.pinned = pinned
         self.backend = backend if backend is not None else inspect_openmvs(self.conda)
         if self.backend["status"] != "passed":
             raise ValueError("O ambiente OpenMVS precisa passar na auditoria.")
@@ -1087,7 +1102,9 @@ class OpenMVSRun:
         inputs = dict(
             configuration=self.plan.sparse.configuration, sparse_manifest_sha256=self.plan.manifest_sha256,
             workspace=self.workspace, executable_sha256=self.backend["executable_sha256"], package=self.backend["package"],
-            arguments=self.options.arguments("import"), code=self.code,
+            arguments=self.options.arguments("import"),
+            code={key: value for key, value in self.code.items()
+                  if Path(key).stem not in {"plotting", "latex_utils", "build_variables_tex"}},
         )
 
         def build(checkpoint):
@@ -1130,11 +1147,13 @@ class OpenMVSRun:
 
     def _verify_inputs(self):
         plan = self.plan
-        if locate_sparse_manifest(plan.root, plan.sparse.experiment) != plan.manifest_path:
+        if not self.pinned and locate_sparse_manifest(plan.root, plan.sparse.experiment) != plan.manifest_path:
             raise ValueError("A publicação atual da 08D mudou durante a conversão.")
         if _sha256(plan.manifest_path) != plan.manifest_sha256:
             raise ValueError("O manifesto da 08D mudou durante a conversão.")
-        verify_sparse_manifest(plan.root, plan.manifest_path, plan.sparse)
+        verified = load_openmvs_plan(plan.root, plan.sparse.experiment, sparse=plan.sparse, manifest_path=plan.manifest_path)
+        if not verified.ready or verified.decision != plan.decision:
+            raise ValueError("A decisão visual da reconstrução esparsa mudou durante a conversão.")
         if _sha256(plan.root / plan.manifest["upstream"]["preparation_manifest"]) != plan.sparse.manifest_sha256:
             raise ValueError("O manifesto da 08C mudou durante a conversão.")
         if self.code != {name: _sha256(plan.root / name) for name in self.code}:
@@ -1178,7 +1197,10 @@ class OpenMVSRun:
                     upstream=dict(
                         plan_07c=plan.sparse.preparation.upstream["plan_07c"], sparse_08d=plan.manifest["execution_id"],
                         sparse_manifest=plan.manifest_path.relative_to(plan.root).as_posix(),
-                        sparse_manifest_sha256=plan.manifest_sha256, approved_review_id=plan.manifest["approved_review_id"],
+                        sparse_manifest_sha256=plan.manifest_sha256, approved_review_id=plan.approved_review_id,
+                        **({"sparse_review_decision": dict(
+                            path=plan.decision[0].relative_to(plan.root).as_posix(), **_file_record(plan.decision[0]),
+                        )} if plan.decision else {}),
                         preparation_08c=plan.sparse.manifest["run_id"], preparation_manifest_sha256=plan.sparse.manifest_sha256,
                         preparation_manifest=plan.manifest["upstream"]["preparation_manifest"],
                         binary_model={name: value for name, value in plan.manifest["products"].items()

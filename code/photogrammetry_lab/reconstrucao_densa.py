@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import codecs
 import errno
+import gzip
+import io
 import math
 import os
 import re
 import shutil
 import signal
 import subprocess
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event, Thread
 from time import perf_counter, sleep
 from uuid import uuid4
 
@@ -40,6 +43,7 @@ from .reconstrucao_sfm import (
     STAGE, _file_record, _lock, _read_json, _samples, _sha256, _write_json, verify_products,
 )
 from .reconstrucao_telhados import identity
+from .revisao_sfm import APPROVED, read_decision, review_identity
 from .sfm_environment import CondaSettings, audit_openmvs, conda_command, run_command
 
 DENSE = STAGE / "dense"
@@ -199,12 +203,22 @@ def verify_conversion_manifest(upstream, path):
     expected = {
         "plan_07c": sparse.preparation.upstream["plan_07c"], "sparse_08d": upstream.manifest["execution_id"],
         "sparse_manifest": upstream.manifest_path.relative_to(root).as_posix(),
-        "sparse_manifest_sha256": upstream.manifest_sha256, "approved_review_id": upstream.manifest["approved_review_id"],
+        "sparse_manifest_sha256": upstream.manifest_sha256,
+        "approved_review_id": upstream.manifest.get("review_id", upstream.manifest["approved_review_id"]),
         "preparation_08c": sparse.manifest["run_id"], "preparation_manifest_sha256": sparse.manifest_sha256,
         "preparation_manifest": upstream.manifest["upstream"]["preparation_manifest"],
     }
     if any(upstream_record.get(key) != value for key, value in expected.items()):
         raise ValueError("A publicação 08E diverge da linhagem verificada da 08C e 08D.")
+    proof = upstream_record.get("sparse_review_decision")
+    if proof:
+        path_proof = root / proof["path"]
+        decision_dir = upstream.manifest_path.parent / "review/08g"
+        if (path_proof.parent != decision_dir or not path_proof.resolve().is_relative_to(root)
+                or _file_record(path_proof) != {k: proof[k] for k in ("bytes", "sha256")}
+                or read_decision(path_proof, review_identity(upstream.manifest_path, upstream.manifest, "sparse"))["status"]
+                not in APPROVED):
+            raise ValueError("Registro de aprovação esparsa da conversão 08E incompatível.")
     required = {ARCHIVE, CANDIDATE, *(f"{SCENE_TABLES}/scene_{key}.csv" for key in ("images", "metadata", "points"))}
     if not required <= manifest["products"].keys():
         raise ValueError("Cena, candidato ou inspeção direta ausentes da publicação 08E.")
@@ -245,8 +259,17 @@ def load_dense_plan(root=None, experiment="C01"):
     root = find_repository_root(root)
     try:
         path = _latest(root / OPENMVS / experiment, INTERFACE_MANIFEST)
-        digest = _sha256(path)
         upstream = load_openmvs_plan(root, experiment)
+        return load_dense_input(upstream, path)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as failure:
+        raise DenseFailure("inputs", str(failure)) from failure
+
+
+def load_dense_input(upstream, path):
+    """Validate one exact 08E publication for a configuration with two to six photos."""
+    try:
+        root, path = upstream.root, Path(path)
+        digest = _sha256(path)
         manifest = verify_conversion_manifest(upstream, path)
         inspection = manifest["statistics"]["inspection"]
         if inspection["direct_status"] != "passed":
@@ -255,8 +278,8 @@ def load_dense_plan(root=None, experiment="C01"):
         photos = upstream.sparse.photos
         original = {p.known.name: ModelImage(p.known.image_id, (p.known.camera_id,), p.known.pose,
                                             p.intrinsics, quaternion_xyzw(p.known.pose.rotation)) for p in photos}
-        if not compare_cameras(original, cameras, _samples(photos), "08E").passed.all() or len(photos) != 2:
-            raise ValueError("As câmeras publicadas divergem das orientações fixas da C01.")
+        if not compare_cameras(original, cameras, _samples(photos), "08E").passed.all() or not 2 <= len(photos) <= 6:
+            raise ValueError("As câmeras publicadas divergem das orientações fixas da configuração.")
         point_file = path.parent / SCENE_TABLES / "scene_points.csv"
         points = pd.read_csv(point_file, keep_default_na=False)
         associations = points.views.map(lambda field: tuple(map(int, str(field).split())))
@@ -415,6 +438,37 @@ def _group_rss(pid):
         except (OSError, IndexError, ValueError):
             continue
     return total
+
+
+@contextmanager
+def monitor_analysis_memory(interval=.25):
+    """Sample this Python process' RSS during one analysis stage."""
+    stop = Event()
+    measurements = dict(python_rss_before_bytes=None, python_sampled_peak_rss_bytes=None,
+                        python_rss_sample_interval_seconds=interval)
+
+    def snapshot():
+        with suppress(OSError, ValueError, IndexError):
+            for line in Path("/proc/self/status").read_text().splitlines():
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024
+        return None
+
+    def sample():
+        while not stop.is_set():
+            value = snapshot()
+            if value is not None:
+                measurements["python_sampled_peak_rss_bytes"] = max(measurements["python_sampled_peak_rss_bytes"] or 0, value)
+            stop.wait(interval)
+
+    measurements["python_rss_before_bytes"] = snapshot()
+    worker = Thread(target=sample, daemon=True)
+    worker.start()
+    try:
+        yield measurements
+    finally:
+        stop.set()
+        worker.join()
 
 
 def _terminate_group(proc):
@@ -601,10 +655,12 @@ def load_processing(root, directory):
 
 def _run_native(root, base, backend, configuration, upstream, inputs, options, arguments,
                 limits, *, pixels=None, replay=None, progress=print, rerun=False, purpose="computational_viability_pilot",
-                diagnostic_reason=None, diagnostic_origin=None):
+                diagnostic_reason=None, diagnostic_origin=None, ini_template=None):
     """Build and publish an isolated and immutable native checkpoint."""
     base.mkdir(parents=True, exist_ok=True)
-    ini = effective_ini(backend, arguments)
+    ini = (backend.defaults if ini_template is None else ini_template) | {
+        key: str(arguments[flag]) for flag, key in CLI_TO_INI.items() if flag in arguments
+    }
     maps_id, request_id = processing_identity(configuration, upstream, inputs, backend, arguments, ini, replay)
     with _lock(base):
         if not rerun:
@@ -630,7 +686,7 @@ def _run_native(root, base, backend, configuration, upstream, inputs, options, a
                         raise DenseFailure("inputs", f"Mapa de origem alterado durante a cópia. {name}")
                 actual["--geometric-iters"] = 0
             (stage / CFG).touch()
-            final_ini = effective_ini(backend, actual)
+            final_ini = ini | {key: str(actual[flag]) for flag, key in CLI_TO_INI.items() if flag in actual}
             ini_file = stage / INI
             ini_file.write_text("".join(f"{key} = {value}\n" for key, value in final_ini.items()), encoding="utf-8")
             diagnostics = stage / "diagnostics"
@@ -773,6 +829,49 @@ def process_pilot(plan, backend, options=DenseOptions(), limits=ResourceLimits()
                        diagnostic_origin=source_execution_id)
 
 
+def production_arguments(approved_arguments, plan):
+    """Apply the approved mask convention to the verified rasters of this configuration."""
+    arguments = dict(approved_arguments)
+    arguments.pop("--mask-path", None)
+    arguments["--ignore-mask-label"] = 0 if plan.use_masks else -1
+    if plan.use_masks:
+        arguments["--mask-path"] = MVS_MASKS.as_posix()
+    return arguments
+
+
+def process_production(plan, backend, options, limits, *, approved_arguments, approved_ini,
+                       approved_backend, progress=print, rerun=False):
+    """Process one fixed-pose configuration with the inspected 08F production method."""
+    experiment = plan.upstream.sparse.experiment
+    if not 2 <= len(plan.photos) <= 6 or plan.manifest["configuration"]["experiment_id"] != experiment:
+        raise DenseFailure("inputs", "A produção exige uma configuração verificada de duas a seis fotografias.")
+    if backend.provenance != approved_backend or set(approved_ini) != set(backend.defaults):
+        raise DenseFailure("interoperability", "A versão ou as chaves do Densify.ini divergem da política aprovada.")
+    arguments = production_arguments(approved_arguments, plan)
+    expected = options.arguments(plan.use_masks, plan.candidate)
+    if (options.fusion_mode != 0 or options.fusion_filter != 1
+            or any(arguments.get(key) != expected[key] for key in (
+                "--max-threads", "--resolution-level", "--max-resolution", "--min-resolution",
+                "--number-views", "--number-views-fuse", "--iters", "--sub-resolution-levels", "--geometric-iters",
+                "--fusion-mode", "--fusion-filter", "--normalize-coordinates", "--tower-mode",
+                "--estimate-roi", "--crop-to-roi", "--up-axis", "--remove-dmaps",
+            ))
+            or not arguments.keys() <= expected.keys()):
+        raise DenseFailure("inputs", "A política aprovada é incompatível com a produção de câmeras fixas.")
+    verified = load_openmvs_plan(plan.root, experiment, sparse=plan.upstream.sparse,
+                                 manifest_path=plan.upstream.manifest_path)
+    if (not verified.ready or verified.manifest_sha256 != plan.upstream.manifest_sha256
+            or _sha256(plan.manifest_path) != plan.manifest_sha256):
+        raise DenseFailure("inputs", "A linhagem ou a aprovação esparsa mudou desde o planejamento.")
+    upstream = _upstream_records(plan)
+    if _sha256(plan.root / upstream["preparation"]["manifest"]) != upstream["preparation"]["manifest_sha256"]:
+        raise DenseFailure("inputs", "A publicação da 08C mudou depois da auditoria.")
+    return _run_native(plan.root, plan.root / DENSE / experiment, backend, plan.manifest["configuration"], upstream,
+                       _input_records(plan), options, arguments, limits,
+                       pixels=resolution_plan(plan.inventory, options).to_dict(orient="records"),
+                       progress=progress, rerun=rerun, purpose="fixed_pose_experiment", ini_template=approved_ini)
+
+
 @dataclass(frozen=True)
 class DenseRun:
     processing: ProcessingRun
@@ -825,7 +924,7 @@ def _depthmap_record(path, work, plan, by_id, samples, sizes, options, scene_siz
     # secondary raster dimension does not introduce a separate focal scale.
     if (Path(depth.image_path).as_posix() != Path(row.path).as_posix()
             or not (work / depth.image_path).is_file()
-            or set(neighbors) != set(by_id) - {reference}
+            or not neighbors or not set(neighbors) <= set(by_id) - {reference}
             or int(path.stem.removeprefix("depth")) != reference):
         raise DenseFailure("selection", f"Arquivos e IDs de vistas DMAP incompatíveis. {path.name}")
     if (max(actual) != max(expected) or max(abs(a - b) for a, b in zip(actual, expected, strict=True)) > 1
@@ -835,7 +934,9 @@ def _depthmap_record(path, work, plan, by_id, samples, sizes, options, scene_siz
     preservation = camera_readback(plan.cameras, filename, depth.image_matrix, depth.rotation, depth.center,
                                    depth.image_size, samples, "dmap")
     photo = next(p for p in plan.photos if p.known.name == filename)
-    masks, overlap_plane = projected_depth_masks(depth, photo, plan.upstream.sparse.preparation, plan.photos)
+    map_names = {Path(by_id[i].path).name for i in depth.image_ids}
+    participants = [p for p in plan.photos if p.known.name in map_names]
+    masks, overlap_plane = projected_depth_masks(depth, photo, plan.upstream.sparse.preparation, participants)
     record = dict(
         file=path.name, image=photo.label, image_id=reference, referenced_raster=depth.image_path,
         neighbor_global_ids=" ".join(map(str, neighbors)), width=actual[0], height=actual[1],
@@ -851,28 +952,60 @@ def _depthmap_record(path, work, plan, by_id, samples, sizes, options, scene_siz
     return depth, record, statistics, preservation
 
 
-def _view_table(plan, native_neighbors, maps):
+def _view_table(plan, native_neighbors, maps, minimum_angle=3., maximum_angle=65.):
     rows = {row.mvs_index: row for row in plan.rows.itertuples()}
     names = {photo.known.name: photo.label for photo in plan.photos}
     native = {(row.reference_index, row.neighbor_index): row for row in native_neighbors.itertuples()}
     used = {(view.image_ids[0], neighbor) for view in maps.values() for neighbor in view.image_ids[1:]}
     tracks = plan.sparse_points.views.astype(str).str.split().map(set)
+    pair_rows = plan.manifest.get("statistics", {}).get("pairs", [])
+    pairs = {frozenset((row["image1"], row["image2"])): row for row in pair_rows}
     table = []
     for i, a in rows.items():
         for j, b in rows.items():
             if i == j:
                 continue
             edge = native.get((i, j))
+            reference, neighbor = names[Path(a.path).name], names[Path(b.path).name]
+            pair = pairs.get(frozenset((reference, neighbor)), {})
+            shared = int(tracks.map(lambda views: {str(i), str(j)} <= views).sum())
+            angle = pair.get("intersection_angle_deg_median")
+            if angle is not None and not np.isfinite(angle):
+                angle = None
             table.append(dict(
-                reference=names[Path(a.path).name], neighbor=names[Path(b.path).name],
+                reference=reference, neighbor=neighbor,
                 reference_index=i, neighbor_index=j, reference_id=a.mvs_image_id, neighbor_id=b.mvs_image_id,
-                shared_sparse_before=int(tracks.map(lambda views: {str(i), str(j)} <= views).sum()),
+                available=True, shared_sparse_before=shared, baseline_m=pair.get("baseline_m"),
+                sparse_intersection_angle_median_deg=angle,
+                eligible_by_sparse_support_and_angle=bool(shared and angle is not None
+                                                           and minimum_angle <= angle <= maximum_angle),
                 serialized_in_result=edge is not None, used_for_dmap=(a.mvs_image_id, b.mvs_image_id) in used,
                 shared_points=edge.shared_points if edge else None, relative_scale=edge.scale if edge else None,
                 angle_deg=math.degrees(edge.angle_rad) if edge else None,
                 area_fraction=edge.area_fraction if edge else None, score=edge.score if edge else None,
             ))
     return pd.DataFrame(table)
+
+
+def _compare_maps(maps, neighbors, consistency, destination, *, preview_limit=3000):
+    """Stream directional samples for pairs used by at least one map."""
+    edges = {(row.reference_id, row.neighbor_id) for row in neighbors.itertuples() if row.used_for_dmap}
+    directions = sorted((a, b) for a, b in edges | {(b, a) for a, b in edges} if a in maps and b in maps)
+    rows, previews = [], []
+    if not directions:
+        return rows, previews
+    with gzip.GzipFile(destination, "wb", mtime=0) as compressed, io.TextIOWrapper(compressed, encoding="utf-8") as file:
+        for a, b in directions:
+            sample = reciprocal_depths(maps[a], maps[b], consistency)
+            sample.to_csv(file, index=False, header=not rows)
+            rows.append(dict(
+                reference_id=a, target_id=b, reference_used_target=(a, b) in edges,
+                sampled=len(sample), comparable=int(sample.measured_m.notna().sum()),
+                **sample.status.value_counts().to_dict(), **distribution(sample.delta_m, "delta_m"),
+            ))
+            step = max(1, math.ceil(len(sample) / preview_limit))
+            previews.append(sample.iloc[::step].copy())
+    return rows, previews
 
 
 def _external_problem(work, runtime):
@@ -914,13 +1047,16 @@ def _diagnose(plan, native, stage, backend, cell_metres, consistency):
         category, detail = external_problem
         problems.append(dict(category=category, detail=detail))
     samples = _samples(plan.photos)
-    scene_sizes = {}
+    scene_sizes, metadata, scene_retains_sparse_structure = {}, {}, None
     has_scene = SCENE in products
     if has_scene:
         try:
             rows, metadata, native_neighbors = _scene_audit(work, stage / "scene_readback", backend)
             scene_sizes = {row.mvs_image_id: (row.width, row.height) for row in rows.itertuples()}
             geometry.append(scene_readback(work, rows, metadata, plan.rows, plan.cameras, samples, plan.use_masks))
+            output_points = pd.read_csv(stage / "scene_readback/scene_points.csv", keep_default_na=False)
+            fields = ["point_id", "x_m", "y_m", "z_m", "views"]
+            scene_retains_sparse_structure = output_points[fields].equals(plan.sparse_points[fields])
         except (DenseFailure, ValueError, KeyError, IndexError) as failure:
             problems.append(dict(category=getattr(failure, "category", "geometry"), detail=str(failure)))
     options = DenseOptions(**record["options"])
@@ -943,42 +1079,31 @@ def _diagnose(plan, native, stage, backend, cell_metres, consistency):
         except (ValueError, KeyError, DenseFailure) as failure:
             problems.append(dict(category=getattr(failure, "category", "patchmatch"), detail=str(failure)))
     camera_table = pd.concat(geometry, ignore_index=True) if geometry else pd.DataFrame()
-    neighbors = _view_table(plan, native_neighbors, maps)
+    ini = parse_ini((work / INI).read_text(encoding="utf-8"))
+    neighbors = _view_table(plan, native_neighbors, maps, float(ini["Min Angle"]), float(ini["Max Angle"]))
     scene_geometry = bool(len(camera_table) and
                           camera_table.representation.eq("scene_interface").sum() == len(plan.photos) and
                           camera_table.loc[camera_table.representation == "scene_interface", "passed"].all())
-    map_geometry = bool(len(maps) == len(plan.photos) and
-                        camera_table.loc[camera_table.representation == "dmap", "passed"].all())
-    both_neighbors = bool(neighbors.used_for_dmap.all() and (not has_scene or neighbors.serialized_in_result.all()))
+    valid_map_ids = {row["image_id"] for row in depths if row["valid"] > 0}
+    map_geometry = bool(len(maps) >= 2 and len(paths) == len(maps)
+                        and camera_table.loc[camera_table.representation == "dmap", "passed"].all())
+    selected = neighbors.loc[neighbors.used_for_dmap]
+    neighbors_verified = bool(len(selected) and set(selected.reference_id) == set(maps)
+                              and (not has_scene or selected.serialized_in_result.all()))
     map_valid = bool(map_geometry and len(paths) == len(maps) and all(row["valid"] > 0 for row in depths))
-    if not both_neighbors:
-        missing = any("0 images" in row["log"] or "not enough images in view" in row["log"]
-                      for row in runtime["stages"] if row["stage"] == "views_selected")
-        if missing or (has_scene and not neighbors.serialized_in_result.all()):
-            problems.append(dict(category="selection", detail="Seleção recíproca ausente. Examine os vizinhos, pontos compartilhados e logs."))
-        else:
-            problems.append(dict(category="selection", detail="Os vizinhos usados nos dois mapas ainda não puderam ser confirmados."))
+    if not neighbors_verified:
+        problems.append(dict(category="selection", detail="A seleção registrada nos mapas requer verificação. Consulte vistas e logs."))
     if not map_valid:
         problems.append(dict(category="patchmatch", detail="Conjunto DMAP incompleto, sem profundidade positiva ou com geometria incompatível."))
     if not map_geometry or (has_scene and not scene_geometry):
         problems.append(dict(category="geometry", detail="Câmeras ou projeções fixas sem confirmação integral. Consulte a auditoria."))
-    reciprocal, deltas = [], []
-    if map_geometry:
-        for id_1, first in maps.items():
-            for id_2, second in maps.items():
-                if id_1 == id_2:
-                    continue
-                sampled = reciprocal_depths(first, second, consistency)
-                statuses = sampled.status.value_counts().to_dict()
-                reciprocal.append(dict(
-                    reference_id=id_1, target_id=id_2, sampled=len(sampled),
-                    comparable=int(sampled.measured_m.notna().sum()), **statuses,
-                    **distribution(sampled.delta_m, "delta_m"),
-                ))
-                deltas.append(sampled)
-    consistent = bool(len(reciprocal) == 2 and all(row.get("consistent", 0) > 0 for row in reciprocal))
+    reciprocal, deltas = _compare_maps(
+        maps, neighbors, consistency, diagnostics / "08f_depth_consistency_samples.csv.gz",
+    ) if map_geometry else ([], [])
+    agreeing = {row["reference_id"] for row in reciprocal if row.get("consistent", 0) > 0}
+    consistent = bool(valid_map_ids and agreeing == valid_map_ids)
     if map_valid and not consistent:
-        problems.append(dict(category="consistency", detail="Nenhuma concordância externa confirmada nas duas direções. Examine oclusões e descontinuidades."))
+        problems.append(dict(category="consistency", detail="Há mapas sem concordância externa observada nos pares avaliados."))
     sparse_comparison, sparse_sample = sparse_depth_comparison(
         plan.sparse_points, plan.cameras, maps if map_geometry else {},
         {Path(row.path).name: row.mvs_index for row in plan.rows.itertuples()}, consistency,
@@ -991,14 +1116,26 @@ def _diagnose(plan, native, stage, backend, cell_metres, consistency):
         except ValueError as failure:
             problems.append(dict(category="fusion", detail=str(failure)))
     points = cloud_stats.get("points", 0)
+    logged_fused_points = [int(match[1]) for item in runtime["stages"] if item["stage"] == "fusion"
+                           if (match := re.search(r"(\d+) points", item["log"]))]
     fused = bool(runtime["returncode"] == 0 and options.fusion_mode == 0 and points > 0
                  and cloud_stats.get("finite_points") == points
-                 and any(row["stage"] == "fusion" for row in runtime["stages"]))
-    two_views = bool(points and not support.empty and support.loc[support.distinct_views == 2, "points"].sum() == points)
-    if options.fusion_mode == 0 and (not fused or not two_views):
+                 and logged_fused_points and logged_fused_points[-1] == points)
+    supported = bool(points and not support.empty
+                     and support.loc[support.distinct_views.between(2, len(plan.photos)), "points"].sum() == points)
+    two_views = supported and len(plan.photos) == 2
+    associated = cloud_stats.get("associated_counts_by_image", {})
+    participation = [{
+        "image": photo.label, "image_id": plan.cameras[photo.known.name].image_id,
+        "map_valid": plan.cameras[photo.known.name].image_id in valid_map_ids,
+        "dense_points_seen": associated.get(photo.known.name, 0),
+    } for photo in plan.photos]
+    effective = sum(row["map_valid"] and row["dense_points_seen"] > 0 for row in participation)
+    if points and effective < len(plan.photos):
+        problems.append(dict(category="selection", detail="Há fotografias nominais sem contribuição efetiva na nuvem."))
+    if options.fusion_mode == 0 and (not fused or not supported):
         problems.append(dict(category="fusion", detail=(
-            "Mapas válidos sem nuvem com suporte em duas vistas. Compare Min Pixels Fuse e a fusão convencional."
-            if map_valid else "Fusão ou suporte por ponto sem validação. Examine os resultados da estimação."
+            "A nuvem precisa de pelo menos duas vistas por vértice e de uma contagem compatível com o log de fusão."
         )))
     masks = plan.upstream.sparse.preparation
     outlines = building_outlines(masks)
@@ -1026,33 +1163,38 @@ def _diagnose(plan, native, stage, backend, cell_metres, consistency):
         "camera_preservation": camera_table, "pointcloud_diagnostics": pd.DataFrame([cloud_stats]),
         "view_support": support, "coverage_diagnostics": pd.DataFrame(coverage[:2]),
         "building_coverage": pd.DataFrame(coverage[2:]), "failures": pd.DataFrame(problems, columns=["category", "detail"]),
-        "planned_resolution": planned,
+        "planned_resolution": planned, "image_participation": pd.DataFrame(participation),
     }
     for key, grid in grids.items():
         tables[f"grid_{key}"] = grid
     checks = pd.read_csv(plan.upstream.sparse.publication / "08c_check_point_configurations.csv")
-    tables["reserved_checks"] = checks.loc[checks.experiment_id.eq("C01") & checks.point_id.isin([33, 35, 36])]
+    tables["reserved_checks"] = checks.loc[checks.experiment_id.eq(record["configuration"]["experiment_id"])
+                                            & checks.point_id.isin([33, 35, 36])]
     for name, table in tables.items():
         if len(table.columns):
             table.to_csv(diagnostics / f"08f_{name}.csv", index=False)
-    if deltas:
-        pd.concat(deltas, ignore_index=True).to_csv(diagnostics / "08f_depth_consistency_samples.csv.gz", index=False,
-                                                    compression={"method": "gzip", "mtime": 0})
     flags = dict(
         inputs_verified=True, external_program_executed=runtime["returncode"] is not None,
-        external_program_completed=runtime["returncode"] == 0, neighbors_verified=both_neighbors,
+        external_program_completed=runtime["returncode"] == 0, neighbors_verified=neighbors_verified,
         depthmaps_produced=len(paths) > 0, depthmaps_valid=map_valid, external_consistency_evaluated=bool(reciprocal),
         reciprocal_consistency_observed=consistent, dense_fusion_completed=bool(options.fusion_mode == 0 and
             any(row["stage"] == "fusion" for row in runtime["stages"])),
         dense_cloud_produced=points > 0, dense_fusion_valid=fused, camera_geometry_preserved=scene_geometry and map_geometry,
-        two_view_support_verified=two_views, coverage_evaluated=bool(coverage),
+        two_view_support_verified=two_views, minimum_view_support_verified=supported, coverage_evaluated=bool(coverage),
+        all_nominal_views_participate=effective == len(plan.photos),
+    )
+    flags["dense_technically_valid"] = bool(
+        fused and map_valid and neighbors_verified and scene_geometry and consistent and supported and coverage
+        and cloud_stats["points_behind_associated_views"] == 0
     )
     flags["pilot_technically_valid"] = bool(
-        fused and map_valid and both_neighbors and scene_geometry and consistent and two_views and coverage
+        flags["dense_technically_valid"] and two_views and flags["all_nominal_views_participate"]
         and cloud_stats["front_all_fraction"] == 1.
     )
     summary = dict(
-        images=len(plan.photos), maps=len(maps), valid_depth_pixels=sum(row["valid"] for row in depths),
+        images=len(plan.photos), effective_images=effective, scene_points=metadata.get("points"),
+        scene_retains_sparse_structure=scene_retains_sparse_structure, maps=len(maps),
+        valid_depth_pixels=sum(row["valid"] for row in depths),
         dense_points=points, sparse_points=cloud_stats["sparse_points"], coverage=coverage,
         pointcloud=cloud_stats, depthmaps=inventory, depth_diagnostics=depths,
         camera_discrepancies_max=camera_table.select_dtypes(include=[np.number]).drop(
@@ -1133,6 +1275,18 @@ def _review_payload(native, analysis_id, products):
 
 
 def analyze_pilot(plan, processing, backend, *, cell_metres=1., consistency=ConsistencySettings()):
+    if processing.manifest["experiment"] != "C01" or processing.manifest["processing_purpose"] == "fixed_pose_experiment":
+        raise ValueError("A análise piloto está vinculada à C01.")
+    return _analyze_dense(plan, processing, backend, cell_metres=cell_metres, consistency=consistency)
+
+
+def analyze_production(plan, processing, backend, *, cell_metres=1., consistency=ConsistencySettings()):
+    if processing.manifest["processing_purpose"] != "fixed_pose_experiment":
+        raise ValueError("A análise de produção requer uma execução experimental da 08G.")
+    return _analyze_dense(plan, processing, backend, cell_metres=cell_metres, consistency=consistency)
+
+
+def _analyze_dense(plan, processing, backend, *, cell_metres, consistency):
     """Publish a hash-bound review without modifying or recreating the native products."""
     from . import analise_densa, mapas_profundidade, visualizacao_densa
 
@@ -1149,6 +1303,7 @@ def analyze_pilot(plan, processing, backend, *, cell_metres=1., consistency=Cons
                     sample="uniform ranks of valid raster pixels, independently in each direction",
                     occupancy="occupied positive-area cells / all positive-area cells",
                     area_weighted_occupancy="effective area of occupied cells / polygon area")
+    production = native.manifest["processing_purpose"] == "fixed_pose_experiment"
     request = identity(dict(processing=native.manifest_sha256, settings=settings, code=code, sdk=backend.reader))
     base = native.directory / "analysis"
     with _lock(base):
@@ -1161,13 +1316,16 @@ def analyze_pilot(plan, processing, backend, *, cell_metres=1., consistency=Cons
         final = base / analysis_id
         start = perf_counter()
         try:
-            summary, flags, cloud, maps, grids, outlines, deltas, sparse = _diagnose(
-                plan, native, stage, backend, cell_metres, consistency,
-            )
-            display_counts = visualizacao_densa.write_pilot_figures(
-                stage / "figures", plan, cloud, maps, grids, outlines, deltas, sparse,
-            )
-            _write_pilot_macros(stage, native, summary)
+            with monitor_analysis_memory() as memory:
+                summary, flags, cloud, maps, grids, outlines, deltas, sparse = _diagnose(
+                    plan, native, stage, backend, cell_metres, consistency,
+                )
+                prefix = f"08g-{native.manifest['experiment'].lower()}" if production else "08f-c01"
+                display_counts = visualizacao_densa.write_pilot_figures(
+                    stage / "figures", plan, cloud, maps, grids, outlines, deltas, sparse, prefix=prefix,
+                )
+            if not production:
+                _write_pilot_macros(stage, native, summary)
             products = _products(stage)
             review_payload = _review_payload(native, analysis_id, products)
             review_id = identity(review_payload)
@@ -1190,7 +1348,7 @@ def analyze_pilot(plan, processing, backend, *, cell_metres=1., consistency=Cons
                 command=native.manifest["command"], native_products=native.manifest["products"],
                 eop_fixed=True, iop_fixed=True, world_coordinates_unit="metre", coordinate_normalization=False, tower_mode=0,
                 statistics=summary, validation=flags, analysis_settings=settings, code=code,
-                resource_diagnostics=native.manifest["runtime"] | dict(analysis_seconds=perf_counter() - start,
+                resource_diagnostics=native.manifest["runtime"] | memory | dict(analysis_seconds=perf_counter() - start,
                     analysis_payload_bytes=sum(entry["bytes"] for entry in products.values())),
                 display_counts=display_counts, review_id=review_id, products=products,
                 readiness_at_publication=dict(pilot_visually_approved=False, two_view_dense_viability_demonstrated=False,
@@ -1231,10 +1389,12 @@ def _load_analysis(processing, directory):
     return DenseRun(processing, directory, record)
 
 
-def inspect_run(root=None, execution_id=None, analysis_id=None):
+def inspect_run(root=None, execution_id=None, analysis_id=None, *, experiment="C01"):
     """Verify one archived run and its chosen analysis without running OpenMVS."""
     root = find_repository_root(root)
-    base = root / DENSE / "C01"
+    if not re.fullmatch(r"C0[1-8]", experiment):
+        raise ValueError("Identificador de configuração SfM/MVS inválido.")
+    base = root / DENSE / experiment
     if execution_id is None:
         directory = _latest(base, PROCESS_MANIFEST).parent
     elif re.fullmatch(ID_PATTERN, execution_id):
@@ -1242,6 +1402,8 @@ def inspect_run(root=None, execution_id=None, analysis_id=None):
     else:
         raise ValueError("EXECUTION_ID inválido.")
     native = load_processing(root, directory)
+    if native.manifest["experiment"] != experiment:
+        raise ValueError("A execução pertence a outra configuração.")
     base = directory / "analysis"
     if analysis_id is None:
         analysis = _latest(base, MANIFEST).parent

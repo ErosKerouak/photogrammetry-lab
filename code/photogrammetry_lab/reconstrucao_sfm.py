@@ -246,8 +246,8 @@ def _check_rasters(directory, mapping, camera, mask_stats):
     return fraction
 
 
-def load_sparse_plan(root=None, experiment="C01"):
-    """Read the latest full 08C manifest, with no fallback to older runs."""
+def load_sparse_plans(root=None, experiments=None):
+    """Audit the full 08C publication once and select independent 07C inputs."""
     root = find_repository_root(root)
     source = _current_preparation_manifest(root)
     digest = _sha256(source)
@@ -266,9 +266,10 @@ def load_sparse_plan(root=None, experiment="C01"):
     for name, actual in plan.input_hashes.items():
         if name != PREPARATION_NOTEBOOK and manifest["input_sha256"][name] != actual:
             raise ValueError(f"Entrada da 08C alterada desde a publicação: {name}")
-    config = next((row for row in plan.configurations if row["experiment_id"] == experiment), None)
-    if config is None or not 2 <= len(config["images"]) <= 6:
-        raise ValueError(f"Experimento de duas a seis vistas ausente da seleção 07C: {experiment}")
+    eligible = {row["experiment_id"]: row for row in plan.configurations if 2 <= len(row["images"]) <= 6}
+    requested = tuple(eligible) if experiments is None else tuple(experiments)
+    if not requested or len(set(requested)) != len(requested) or not set(requested) <= eligible.keys():
+        raise ValueError(f"Seleção de experimentos de duas a seis vistas incompatível com a 07C. {requested}")
     directory = source.parent
     cameras, known = read_known_model(directory / "camera_model")
     mapping = pd.read_csv(directory / "08c_image_mapping.csv")
@@ -302,10 +303,16 @@ def load_sparse_plan(root=None, experiment="C01"):
         )
     if _sha256(source) != digest:
         raise ValueError("Manifesto da 08C alterado durante a inspeção.")
-    return SparsePlan(
-        plan, directory, manifest, digest, config, tuple(photos[name] for name in config["images"]),
+    return {experiment: SparsePlan(
+        plan, directory, manifest, digest, eligible[experiment],
+        tuple(photos[name] for name in eligible[experiment]["images"]),
         plan.input_hashes[PREPARATION_NOTEBOOK] == manifest["input_sha256"][PREPARATION_NOTEBOOK],
-    )
+    ) for experiment in requested}
+
+
+def load_sparse_plan(root=None, experiment="C01"):
+    """Read the latest full 08C manifest for one configuration."""
+    return load_sparse_plans(root, (experiment,))[experiment]
 
 
 def configuration_inventory(plan):
@@ -945,6 +952,7 @@ class SparseRun:
                            residual, tracks, grid, outlines, references, self.settings.coverage_cell_m)
         return dict(
             points=len(points), observations=len(residual), images=len(self.plan.photos),
+            features=sum(photo["features"] for photo in self.completed["features"].record["result"]["photos"]),
             descriptor_matches=int(pairs.descriptor_matches.sum()), ransac_inliers=int(pairs.ransac_inliers.sum()),
             known_compatible=int(pairs.known_compatible.sum()), verified_matches=int(pairs.accepted.sum()),
             matches_in_final_tracks=int(pairs.used_in_final_tracks.sum()),

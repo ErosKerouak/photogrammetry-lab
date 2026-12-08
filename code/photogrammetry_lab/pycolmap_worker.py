@@ -260,17 +260,33 @@ def write_verified_geometry(request):
 
 
 def seed_synthetic_matches(request):
-    """Store controlled observations in the isolated two-view tests."""
+    """Store controlled observations for isolated fixed-pose tests."""
     with closing(colmap.Database.open("database.db")) as db:
         images = sorted(db.read_all_images(), key=lambda image: image.image_id)
-        if len(images) != 2 or any(not image.name.startswith("synthetic_") for image in images):
-            raise ValueError("As correspondências de controle exigem duas imagens sintéticas.")
+        if not 2 <= len(images) <= 6 or any(not image.name.startswith("synthetic_") for image in images):
+            raise ValueError("As correspondências de controle exigem de duas a seis imagens sintéticas.")
+        counts = {}
         for image in images:
             uv = np.asarray(request["keypoints"][image.name], dtype=np.float32)
             db.write_keypoints(image.image_id, uv)
-        indices = np.arange(len(uv), dtype=np.uint32)
-        db.write_matches(*(image.image_id for image in images), np.column_stack((indices, indices)))
-    return dict(observations=2 * len(uv))
+            counts[image.image_id] = len(uv)
+        if "pairs" not in request:
+            if len(images) != 2 or len(set(counts.values())) != 1:
+                raise ValueError("Informe as correspondências explícitas do controle multivista.")
+            indices = np.arange(len(uv), dtype=np.uint32)
+            db.write_matches(*counts, np.column_stack((indices, indices)))
+        else:
+            seen = set()
+            for pair in request["pairs"]:
+                a, b = pair["image_id1"], pair["image_id2"]
+                indices = np.asarray(pair["matches"])
+                if (a not in counts or b not in counts or a >= b or (a, b) in seen or indices.ndim != 2
+                        or indices.shape[1] != 2 or not np.issubdtype(indices.dtype, np.integer)
+                        or np.any(indices < 0) or np.any(indices >= [counts[a], counts[b]])):
+                    raise ValueError("Par sintético ou índices de feições inválidos.")
+                db.write_matches(a, b, indices.astype(np.uint32))
+                seen.add((a, b))
+    return dict(observations=sum(counts.values()))
 
 
 def tracks_from_edges(edges):

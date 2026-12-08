@@ -176,8 +176,11 @@ class DenseInfrastructureTests(unittest.TestCase):
         source = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code")
         nodes = list(ast.walk(ast.parse(source)))
         self.assertFalse(any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) for node in nodes))
-        self.assertIn('MODE = "plan"', source)
-        self.assertIn("PUBLISH_ARTICLE = False", source)
+        mode = [node.value.value for node in nodes if isinstance(node, ast.Assign)
+                and any(isinstance(target, ast.Name) and target.id == "MODE" for target in node.targets)]
+        self.assertEqual(len(mode), 1)
+        self.assertIn(mode[0], {"plan", "pilot", "inspect", "diagnostic"})
+        self.assertIn('if MODE in {"pilot", "diagnostic"}:', source)
 
     def test_conversion_manifest_and_all_linked_input_hashes(self):
         config = {"experiment_id": "C01", "images": ["left", "right"]}

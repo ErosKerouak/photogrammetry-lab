@@ -32,8 +32,8 @@ def _limits(values, quantiles=(2, 98)):
     return lo, hi
 
 
-def _save(fig, folder, label):
-    save_figure_pair(fig, folder, f"08f-c01-{label}", transparent=False)
+def _save(fig, folder, prefix, label):
+    save_figure_pair(fig, folder, f"{prefix}-{label}", transparent=False)
     plt.close(fig)
 
 
@@ -50,7 +50,7 @@ def _boundaries(ax, regions, outlines, *, labels=False):
             ax.annotate(name, (position.x, position.y), color="firebrick", fontsize=8)
 
 
-def _map_figures(folder, photos, maps, cameras):
+def _map_figures(folder, prefix, photos, maps, cameras):
     fig, axes = plt.subplots(1, len(photos), figsize=(10, 4), layout="constrained", squeeze=False)
     for ax, photo in zip(axes[0], photos, strict=True):
         with Image.open(photo.pixels) as image:
@@ -58,7 +58,7 @@ def _map_figures(folder, photos, maps, cameras):
             image.thumbnail((1500, 1500))
             ax.imshow(image, extent=(0, width, height, 0))
         ax.set(title=photo.label, xlabel="Coluna no recorte 08C (px)", ylabel="Linha (px)")
-    _save(fig, folder, "fotografias")
+    _save(fig, folder, prefix, "fotografias")
     selected = [(photo.label, maps[cameras[photo.known.name].image_id])
                 for photo in photos if cameras[photo.known.name].image_id in maps]
     if not selected:
@@ -93,7 +93,7 @@ def _map_figures(folder, photos, maps, cameras):
                 if i == len(selected) - 1:
                     fig.colorbar(handle, ax=list(axes[j]), label=labels[j], shrink=.8)
             ax.set(title=f"{label} · {labels[j]}", xlabel="Coluna DMAP (px)", ylabel="Linha (px)")
-    _save(fig, folder, "mapas")
+    _save(fig, folder, prefix, "mapas")
     if depth_values.size:
         fig, ax = plt.subplots(figsize=(8, 3.8), layout="constrained")
         edges = np.histogram_bin_edges(depth_values, bins=55)
@@ -102,10 +102,10 @@ def _map_figures(folder, photos, maps, cameras):
                 ax.hist(values, bins=edges, density=True, histtype="step", label=f"{label} · n={len(values):,}")
         ax.set(xlabel="Profundidade Z da câmera (m)", ylabel="Densidade da amostra (1/m)")
         ax.legend()
-        _save(fig, folder, "distribuicao-profundidades")
+        _save(fig, folder, prefix, "distribuicao-profundidades")
 
 
-def _difference_figures(folder, deltas, sparse):
+def _difference_figures(folder, prefix, deltas, sparse):
     if deltas:
         fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
         pairs = [frame for frame in deltas if len(frame)]
@@ -122,10 +122,10 @@ def _difference_figures(folder, deltas, sparse):
         a.axvline(0, color=".45", linewidth=.8)
         a.set(xlabel="ΔZ da câmera (m), janela P1–P99", ylabel="Amostras")
         if pairs:
-            a.legend(fontsize=8)
+            a.legend(fontsize=7, ncol=max(1, len(pairs) // 5))
             statuses.plot.barh(ax=b, width=.85)
         b.set(xlabel="Fração das amostras por direção", ylabel="")
-        _save(fig, folder, "consistencia-reciproca")
+        _save(fig, folder, prefix, "consistencia-reciproca")
     if not sparse.empty:
         groups = list(sparse.groupby("image"))
         fig, axes = plt.subplots(1, len(groups), figsize=(5 * len(groups), 4), layout="constrained", squeeze=False)
@@ -141,10 +141,10 @@ def _difference_figures(folder, deltas, sparse):
             ax.invert_yaxis()
             ax.legend(fontsize=7)
         fig.colorbar(handle, ax=list(axes[0]), label="DMAP − profundidade esparsa (m)", shrink=.75)
-        _save(fig, folder, "comparacao-profundidade-esparsa")
+        _save(fig, folder, prefix, "comparacao-profundidade-esparsa")
 
 
-def _cloud_figures(folder, cloud, sparse, preparation, outlines):
+def _cloud_figures(folder, prefix, cloud, sparse, preparation, outlines):
     finite = np.isfinite(cloud.xyz).all(axis=1)
     indices = _sample_indices(np.flatnonzero(finite), DISPLAY_POINTS, 805)
     if not len(indices):
@@ -167,7 +167,7 @@ def _cloud_figures(folder, cloud, sparse, preparation, outlines):
     for ax in axes:
         _boundaries(ax, regions, outlines, labels=True)
         ax.set(xlabel="X local (m)", ylabel="Y local (m)", aspect="equal")
-    _save(fig, folder, "nuvens-planta")
+    _save(fig, folder, prefix, "nuvens-planta")
     fig = plt.figure(figsize=(11, 5), layout="constrained")
     for i, (take, title) in enumerate(((indices, "Área reconstruída"), (main_indices, "Região principal"))):
         ax = fig.add_subplot(1, 2, i + 1, projection="3d")
@@ -178,12 +178,12 @@ def _cloud_figures(folder, cloud, sparse, preparation, outlines):
             extents = np.ptp(coords, axis=0)
             ax.set_box_aspect(np.maximum(extents, 1e-3))
         ax.set(title=f"{title} · n={len(take):,}", xlabel="X (m)", ylabel="Y (m)", zlabel="Z (m)")
-    _save(fig, folder, "nuvem-3d")
+    _save(fig, folder, prefix, "nuvem-3d")
     return dict(cloud_xy_shown=len(indices), cloud_3d_shown=len(indices),
                 main_cloud_3d_shown=len(main_indices), sparse_xy_shown=len(sparse))
 
 
-def _grid_figures(folder, grids, preparation, outlines):
+def _grid_figures(folder, prefix, grids, preparation, outlines):
     if "main" not in grids or "context" not in grids:
         return
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), layout="constrained")
@@ -206,17 +206,17 @@ def _grid_figures(folder, grids, preparation, outlines):
         _boundaries(ax, [(preparation.region, ".25")], outlines, labels=True)
         ax.set(title="Densidade na região principal" if name == "main" else "Ocupação e edificações no contexto",
                xlabel="X local (m)", ylabel="Y local (m)", aspect="equal")
-    _save(fig, folder, "cobertura")
+    _save(fig, folder, prefix, "cobertura")
 
 
-def write_pilot_figures(directory, plan, cloud, maps, grids, outlines, deltas, sparse_comparison):
+def write_pilot_figures(directory, plan, cloud, maps, grids, outlines, deltas, sparse_comparison, *, prefix="08f-c01"):
     directory = Path(directory)
     directory.mkdir()
-    _map_figures(directory, plan.photos, maps, plan.cameras)
-    _difference_figures(directory, deltas, sparse_comparison)
+    _map_figures(directory, prefix, plan.photos, maps, plan.cameras)
+    _difference_figures(directory, prefix, deltas, sparse_comparison)
     if cloud is not None and len(cloud.xyz):
         preparation = plan.upstream.sparse.preparation
-        counts = _cloud_figures(directory, cloud, plan.sparse_points, preparation, outlines)
-        _grid_figures(directory, grids, preparation, outlines)
+        counts = _cloud_figures(directory, prefix, cloud, plan.sparse_points, preparation, outlines)
+        _grid_figures(directory, prefix, grids, preparation, outlines)
         return counts
     return {}
