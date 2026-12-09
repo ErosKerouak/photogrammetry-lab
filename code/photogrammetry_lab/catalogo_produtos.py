@@ -18,9 +18,12 @@ from .publicacao import AmbiguousPublication, published_matches
 from .revisao_sfm import APPROVED
 
 STAGE = Path("08_sfm")
-LINKS = {"sparse": "sparse.ply", "dense": "dense.ply", "keep": "keep.bits"}
+LINKS = {"sparse": "sparse.ply", "dense": "dense.ply", "keep": "keep.bits", "ground_seeds": "ground_seeds.csv",
+         "ground_seed_regions": "ground_seed_regions.json"}
 EXPERIMENTS = filtering.EXPECTED
 SCHEMA = 1
+GROUND_PRODUCTS = {"ground_seeds", "ground_seed_regions", "ground_seed_support"}
+GROUND_REVIEWS = Path("diagnostics/09_mdt/characterization/reviews")
 
 
 def _status(technical, approval, **fields):
@@ -69,7 +72,7 @@ def _workspace(paths, directory, native_inputs, manifest_products, scene_table):
     return entries
 
 
-def _catalog_data(paths):
+def _catalog_data(paths, *, include_ground_seeds=True):
     """Derive metadata and expose only the contents of verified scientific records."""
     root = paths.root
     publication = experiments.select_consolidation(root)
@@ -157,6 +160,10 @@ def _catalog_data(paths):
             historical=_historical_runs(paths, name, authority, run, policy),
         )
     record["diagnostics"] = dict(sorted(figures.items()))
+    if include_ground_seeds and (paths.processed / "09_mdt/characterization").is_dir():
+        from .sementes_terreno import add_ground_products
+
+        add_ground_products(paths, record)
     return record
 
 
@@ -462,6 +469,18 @@ def _catalog_entries(paths, record):
     return dict(sorted(links.items())), dict(sorted(snippets.items()))
 
 
+def _upstream_experiment(experiment):
+    upstream = experiment | {"products": {key: value for key, value in experiment["products"].items()
+                                          if key not in GROUND_PRODUCTS}}
+    if "dependencies" in experiment:
+        upstream["dependencies"] = {key: ref for key, ref in experiment["dependencies"].items()
+                                    if not key.startswith("terrain_")}
+    if "decisions" in experiment:
+        upstream["decisions"] = {key: ref for key, ref in experiment["decisions"].items()
+                                 if not Path(key).is_relative_to(GROUND_REVIEWS)}
+    return upstream
+
+
 class ProductCatalog:
     """Read the derived inventory and resolve products or their native workspaces."""
 
@@ -487,10 +506,15 @@ class ProductCatalog:
             raise FileNotFoundError(f"Produto vigente indisponível: {experiment}/{product}.")
         filtering_product = product in {"keep", "filter_mask", "filtered", "filtered_ply"}
         for key, reference in entry["dependencies"].items():
-            if filtering_product or not key.startswith("filtering_"):
-                _check_reference(self.paths, reference)
+            if key.startswith("terrain_") and product not in GROUND_PRODUCTS:
+                continue
+            if not filtering_product and product not in GROUND_PRODUCTS and key.startswith("filtering_"):
+                continue
+            _check_reference(self.paths, reference)
         for name, expected in entry["decisions"].items():
-            if not filtering_product and Path(name).is_relative_to(filtering.FILTERING):
+            if product not in GROUND_PRODUCTS and Path(name).is_relative_to(GROUND_REVIEWS):
+                continue
+            if not filtering_product and product not in GROUND_PRODUCTS and Path(name).is_relative_to(filtering.FILTERING):
                 continue
             directory = self.paths.path(name, strict=True)
             if sorted(path.name for path in directory.glob("*.json")) != expected:
@@ -535,17 +559,22 @@ class ProductCatalog:
             raise ValueError(f"Link inválido ou com destino divergente: {path}")
         return path
 
-    def validate(self):
+    def validate(self, *, include_ground_seeds=True):
         """Verify current authorities, on-disk links and the generated inventory."""
         stored = self.status()
+        if not include_ground_seeds:
+            stored["experiments"] = {name: _upstream_experiment(entry) for name, entry in stored["experiments"].items()}
         for name, destination in _catalog_entries(self.paths, stored)[0].items():
             self._verify_link(name, destination)
-        current = _catalog_data(self.paths)
+        current = _catalog_data(self.paths, include_ground_seeds=include_ground_seeds)
         if stored != current:
             raise ValueError("Catálogo desatualizado em relação aos registros científicos. Execute refresh.")
         for name, content in _catalog_entries(self.paths, current)[1].items():
             path = self.paths.path(name, strict=True)
-            if path.is_symlink() or read_json(path) != content:
+            observed = read_json(path)
+            if not include_ground_seeds and Path(name).name == "manifest.json":
+                observed = _upstream_experiment(observed)
+            if path.is_symlink() or observed != content:
                 raise ValueError(f"Arquivo derivado incompatível com o catálogo: {path}")
         return stored
 

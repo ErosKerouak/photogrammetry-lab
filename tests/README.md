@@ -20,3 +20,8 @@ environment is unavailable.
 relocation, selection from manifests, publication gates, name collisions,
 and rollback. The 08H integration test also verifies the catalog's
 packed-mask reader and withdrawal of a product after a rejected review.
+
+`test_terreno_09a.py` checks exact cell statistics on flat and inclined
+terrain, sparse heights, boundary cells, false candidates on roofs,
+reader equivalence, regional decisions, held-out cells, catalog release
+and the article publication gate. These tests use synthetic clouds.
