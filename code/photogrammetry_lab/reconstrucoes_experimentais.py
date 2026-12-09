@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import os
 import re
 import shutil
 from dataclasses import asdict, dataclass
@@ -21,10 +20,11 @@ from . import interface_openmvs as e
 from . import reconstrucao_densa as f
 from . import reconstrucao_sfm as d
 from .analise_densa import height_extremes, read_dense_ply
-from .build_variables_tex import build_variables_tex
 from .latex_utils import save_variable_as_tex
 from .mapas_profundidade import ConsistencySettings, read_depthmap
-from .paths import find_repository_root
+from .paths import ProjectPaths, find_repository_root
+from .proveniencia_armazenamento import source_maps_match
+from .publicacao import ArticlePublisher, article_files, published_matches, select_publication
 from .reconstrucao_telhados import identity
 from .revisao_sfm import APPROVED, STATES, latest_decision, save_decision
 from .sfm_environment import CondaSettings
@@ -1080,11 +1080,41 @@ class Consolidation:
         return pd.read_csv(self.directory / relative)
 
 
+def _consolidation_base(root):
+    return ProjectPaths(root).diagnostic_stage("08_sfm/experiments") / "runs"
+
+
+def consolidation_paths(root):
+    """Find both legacy and current-format inventories without ranking them by age."""
+    paths = ProjectPaths(root)
+    return tuple(sorted(
+        paths.path(path, strict=True) for base in (root / EXPERIMENTS, _consolidation_base(root))
+        for path in base.glob(f"*/{MANIFEST}") if re.fullmatch(f.ID_PATTERN, path.parent.name)
+    ))
+
+
+def select_consolidation(root, *, require_complete=False):
+    root = find_repository_root(root)
+    records = {path: d._read_json(path) for path in consolidation_paths(root)}
+    complete = {path: record["products"] for path, record in records.items()
+                if record["readiness"]["inputs_ready_for_08h"] is True}
+    candidates = complete or ({} if require_complete else
+                              {path: record["products"] for path, record in records.items()})
+    verified = {path: load_consolidation(root, path.parent.name, verify_sources=False) for path in candidates}
+    selected = select_publication(root, "08g", candidates)
+    return verified.get(selected)
+
+
 def load_consolidation(root, execution_id, *, verify_sources=True):
     root = find_repository_root(root)
     if not re.fullmatch(f.ID_PATTERN, execution_id):
         raise ValueError("Identificador de consolidação inválido.")
-    directory = root / EXPERIMENTS / execution_id
+    directories = [base / execution_id for base in (root / EXPERIMENTS, _consolidation_base(root))
+                   if (base / execution_id).exists() or (base / execution_id).is_symlink()]
+    if len(directories) > 1:
+        raise ValueError(f"Identificador 08G presente em dois locais: {execution_id}")
+    directory = directories[0] if directories else root / EXPERIMENTS / execution_id
+    ProjectPaths(root).path(directory, strict=True)
     path = directory / MANIFEST
     manifest = d._read_json(path)
     if (directory.is_symlink() or path.is_symlink() or manifest["schema"] != 1
@@ -1140,12 +1170,16 @@ def consolidate(batch, *, limits=BatchLimits(), progress=print):
             events={path.relative_to(root).as_posix(): d._sha256(path) for path in events}, code=code,
         ))
         request_id = identity(request)
-        for path in _manifest_paths(base, MANIFEST):
-            if d._read_json(path).get("request_id") == request_id:
+        for path in consolidation_paths(root):
+            old = d._read_json(path)["request"]
+            if {key: value for key, value in old.items() if key != "code"} == {
+                key: value for key, value in request.items() if key != "code"
+            } and source_maps_match(old.get("code", {}), code):
                 return load_consolidation(root, path.parent.name, verify_sources=False)
         execution_id = uuid4().hex
-        stage, target = base / f".work-{execution_id}", base / execution_id
-        stage.mkdir()
+        reports = _consolidation_base(root)
+        stage, target = reports / f".work-{execution_id}", reports / execution_id
+        stage.mkdir(parents=True)
         try:
             budgets = resource_plan(batch, limits).set_index("experiment_id").to_dict(orient="index") if batch.policy else {}
             if progress:
@@ -1181,47 +1215,46 @@ def consolidate(batch, *, limits=BatchLimits(), progress=print):
             stage.rename(target)
         except BaseException:
             if stage.is_dir():
-                stage.rename(base / f".failed-{execution_id}")
+                stage.rename(reports / f".failed-{execution_id}")
             raise
-    return load_consolidation(root, execution_id, verify_sources=False)
+    publication = load_consolidation(root, execution_id, verify_sources=False)
+    if readiness["completed_ids"]:
+        ArticlePublisher(root).prepare("08g", publication.directory, article_files(publication.manifest["products"]),
+                                       manifest=publication.directory / MANIFEST)
+    if readiness["inputs_ready_for_08h"]:
+        from .catalogo_produtos import refresh_existing_catalog
+
+        refresh_existing_catalog(root)
+    return publication
 
 
 def publish_article(batch, publication):
     """Promote consolidated figures and macros of the exact currently approved results."""
     root = batch.root
-    paper = root / "paper"
     with d._lock(root / EXPERIMENTS):
         _require_policy(batch)
         original = load_consolidation(root, publication.directory.name)
         included = original.manifest["readiness"]["completed_ids"]
         if not included:
             return []
+        if not original.manifest["readiness"]["inputs_ready_for_08h"]:
+            paths = ProjectPaths(root)
+            for path in consolidation_paths(root):
+                prior = d._read_json(path)
+                if prior["readiness"]["inputs_ready_for_08h"] and published_matches(paths, prior["products"]):
+                    raise ValueError("O artigo já contém a publicação integral da 08G.")
         for experiment in included:
             state = inspect_experiment(batch, experiment)
             references, _ = _source_records(batch, state)
             if not state.completed or references != original.manifest["request"]["publications"][experiment]:
                 raise ValueError(f"Os produtos aprovados mudaram desde a consolidação. {experiment}")
-        with TemporaryDirectory(prefix=".08g-article-", dir=paper) as folder:
-            work = Path(folder)
-            variables = work / "variables"
-            variables.mkdir()
-            for path in (paper / "variables").glob("*.tex"):
-                shutil.copyfile(path, variables / path.name)
-            updates = []
-            for name in original.manifest["products"]:
-                path = Path(name)
-                if path.parent not in (Path("figures"), Path("variables")):
-                    continue
-                target = work / path
-                target.parent.mkdir(exist_ok=True)
-                shutil.copyfile(original.directory / path, target)
-                updates.append((target, paper / path))
-            aggregate = build_variables_tex(variables, work / "variables_all.tex")
-            aggregate.write_text(aggregate.read_text(encoding="utf-8").replace(
-                f"% Source dir:   {variables.as_posix()}", "% Source dir:   paper/variables", 1,
-            ), encoding="utf-8")
-            for source, target in updates:
-                target.parent.mkdir(exist_ok=True)
-                os.replace(source, target)
-            os.replace(aggregate, paper / aggregate.name)
-    return [target for _, target in updates]
+        publisher = ArticlePublisher(root)
+        candidate = publisher.prepare("08g", original.directory, article_files(original.manifest["products"]),
+                                      manifest=original.directory / MANIFEST)
+        limited = any(row["dense_visual_status"] == "approved_with_limitations" for row in
+                      original.manifest["request"]["status"] if row["experiment_id"] in included)
+        updates = publisher.publish(candidate, approval_check=lambda: "approved_with_limitations" if limited else "approved")
+    from .catalogo_produtos import refresh_existing_catalog
+
+    refresh_existing_catalog(root)
+    return updates

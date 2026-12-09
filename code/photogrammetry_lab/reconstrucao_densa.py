@@ -25,11 +25,11 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
+from .publicacao import ArticlePublisher, article_files, report_outputs
 from .analise_densa import (
     building_outlines, camera_readback, coverage_grid, pointcloud_diagnostics, projected_depth_masks,
     read_dense_ply, scene_readback, sparse_depth_comparison,
 )
-from .build_variables_tex import build_variables_tex
 from .camera_colmap import quaternion_xyzw
 from .interface_openmvs import (
     ARCHIVE, CANDIDATE, CPP_READER, C_FIELDS, K_FIELDS, MANIFEST as INTERFACE_MANIFEST,
@@ -37,7 +37,8 @@ from .interface_openmvs import (
     _regular_products as _products, compare_cameras, load_openmvs_plan, verify_workspace,
 )
 from .latex_utils import save_variable_as_tex, scientific_tex
-from .paths import find_repository_root
+from .paths import find_repository_root, module_path
+from .proveniencia_armazenamento import checkpoint_source_hash
 from .mapas_profundidade import ConsistencySettings, depth_diagnostics, distribution, read_depthmap, reciprocal_depths
 from .reconstrucao_sfm import (
     STAGE, _file_record, _lock, _read_json, _samples, _sha256, _write_json, verify_products,
@@ -1304,7 +1305,10 @@ def _analyze_dense(plan, processing, backend, *, cell_metres, consistency):
                     occupancy="occupied positive-area cells / all positive-area cells",
                     area_weighted_occupancy="effective area of occupied cells / polygon area")
     production = native.manifest["processing_purpose"] == "fixed_pose_experiment"
-    request = identity(dict(processing=native.manifest_sha256, settings=settings, code=code, sdk=backend.reader))
+    checkpoint_code = code | {"reconstrucao_densa.py": checkpoint_source_hash(
+        module_path("reconstrucao_densa"), code["reconstrucao_densa.py"]
+    )}
+    request = identity(dict(processing=native.manifest_sha256, settings=settings, code=checkpoint_code, sdk=backend.reader))
     base = native.directory / "analysis"
     with _lock(base):
         for path in base.glob(f"*/{MANIFEST}"):
@@ -1316,16 +1320,17 @@ def _analyze_dense(plan, processing, backend, *, cell_metres, consistency):
         final = base / analysis_id
         start = perf_counter()
         try:
-            with monitor_analysis_memory() as memory:
-                summary, flags, cloud, maps, grids, outlines, deltas, sparse = _diagnose(
-                    plan, native, stage, backend, cell_metres, consistency,
-                )
-                prefix = f"08g-{native.manifest['experiment'].lower()}" if production else "08f-c01"
-                display_counts = visualizacao_densa.write_pilot_figures(
-                    stage / "figures", plan, cloud, maps, grids, outlines, deltas, sparse, prefix=prefix,
-                )
-            if not production:
-                _write_pilot_macros(stage, native, summary)
+            with report_outputs(plan.root, "08f", stage) as reports:
+                with monitor_analysis_memory() as memory:
+                    summary, flags, cloud, maps, grids, outlines, deltas, sparse = _diagnose(
+                        plan, native, stage, backend, cell_metres, consistency,
+                    )
+                    prefix = f"08g-{native.manifest['experiment'].lower()}" if production else "08f-c01"
+                    display_counts = visualizacao_densa.write_pilot_figures(
+                        reports / "figures", plan, cloud, maps, grids, outlines, deltas, sparse, prefix=prefix,
+                    )
+                if not production:
+                    _write_pilot_macros(reports, native, summary)
             products = _products(stage)
             review_payload = _review_payload(native, analysis_id, products)
             review_id = identity(review_payload)
@@ -1518,34 +1523,15 @@ def readiness(run):
 
 
 def publish_article_artifacts(run, review_id):
-    """Promote the explicitly approved pilot's figures and macros via existing tools."""
+    """Promote the explicitly approved pilot's figures and macros."""
     run = _verified_review(run, review_id)
-    paper = run.processing.root / "paper"
     with _lock(run.directory / "review"):
         if (run.manifest["processing_purpose"] != "computational_viability_pilot"
                 or not readiness(run)["pilot_visually_approved"]):
             raise ValueError("A promoção de figuras e macros exige a aprovação visual do piloto.")
-        with _lock(run.processing.directory.parent / ".article"), TemporaryDirectory(prefix=".08f-article-", dir=paper) as folder:
-            stage = Path(folder)
-            variables = stage / "variables"
-            variables.mkdir()
-            for path in (paper / "variables").glob("*.tex"):
-                shutil.copyfile(path, variables / path.name)
-            updates = []
-            for name in run.manifest["products"]:
-                relative = Path(name)
-                if relative.parent in (Path("variables"), Path("figures")):
-                    artifact = stage / relative
-                    artifact.parent.mkdir(exist_ok=True)
-                    shutil.copyfile(run.directory / relative, artifact)
-                    updates.append((artifact, paper / relative))
-            combined = build_variables_tex(variables, stage / "variables_all.tex")
-            content = combined.read_text(encoding="utf-8").replace(
-                f"% Source dir:   {variables.as_posix()}", "% Source dir:   paper/variables", 1,
-            )
-            combined.write_text(content, encoding="utf-8")
-            for source, target in updates:
-                target.parent.mkdir(exist_ok=True)
-                os.replace(source, target)
-            os.replace(combined, paper / combined.name)
-    return [target for _, target in updates]
+        publisher = ArticlePublisher(run.processing.root)
+        files = article_files(run.manifest["products"])
+        manifest = run.directory / MANIFEST
+        candidate = publisher.prepare("08f", run.directory, files, manifest=manifest if manifest.is_file() else None)
+        publisher.publish(candidate, approval_check=lambda: "approved")
+        return [publisher.paths.paper / name for name in files]

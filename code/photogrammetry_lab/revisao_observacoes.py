@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .paths import module_path
+from .proveniencia_armazenamento import source_matches
 from .analise_precisao import validate_analysis_inputs
 from .dados_selecao import KEY
 from .fotogrametria import ground_to_pixels
@@ -47,7 +48,7 @@ def read_json(path):
 
 def checked_hashes(root, hashes):
     return [str(name) for name, digest in hashes.items()
-            if not (root / name).is_file() or file_hash(root / name) != digest]
+            if not (root / name).is_file() or not source_matches(name, digest, file_hash(root / name))]
 
 
 def source_hash(root, relative):
@@ -65,8 +66,9 @@ def validate_review_inputs(root):
         diffs = checked_hashes(root, report["input_hashes"])
         if diffs:
             raise StaleReviewError("Aguardando reprocessamento. Entradas alteradas: " + ", ".join(diffs))
-        code_hash = file_hash(root / module_path("analise_precisao"))
-        if (report["analysis_code_sha256"] != code_hash
+        source = module_path("analise_precisao")
+        code_hash = report["analysis_code_sha256"]
+        if (not source_matches(source, code_hash, file_hash(root / source))
                 or source_hash(root, report["notebook"]) != report["notebook_source_sha256"]
                 or report["analysis_id"] != identity(dict(reconstruction=report["reconstruction_execution_id"],
                     inputs=report["input_hashes"], analysis_code=code_hash, notebook_source=report["notebook_source_sha256"]))):

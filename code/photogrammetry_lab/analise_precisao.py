@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .paths import module_path
+from .proveniencia_armazenamento import source_matches
 from .reconstrucao_telhados import (
     COVARIANCES, FIT_KEY, KEY, SIGMAS, STAGE, VERTEX_KEY, XYZ, file_hash,
     identity, labels, load_experiment_plan, require_keys, verify_input_hashes,
@@ -47,7 +48,9 @@ def validate_analysis_inputs(root):
             or params["source_inputs"] != plan["manifest"]["inputs"]
             or state["expected"] != state["committed"]):
         raise ValueError("Publicação 07D incompleta ou incompatível com o planejamento atual.")
-    if (file_hash(root / module_path("reconstrucao_telhados")) != params["reconstruction_module_sha256"]
+    reconstruction_source = module_path("reconstrucao_telhados")
+    if (not source_matches(reconstruction_source, params["reconstruction_module_sha256"],
+                           file_hash(root / reconstruction_source))
             or manifest["residual_sign"] != "observed minus reprojected"
             or params["adjustment"]["sigma_px"] != plan["manifest"]["method"]["sigma_px"]):
         raise ValueError("Versão ou convenções da reconstrução divergentes.")
@@ -103,7 +106,7 @@ def validate_analysis_inputs(root):
 
     for item in external["sources"].values():
         path = root / item["path"]
-        if file_hash(path) != item["sha256"]:
+        if not source_matches(item["path"], item["sha256"], file_hash(path)):
             raise ValueError(f"Fonte do 07B divergente: {path.name}.")
         hashes[item["path"]] = item["sha256"]
     for key, directory, suffix in [
@@ -122,14 +125,15 @@ def validate_analysis_inputs(root):
     require_keys(tables["external_residuals"], ["point_id", "image"], "resíduos 07B")
     for path in (manifest_path, state_path, external_path):
         hashes[path.relative_to(root).as_posix()] = file_hash(path)
-    hashes[module_path("reconstrucao_telhados")] = params["reconstruction_module_sha256"]
+    hashes[reconstruction_source] = params["reconstruction_module_sha256"]
     for relative, expected in manifest.get("publication_module_hashes", {}).items():
-        if file_hash(root / relative) != expected:
+        if not source_matches(relative, expected, file_hash(root / relative)):
             raise ValueError(f"Módulo de publicação da 07D divergente: {relative}.")
         hashes[relative] = expected
     for module in ("plotting", "latex_utils", "build_variables_tex"):
         relative = module_path(module)
-        hashes[relative] = file_hash(root / relative)
+        if relative not in hashes:
+            hashes[relative] = file_hash(root / relative)
     validate_associations(plan, tables)
     return plan, manifest, external, tables, hashes
 

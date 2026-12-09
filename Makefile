@@ -74,6 +74,9 @@ wordcount:
 # Rules for building PDFs
 ###############################################################################
 %.pdf: %.tex $(TEX) $(BIB) $(FIG)
+	@if test -f paper/.publication-update/pending/journal.json; then \
+		python -m photogrammetry_lab.publicacao recover; \
+	fi
 	tectonic -X compile $<
 
 paper/manuscript-diff-$(SUBMITTED).tex: paper/manuscript.tex $(TEX) $(BIB) $(FIG)
@@ -86,7 +89,7 @@ paper/misc/cover-letter.pdf: paper/misc/cover-letter.tex paper/information.tex
 	tectonic -X compile $<
 
 paper/variables.tex: $(TEXVARS)
-	cat $^ > $@
+	python -c 'from photogrammetry_lab.build_variables_tex import build_variables_tex; build_variables_tex("paper/variables", "paper/variables.tex")'
 
 # Rules for generating results and other files
 ###############################################################################

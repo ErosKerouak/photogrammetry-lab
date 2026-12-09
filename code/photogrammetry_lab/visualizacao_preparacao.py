@@ -2,21 +2,18 @@
 
 from pathlib import Path
 import json
-import os
-import shutil
-from tempfile import TemporaryDirectory
 
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-from .build_variables_tex import build_variables_tex
+from .publicacao import ArticlePublisher, article_files
 from .camera_colmap import colmap_to_ideal_pixels, ideal_to_observed_pixels
 from .fotogrametria import CHECK_POINTS
 from .latex_utils import save_variable_as_tex, scientific_tex
 from .plotting import grouped_bars, plot_polygon_boundaries, save_figure_pair
 from .preparacao_imagens import MANIFEST, PILOT, _open_image, _raster_paths
-from .reconstrucao_telhados import XYZ, file_hash
+from .reconstrucao_telhados import XYZ
 
 
 def _thumbnail(path, limit, *, jpeg=False):
@@ -148,7 +145,7 @@ def _plot_inclusion(coverage, images):
     return fig
 
 
-def render_diagnostics(plan, directory, tables, images, mode):
+def render_diagnostics(plan, directory, tables, images, mode, *, raster_directory=None):
     """Save the diagnostic figures for the immutable run."""
     output = directory / "figures"
     output.mkdir()
@@ -160,9 +157,10 @@ def render_diagnostics(plan, directory, tables, images, mode):
         ("inclusao", _plot_inclusion(coverage, images)),
     ]
     if images:
-        figures.append(("mascaras", _plot_masks(plan, directory, tables["mask_diagnostics"], images)))
+        rasters = raster_directory if raster_directory is not None else directory
+        figures.append(("mascaras", _plot_masks(plan, rasters, tables["mask_diagnostics"], images)))
         image = PILOT if PILOT in images else images[0]
-        feature = _plot_feature(plan, directory, plan.photos[image], coverage)
+        feature = _plot_feature(plan, rasters, plan.photos[image], coverage)
         if feature is not None:
             figures.append(("feicao", feature))
     for name, fig in figures:
@@ -200,38 +198,27 @@ def write_article_variables(directory, mode, plan, summary):
 
 
 def publish_article_artifacts(root, publication):
-    """Promote a verified run's figures and variables to the article directories."""
-    paper = Path(root) / "paper"
-    manifest = json.loads((publication / MANIFEST).read_text(encoding="utf-8"))
-    with TemporaryDirectory(prefix=".08c-article-", dir=paper) as staging:
-        work = Path(staging)
-        variables = paper / "variables"
-        destination_figures = paper / "figures"
-        staged_variables = work / "variables"
-        staged_variables.mkdir()
-        if variables.is_dir():
-            for path in variables.glob("*.tex"):
-                shutil.copyfile(path, staged_variables / path.name)
-        updates = []
-        for name, record in manifest["products"].items():
-            path = Path(name)
-            if path.parent not in (Path("variables"), Path("figures")):
-                continue
-            source = publication / path
-            if file_hash(source) != record["sha256"]:
-                raise ValueError(f"Arquivo de artigo 08C alterado: {name}")
-            staged = work / path
-            staged.parent.mkdir(exist_ok=True)
-            shutil.copyfile(source, staged)
-            updates.append((staged, paper / path))
-        consolidated = build_variables_tex(staged_variables, work / "variables_all.tex")
-        content = consolidated.read_text(encoding="utf-8").replace(
-            f"% Source dir:   {staged_variables.as_posix()}", "% Source dir:   paper/variables", 1,
-        )
-        consolidated.write_text(content, encoding="utf-8")
-        variables.mkdir(exist_ok=True)
-        destination_figures.mkdir(exist_ok=True)
-        for staged, target in updates:
-            os.replace(staged, target)
-        os.replace(consolidated, paper / consolidated.name)
-    return [target for _, target in updates]
+    """Prepare 08C reports and promote the eligible pilot or approved full run."""
+    publication = Path(publication)
+    path = publication / MANIFEST
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if (manifest["schema"] != 1 or manifest["run_id"] != publication.name
+            or Path(root).resolve() / manifest["run_path"] != publication
+            or manifest["mode"] not in {"plan", "pilot", "full"}):
+        raise ValueError("Identidade de publicação 08C inválida.")
+    publisher = ArticlePublisher(root)
+    files = article_files(manifest["products"])
+    if not files:
+        return []
+    candidate = publisher.prepare("08c", publication, files, manifest=path, slot=manifest["mode"])
+    if manifest["mode"] == "plan":
+        return []
+    if manifest["mode"] == "full":
+        from .reconstrucao_sfm import preparation_ready, verify_preparation
+
+        if not preparation_ready(verify_preparation(publisher.paths.root, path)):
+            return []
+    elif (manifest["validation"]["numerical_projection"] != "passed"
+          or manifest["validation"]["pycolmap"]["status"] != "passed"):
+        return []
+    return publisher.publish(candidate, approval_check=lambda: "technically_valid")

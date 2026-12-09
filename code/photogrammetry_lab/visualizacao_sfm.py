@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import os
-import shutil
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -13,7 +10,7 @@ import pandas as pd
 from matplotlib.collections import LineCollection, PolyCollection
 from PIL import Image
 
-from .build_variables_tex import build_variables_tex
+from .publicacao import ArticlePublisher, article_files
 from .latex_utils import save_variable_as_tex
 from .plotting import plot_polygon_boundaries, save_figure_pair
 from .reconstrucao_telhados import XYZ
@@ -149,40 +146,20 @@ def write_article_variables(directory, summary, features, resources):
 
 
 def publish_article_artifacts(root, publication):
-    """Promote selected figures and macros associated with a verified C01 manifest."""
-    publication = Path(publication)
-    root = Path(root)
-    manifest = _read_json(publication / MANIFEST)
-    if (
-        manifest["configuration"]["experiment_id"] != "C01" or manifest["validation"]["numerical"] != "passed"
-        or manifest["validation"]["products"] != "passed"
-        or root / manifest["run_path"] != publication
-    ):
-        raise ValueError("A publicação de artigo exige um piloto científico C01 válido.")
-    verify_products(publication, manifest["products"])
-    paper = root / "paper"
-    names = ("08d-c01-geometria", "08d-c01-nuvem-planta", "08d-c01-ocupacao")
-    with _lock(publication.parent), TemporaryDirectory(prefix=".08d-article-", dir=paper) as staging:
-        work = Path(staging)
-        variables = work / "variables"
-        variables.mkdir()
-        for path in (paper / "variables").glob("*.tex"):
-            shutil.copyfile(path, variables / path.name)
-        updates = []
-        for name in manifest["products"]:
-            path = Path(name)
-            if path.parent == Path("variables") or (path.parent == Path("figures") and path.stem in names):
-                staged = work / path
-                staged.parent.mkdir(exist_ok=True)
-                shutil.copyfile(publication / path, staged)
-                updates.append((staged, paper / path))
-        consolidated = build_variables_tex(variables, work / "variables_all.tex")
-        content = consolidated.read_text(encoding="utf-8").replace(
-            f"% Source dir:   {variables.as_posix()}", "% Source dir:   paper/variables", 1,
-        )
-        consolidated.write_text(content, encoding="utf-8")
-        for staged, target in updates:
-            target.parent.mkdir(exist_ok=True)
-            os.replace(staged, target)
-        os.replace(consolidated, paper / consolidated.name)
-    return [target for _, target in updates]
+    """Promote the existing selection of figures from the verified C01 pilot."""
+    publication, root = Path(publication), Path(root)
+    path = publication / MANIFEST
+    selection = {"08d-c01-geometria", "08d-c01-nuvem-planta", "08d-c01-ocupacao"}
+    with _lock(publication.parent):
+        manifest = _read_json(path)
+        if (
+            manifest["configuration"]["experiment_id"] != "C01" or manifest["validation"]["numerical"] != "passed"
+            or manifest["validation"]["products"] != "passed" or root / manifest["run_path"] != publication
+        ):
+            raise ValueError("A publicação de artigo exige um piloto científico C01 válido.")
+        verify_products(publication, manifest["products"])
+        files = {name: record for name, record in article_files(manifest["products"]).items()
+                 if Path(name).parent == Path("variables") or Path(name).stem in selection}
+        publisher = ArticlePublisher(root)
+        candidate = publisher.prepare("08d", publication, files, manifest=path)
+        return publisher.publish(candidate, approval_check=lambda: "technically_valid")

@@ -33,6 +33,23 @@ The distribution is named `photogrammetry-lab` and its import name is
 tests and notebooks launched from subdirectories. The PyCOLMAP and OpenMVS
 environments are created separately below.
 
+## Inspecting the existing results
+
+Use the existing scientific products from the repository root or `code/`.
+
+```bash
+python -m photogrammetry_lab.catalogo_produtos inspect
+python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01
+python -m photogrammetry_lab.catalogo_produtos validate
+```
+
+Use `refresh` after restoring the ignored products on another checkout.
+Validation reads the published manifests, approval records and SHA-256
+digests. It can take time because it reads the point clouds and depth maps.
+For notebook inspection use the 08G `plan` or `inspect` mode and the 08H
+`inspect` mode. See the [results guide](data/results/README.md) and
+[diagnostics guide](diagnostics/README.md).
+
 ## Generating the results from the paper
 
 All results and their associated figures are created by the notebooks in the
@@ -73,19 +90,17 @@ Run the [test suite](tests/README.md) from the repository root with
 `python -m unittest discover -s tests`. The suite checks the active notebooks
 with `nbformat` and the IPython input transformer before inspecting their AST.
 
-Existing 07C–07F and 08A–08B manifests retain the paths and SHA-256 digests
-recorded at publication. The package migration changes those code inputs.
-The currentness checks require a new publication where the recorded paths
-or digests diverge. Historical round comparisons still use the recorded
-digests. Existing 07D checkpoints retain their original IDs and remain tied
-to the matching source and plan.
+Existing manifests retain the paths and SHA-256 digests recorded at
+publication. `proveniencia_armazenamento.py` records the exact before-and-after
+source hashes for the storage refactor. The readers accept those specific
+pairs and continue checking the original digests of scientific inputs and
+outputs. Historical round comparisons keep their recorded digests and
+07D checkpoints remain tied to their source and plan.
 
-To publish with the new layout, run 07A and 07B, regenerate 07C, then run
-07D, 07E and 07F in that order. Regenerated 07B sources and the new 07D
-publication are both inputs of 07E. Run 08A independently and run 08B after
-the new 07C plan is published. Use the matching repository revision when
-reproducing a historical publication. Executing a notebook may replace its
-published products. Preserve any versions you need to keep before a new run.
+After a change to scientific inputs, regenerate the affected stages in
+dependency order. The 07E analysis consumes 07B and 07D. Run 08A
+independently and run 08B after publishing the corresponding 07C plan.
+Use the matching repository revision to reproduce a historical publication.
 
 The ChatGPT source exporter reads the package tree and the active
 notebooks. Preview the selection with
@@ -115,7 +130,8 @@ Run 08A first to inventory the current kernel, host and external programs. It
 runs `InterfaceCOLMAP --help` and `DensifyPointCloud --help` in a temporary
 directory. Both may return exit code 1 with a valid help screen in OpenMVS
 2.4.0. Check the recorded help, version and options in the
-`data/processed/08_sfm/environment/` outputs. The `CondaSettings` cell in each
+`diagnostics/08_sfm/environment/audit/` outputs. The first audit remains
+in `data/processed/08_sfm/environment/`. The `CondaSettings` cell in each
 notebook accepts environment names and an executable path. By default, it
 looks for Conda through `CONDA_EXE` and then `PATH`.
 
@@ -145,9 +161,9 @@ The 08B manifest under `data/processed/08_sfm/camera/` records the numerical
 and external validation independently. Its known-camera model contains
 eight fixed poses, one shared ideal calibration and zero feature
 observations or 3D points. The names in `images.txt` are reserved for future
-ideal images. A local copy of the tables, diagnostic logs and camera model
-can be regenerated from the notebooks. Figures go to `paper/figures/` in PDF
-and PNG, and LaTeX macros go to `paper/variables/` and `paper/variables_all.tex`.
+ideal images. Camera reports are prepared in `diagnostics/08_sfm/camera/runs/`.
+The publication step copies eligible PDFs, PNGs and snippets to `paper/`
+and consolidates `paper/variables_all.tex`.
 The [COLMAP model format](https://colmap.github.io/format.html) specifies the
 text pose convention and how newer versions read models without rig files.
 

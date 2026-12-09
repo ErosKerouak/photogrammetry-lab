@@ -15,3 +15,8 @@ discovery, selected helpers and callback state. The 07F session tests use
 temporary copies of the scientific tables. The PyCOLMAP integration test
 runs the package's worker in `colmap-test` and reports a skip if that
 environment is unavailable.
+
+`test_catalogo_produtos.py` covers path and link validation, repository
+relocation, selection from manifests, publication gates, name collisions,
+and rollback. The 08H integration test also verifies the catalog's
+packed-mask reader and withdrawal of a product after a rejected review.

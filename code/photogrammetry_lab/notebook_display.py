@@ -188,6 +188,18 @@ def _staged_article_original(png):
     return png
 
 
+def prefer_diagnostic_paths(directory, figures):
+    """Show the stable diagnostics path when it refers to this exact figure."""
+    out = []
+    for original in figures:
+        candidate = directory / original.name
+        if candidate.is_file() and candidate.resolve() == original.resolve():
+            out.append(candidate)
+        else:
+            out.append(original)
+    return tuple(out)
+
+
 def publish_article_figure(fig, directory, name, *, original_directory=None):
     """Save the article figure and display a thumbnail of its exported PNG."""
     from .plotting import save_figure_pair

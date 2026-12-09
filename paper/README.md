@@ -17,7 +17,17 @@ Edit `content.tex` for the body and optional end sections, `abstract.tex` for th
 
 The supplied article still contains CompGeoLab's stock prose, citation, metadata and Latin filler. With the stock title, the editorial entry point produces a labelled English proof and neutralises the example front matter and archive links. Replace the shared sample text and metadata together when preparing an actual paper. The separate demonstration has its own text, authors and plots.
 
-The notebooks write numerical commands to `variables/` and figures to `figures/`. The editorial build reads `variables_all.tex` once. Use commands directly in the body, e.g. `\photoCount{}` where that quantity is discussed. To regenerate a missing or outdated aggregate, run `python code/build_variables_tex.py` from the full repository root after generating the individual files. Preserve the per-variable sources. The two older entry points in the supplied archive do not explicitly load the aggregate.
+The editorial build reads `variables_all.tex` once. Use the commands defined
+there in the body. The SfM/MVS publication routines prepare figures and
+macros under [diagnostics/](../diagnostics/README.md) and copy the eligible
+bundle to `figures/` and `variables/`. The bundle includes a regenerated
+`variables_all.tex`. To rebuild just the aggregate from the published
+snippets, run `python -m photogrammetry_lab.build_variables_tex` from the
+repository root. The two older entry points do not explicitly load the
+aggregate.
+
+A copy of this directory with the published assets builds with
+`tectonic -X compile article.tex` from within the copy.
 
 ## Editorial settings
 

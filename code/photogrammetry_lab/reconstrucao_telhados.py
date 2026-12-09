@@ -15,6 +15,7 @@ from shapely import to_wkt
 from shapely.geometry import LineString, MultiLineString, Polygon
 
 from .paths import module_path
+from .proveniencia_armazenamento import checkpoint_source_hash, source_matches
 from .dados_selecao import CONFIRMED, KEY, PLAN_COLUMNS, VERTEX_COLUMNS, load_vertices, read_csv, save_json, sensor_point
 from .fotogrametria import IMAGE_IDS, load_eop
 from .intersecao_fotogrametrica import (
@@ -151,7 +152,7 @@ def _validate_manifest(root, manifest):
         current = (root / relative).resolve()
         if relative.is_absolute() or not current.is_relative_to(root):
             raise ValueError(f"Caminho de entrada inválido no manifesto da 07C: {relative}.")
-        if not current.is_file() or file_hash(current) != info["sha256"]:
+        if not current.is_file() or not source_matches(relative, info["sha256"], file_hash(current)):
             raise ValueError(f"Entrada alterada ou ausente desde a 07C: {relative}. Reexecute a 07C.")
 
     notebook = root / "code/07c-configuracoes_imagens.ipynb"
@@ -462,7 +463,7 @@ def verify_input_hashes(plan):
     hashes = {v["path"]: v["sha256"] for v in plan["manifest"]["inputs"].values()} | plan["planning_hashes"]
     for path, digest in hashes.items():
         resolved = plan["root"] / path
-        if not resolved.is_file() or file_hash(resolved) != digest:
+        if not resolved.is_file() or not source_matches(path, digest, file_hash(resolved)):
             raise RuntimeError(f"Entrada alterada durante a 07D: {path}. Revise a versão do planejamento.")
 
 
@@ -620,7 +621,7 @@ def execution_parameters(plan, options=RUN_OPTIONS, significance=GLOBAL_SIGNIFIC
     return dict(
         checkpoint_schema=1, plan_version=plan["manifest"]["plan_version"],
         planning_hashes=plan["planning_hashes"], source_inputs=plan["manifest"]["inputs"],
-        reconstruction_module_sha256=file_hash(Path(__file__)),
+        reconstruction_module_sha256=checkpoint_source_hash(module_path("reconstrucao_telhados"), file_hash(Path(__file__))),
         adjustment=adjustment, significance=significance,
         software=dict(numpy=np.__version__, pandas=pd.__version__, scipy=scipy_version,
                       sqlite=sqlite3.sqlite_version),

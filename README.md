@@ -41,6 +41,34 @@ A little bit about this paper, how it came about, and what are the main
 contributions. Also include a summary figure or graphical abstract for this
 paper.
 
+## Resultados e diagnósticos
+
+O catálogo reúne os produtos vigentes de C01 a C08 em
+[data/results/](data/results/README.md). As nuvens, máscaras e modelos mantêm
+seus manifestos científicos. Os atalhos relativos acompanham o repositório
+quando os produtos de origem viajam com ele.
+
+| Diretório | Conteúdo |
+|---|---|
+| `code/` | Notebooks, algoritmos e utilitários |
+| `data/raw/` | Fotografias e demais entradas originais |
+| `data/processed/` | Produtos intermediários, workspaces e acervo histórico |
+| `data/results/` | Resultados por etapa e catálogo por configuração |
+| `diagnostics/` | Figuras de controle, tabelas, logs, revisões e preparação do artigo |
+| `paper/` | Fontes LaTeX, figuras e macros publicadas |
+| `tests/` | Verificações automatizadas |
+
+Com o ambiente `photogrammetry` ativo, execute a partir da raiz ou de `code/`.
+
+```bash
+python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01
+python -m photogrammetry_lab.catalogo_produtos validate
+python -m photogrammetry_lab.catalogo_produtos refresh
+```
+
+Consulte o [guia de diagnósticos](diagnostics/README.md) e a
+[auditoria da reorganização](diagnostics/AUDITORIA.md).
+
 ## Abstract
 
 The paper abstract. Paste it here once it's written.

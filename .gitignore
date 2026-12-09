@@ -21,3 +21,12 @@ paper/variables_all.tex
 
 # Stage 08 camera models, native clouds, depth maps, batch journals and publications
 /data/processed/08_sfm/
+
+# Derived inventory, relative aliases, reports and publication transactions
+/data/results/catalog.json
+/data/results/experiments/
+/data/results/.catalog-update/
+/diagnostics/*
+!/diagnostics/README.md
+!/diagnostics/AUDITORIA.md
+/paper/.publication-update/

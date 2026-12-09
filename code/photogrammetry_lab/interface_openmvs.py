@@ -22,14 +22,15 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
-from .build_variables_tex import build_variables_tex
+from .publicacao import ArticlePublisher, article_files, report_outputs
 from .camera_colmap import (
     ColmapPose, KnownImage, PinholeIntrinsics, colmap_to_ideal_pixels, export_known_camera_model,
     in_sensor, project_pinhole, quaternion_xyzw,
 )
 from .colmap_interchange_probe import COLMAP_FILES, point_record_positions
 from .latex_utils import save_variable_as_tex, scientific_tex
-from .paths import find_repository_root, module_path
+from .paths import ProjectPaths, find_repository_root, module_path
+from .proveniencia_armazenamento import checkpoint_source_hash
 from .reconstrucao_sfm import (
     BINARY_MODEL_FILES, MANIFEST as SPARSE_MANIFEST, PREPARATION_NOTEBOOK, SPARSE, STAGE,
     TOLERANCES, SparsePhoto, SparsePlan, _file_record, _lock, _read_json, _samples, _sha256, _stage_cache,
@@ -173,15 +174,18 @@ def verify_sparse_manifest(root, path, sparse):
 
 def candidate_options(root, photos):
     """Reuse the hashed 08A help and candidate settings, with the 08C mask policy."""
-    base = STAGE / "environment"
-    source = root / base / "08a_environment_manifest.json"
+    paths = ProjectPaths(root)
+    current = paths.diagnostic_stage("08_sfm/environment") / "audit"
+    name = "08a_environment_manifest.json"
+    base = current if (current / name).is_file() else paths.processed / "08_sfm/environment"
+    source = paths.path(base / name, strict=True)
     upstream = _read_json(source)
     paths = [base / name for name in ("08a_openmvs_candidate_options.json", "08a_densifypointcloud_help.txt")]
     for path in paths:
-        if _sha256(root / path) != upstream["products"].get(path.as_posix()):
+        if _sha256(path) != upstream["products"].get(path.relative_to(root).as_posix()):
             raise ValueError(f"Diagnóstico de ambiente 08A divergente: {path}.")
-    candidate = _read_json(root / paths[0])
-    help_text = (root / paths[1]).read_text(encoding="utf-8")
+    candidate = _read_json(paths[0])
+    help_text = paths[1].read_text(encoding="utf-8")
     flags = set(re.findall(r"--[a-z][a-z-]*", help_text))
     required = dict(zip(
         ("--max-threads", "--resolution-level", "--max-resolution", "--number-views", "--number-views-fuse",
@@ -1103,7 +1107,7 @@ class OpenMVSRun:
             configuration=self.plan.sparse.configuration, sparse_manifest_sha256=self.plan.manifest_sha256,
             workspace=self.workspace, executable_sha256=self.backend["executable_sha256"], package=self.backend["package"],
             arguments=self.options.arguments("import"),
-            code={key: value for key, value in self.code.items()
+            code={key: checkpoint_source_hash(key, value) for key, value in self.code.items()
                   if Path(key).stem not in {"plotting", "latex_utils", "build_variables_tex"}},
         )
 
@@ -1135,10 +1139,11 @@ class OpenMVSRun:
             stored_order=self.synthetic["binary_order_verified"],
             regions={"main": geometry.region, "context": geometry.context},
         )
-        _depth_figure(self.work, self.exported, self.photos, self.plan.sparse.experiment)
         converter = self.results["convert"]
-        if self.plan.sparse.experiment == "C01":
-            _write_article_variables(self.work, result, self.backend["version"], converter["wall_seconds"])
+        with report_outputs(self.plan.root, "08e", self.work) as reports:
+            _depth_figure(reports, self.exported, self.photos, self.plan.sparse.experiment)
+            if self.plan.sparse.experiment == "C01":
+                _write_article_variables(reports, result, self.backend["version"], converter["wall_seconds"])
         pd.json_normalize({key: val for key, val in result.items() if key not in ("inspection", "depth", "pairs")}).to_csv(
             self.work / "diagnostics/08e_conversion_summary.csv", index=False,
         )
@@ -1227,36 +1232,17 @@ class OpenMVSRun:
 
 
 def publish_article_artifacts(root, publication):
+    """Promote figures and macros of the validated C01 conversion."""
     root, publication = Path(root), Path(publication)
-    manifest = _read_json(publication / MANIFEST)
-    if (
-        root / manifest["run_path"] != publication or manifest["configuration"]["experiment_id"] != "C01"
-        or manifest["inputs_ready_for_08f"] is not True or manifest["validation"]["geometry"] != "passed"
-    ):
-        raise ValueError("A promoção para o artigo exige uma conversão científica C01 validada.")
-    verify_products(publication, manifest["products"])
-    paper = root / "paper"
-    with _lock(publication.parent), TemporaryDirectory(prefix=".08e-article-", dir=paper) as tmp:
-        work = Path(tmp)
-        variables = work / "variables"
-        variables.mkdir()
-        for path in (paper / "variables").glob("*.tex"):
-            shutil.copyfile(path, variables / path.name)
-        updates = []
-        for name in manifest["products"]:
-            relative = Path(name)
-            if relative.parent in (Path("variables"), Path("figures")):
-                staged = work / relative
-                staged.parent.mkdir(exist_ok=True)
-                shutil.copyfile(publication / relative, staged)
-                updates.append((staged, paper / relative))
-        all_variables = build_variables_tex(variables, work / "variables_all.tex")
-        content = all_variables.read_text(encoding="utf-8").replace(
-            f"% Source dir:   {variables.as_posix()}", "% Source dir:   paper/variables", 1,
-        )
-        all_variables.write_text(content, encoding="utf-8")
-        for staged, target in updates:
-            target.parent.mkdir(exist_ok=True)
-            os.replace(staged, target)
-        os.replace(all_variables, paper / all_variables.name)
-    return [target for _, target in updates]
+    path = publication / MANIFEST
+    with _lock(publication.parent):
+        manifest = _read_json(path)
+        if (
+            root / manifest["run_path"] != publication or manifest["configuration"]["experiment_id"] != "C01"
+            or manifest["inputs_ready_for_08f"] is not True or manifest["validation"]["geometry"] != "passed"
+        ):
+            raise ValueError("A promoção para o artigo exige uma conversão científica C01 validada.")
+        verify_products(publication, manifest["products"])
+        publisher = ArticlePublisher(root)
+        candidate = publisher.prepare("08e", publication, article_files(manifest["products"]), manifest=path)
+        return publisher.publish(candidate, approval_check=lambda: "technically_valid")

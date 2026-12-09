@@ -16,6 +16,11 @@ The folder structure here is:
   intermediate results.
 * `results`: Final results, datasets, and models produced here.
 
+The project keeps its original photographs and exterior orientations under
+`raw/`. Use the [results guide](results/README.md) for the current C01–C08
+products and the [storage audit](../diagnostics/AUDITORIA.md) for historical
+products and workspace dependencies.
+
 ## Datasets included and their licenses
 
 ### Global temperature data

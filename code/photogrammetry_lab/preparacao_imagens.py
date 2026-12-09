@@ -38,6 +38,8 @@ from .camera_colmap import (
 )
 from .fotogrametria import CAM, CHECK_POINTS, Camera, ground_to_pixels, orientation
 from .paths import find_repository_root, module_path
+from .proveniencia_armazenamento import checkpoint_source_hash, source_matches
+from .publicacao import report_outputs
 from .reconstrucao_telhados import XYZ, file_hash, identity, load_experiment_plan
 from .sfm_environment import GIB, CondaSettings, _memory_gib, run_pycolmap, software_versions
 from .validacao_camera_colmap import max_vector_error
@@ -214,7 +216,7 @@ def _photo_cache_key(digest, camera, settings, crop, intrinsics, region, context
         source_sha256=digest, calibration=asdict(camera), settings=asdict(settings), crop=asdict(crop),
         main=region.wkb_hex, context=context.wkb_hex, intrinsics=asdict(intrinsics),
         rotation=pose.rotation.tolist(), translation=pose.translation.tolist(), method=method, versions=versions,
-        code={module: inputs[module_path(module)]
+        code={module: checkpoint_source_hash(module_path(module), inputs[module_path(module)])
               for module in ("preparacao_imagens", "fotogrametria", "camera_colmap")},
     ))
 
@@ -911,10 +913,11 @@ def run_preparation(plan, *, mode="pilot", visual_approved=False, conda=None, fi
             if figures:
                 from .visualizacao_preparacao import render_diagnostics, write_article_variables
 
-                render_diagnostics(plan, work, tables, images, mode)
-                write_article_variables(work, mode, plan, summary)
+                with report_outputs(plan.root, "08c", work) as reports:
+                    render_diagnostics(plan, reports, tables, images, mode, raster_directory=work)
+                    write_article_variables(reports, mode, plan, summary)
             for path, digest in plan.input_hashes.items():
-                if not _hash_matches(plan.root / path, digest):
+                if not (plan.root / path).is_file() or not source_matches(path, digest, file_hash(plan.root / path)):
                     raise ValueError(f"Entrada 08C alterada durante a execução: {path}")
             products = {p.relative_to(work).as_posix(): _file_record(p) for p in sorted(work.rglob("*")) if p.is_file()}
             manifest = dict(

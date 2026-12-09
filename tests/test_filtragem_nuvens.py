@@ -408,11 +408,21 @@ class FilteringIntegrationTests(unittest.TestCase):
             published = filtering.publish_article(plan, complete)
             self.assertTrue(any(path.name.startswith("08h_c01_building") for path in published))
             self.assertIn(r"99\%", (self.root / "paper/variables_all.tex").read_text())
+            from photogrammetry_lab.catalogo_produtos import ProductCatalog
+
+            catalog = ProductCatalog(self.root)
+            self.assertTrue(catalog.refresh()["filtering"]["readiness"]["inputs_ready_for_09"])
+            self.assertEqual(list(catalog.iter_filtered_points("C01", kept=False)), rejected)
             filtering.record_reviews(plan, policy_id, queue, {"C01": decisions["C01"] | {"status": "rejected"}})
             with self.assertRaisesRegex(ValueError, "vigente"):
                 filtering.publish_article(plan, complete)
             _, readiness, _ = filtering.execution_status(plan, policy_id)
             self.assertFalse(readiness["inputs_ready_for_09"])
+            with self.assertRaisesRegex(ValueError, "decisões"):
+                catalog.resolve("C01", "filter_mask")
+            self.assertFalse(catalog.refresh()["filtering"]["readiness"]["inputs_ready_for_09"])
+            self.assertTrue(catalog.resolve("C01", "dense").is_file())
+            self.assertFalse((catalog.paths.experiments / "C01/keep.bits").is_symlink())
         self.assertEqual({name: _file_record(self.root / src["path"]) for name, src in plan.sources.items()}, original_sha)
 
 

@@ -30,6 +30,8 @@ from .camera_colmap import (
     in_sensor, matrix_from_quaternion_xyzw, project_pinhole, quaternion_xyzw,
 )
 from .paths import find_repository_root, module_path
+from .proveniencia_armazenamento import checkpoint_source_hash, source_matches
+from .publicacao import report_outputs
 from .preparacao_imagens import (
     MANIFEST as PREPARATION_MANIFEST, MODEL_FILES, PREPARATION, STAGE,
     PreparationPlan, PreparationSettings, plan_preparation,
@@ -264,7 +266,7 @@ def load_sparse_plans(root=None, experiments=None):
     # Raw notebook bytes can change as the notebook saves execution metadata.
     # All upstream data and all source modules in its manifest must match.
     for name, actual in plan.input_hashes.items():
-        if name != PREPARATION_NOTEBOOK and manifest["input_sha256"][name] != actual:
+        if name != PREPARATION_NOTEBOOK and not source_matches(name, manifest["input_sha256"][name], actual):
             raise ValueError(f"Entrada da 08C alterada desde a publicação: {name}")
     eligible = {row["experiment_id"]: row for row in plan.configurations if 2 <= len(row["images"]) <= 6}
     requested = tuple(eligible) if experiments is None else tuple(experiments)
@@ -834,7 +836,8 @@ class SparseRun:
         inputs = dict(
             configuration=self.plan.configuration, preparation_sha256=self.plan.manifest_sha256,
             backend_sha256=self.api["backend_sha256"], backend_versions=self.api["versions"], kernel_versions=self.versions,
-            sources=sources, stage=stage, options=options,
+            sources={name: checkpoint_source_hash(name, value) for name, value in sources.items()},
+            stage=stage, options=options,
         )
         if predecessor_index >= 0:
             parent = self.completed[STAGES[predecessor_index]]
@@ -948,8 +951,9 @@ class SparseRun:
         coverage, grid, outlines, references = spatial_coverage(points, self.plan.preparation, self.settings.coverage_cell_m)
         coverage.to_csv(work / "08d_coverage_diagnostics.csv", index=False)
         grid.to_csv(work / "08d_coverage_grid.csv", index=False)
-        render_diagnostics(work, self.plan, paths["features"], pairs, epipolar, points,
-                           residual, tracks, grid, outlines, references, self.settings.coverage_cell_m)
+        with report_outputs(self.root, "08d", work) as reports:
+            render_diagnostics(reports, self.plan, paths["features"], pairs, epipolar, points,
+                               residual, tracks, grid, outlines, references, self.settings.coverage_cell_m)
         return dict(
             points=len(points), observations=len(residual), images=len(self.plan.photos),
             features=sum(photo["features"] for photo in self.completed["features"].record["result"]["photos"]),
@@ -1000,7 +1004,7 @@ class SparseRun:
         verify_products(run.publication, run.manifest["products"])
         all_sources = run.preparation.input_hashes | self.source_hashes
         for name, digest in all_sources.items():
-            if name != PREPARATION_NOTEBOOK and _sha256(self.root / name) != digest:
+            if name != PREPARATION_NOTEBOOK and not source_matches(name, digest, _sha256(self.root / name)):
                 raise ValueError(f"Entrada ou módulo alterado durante a 08D: {name}")
 
     def _verify_rasters(self):
@@ -1033,6 +1037,9 @@ class SparseRun:
                         place = work / path
                     elif action == "validate" and path.parts[0] == "figures":
                         place = work / path
+                        place.parent.mkdir(parents=True, exist_ok=True)
+                        place.hardlink_to(origin)
+                        continue
                     else:
                         continue
                     place.parent.mkdir(parents=True, exist_ok=True)
@@ -1056,7 +1063,8 @@ class SparseRun:
             _write_json(diagnostics / "08d_resource_diagnostics.json", resources)
             pd.json_normalize(summary, sep="_").to_csv(diagnostics / "08d_sparse_summary.csv", index=False)
             if self.plan.experiment == "C01":
-                write_article_variables(work / "variables", summary, feature_stats, resources)
+                with report_outputs(self.root, "08d", work) as reports:
+                    write_article_variables(reports / "variables", summary, feature_stats, resources)
             _write_json(work / "logs" / "08d_api.json", self.api)
             _write_json(work / "logs" / "08d_synthetic.json", {k: v for k, v in self.synthetic.items() if k != "directory"})
             approved = approved_review_id is not None

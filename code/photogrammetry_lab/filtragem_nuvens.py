@@ -5,9 +5,7 @@ from __future__ import annotations
 import csv
 import gzip
 import math
-import os
 import re
-import shutil
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,10 +25,11 @@ from . import reconstrucao_densa as dense
 from . import reconstrucoes_experimentais as experiments
 from . import vizinhos_nuvens as neighbors
 from .analise_densa import VIEW_COUNTS, building_outlines, read_dense_ply
-from .build_variables_tex import build_variables_tex
 from .dados_selecao import load_vertices
 from .latex_utils import save_variable_as_tex
-from .paths import find_repository_root
+from .paths import ProjectPaths, find_repository_root, module_path
+from .proveniencia_armazenamento import checkpoint_source_hash
+from .publicacao import AmbiguousPublication, ArticlePublisher, article_files, report_outputs, select_publication
 from .reconstrucao_sfm import _file_record, _lock, _products, _read_json, _sha256, _write_json, verify_products
 from .reconstrucao_telhados import identity
 from .revisao_sfm import APPROVED, STATES, latest_decision, read_decision, review_identity
@@ -78,6 +77,10 @@ class FilteringPlan:
     @property
     def base(self):
         return self.root / FILTERING
+
+    @property
+    def report_runs(self):
+        return ProjectPaths(self.root).diagnostic_stage("08_sfm/filtering") / "runs"
 
     @property
     def geometry(self):
@@ -184,11 +187,11 @@ def plan_filtering(root=None, *, execution_08g=None, cell_metres=1., settings=Fi
     """Audit the official PLYs and their lineage without building spatial trees."""
     root = find_repository_root(root)
     if execution_08g is None:
-        paths = experiments._manifest_paths(root / experiments.EXPERIMENTS, experiments.MANIFEST)
-        if not paths:
-            raise ValueError("A publicação da 08G é necessária para planejar a 08H.")
-        execution_08g = paths[0].parent.name
-    publication = experiments.load_consolidation(root, execution_08g, verify_sources=False)
+        publication = experiments.select_consolidation(root, require_complete=True)
+        if publication is None:
+            raise ValueError("A publicação da 08G precisa estar completa para planejar a 08H.")
+    else:
+        publication = experiments.load_consolidation(root, execution_08g, verify_sources=False)
     manifest = publication.manifest
     ready = manifest["readiness"]
     if (ready["inputs_ready_for_08h"] is not True or tuple(ready["completed_ids"]) != EXPECTED
@@ -359,9 +362,29 @@ def _artifact_reference(plan, artifact):
 
 def _load_reference(plan, entry):
     path = experiments._verify_reference(plan.root, entry)
-    if path.name != MANIFEST or not path.is_relative_to(plan.base):
+    if path.name != MANIFEST or not any(path.is_relative_to(base) for base in (plan.base, plan.report_runs)):
         raise ValueError("Referência de análise fora da 08H.")
     return _artifact(path.parent)
+
+
+def _report_paths(plan, group):
+    return (plan.report_runs / group, plan.base / group)
+
+
+def _report_artifact(plan, group, execution_id):
+    paths = [base / _validate_id(execution_id) for base in _report_paths(plan, group)
+             if (base / execution_id / MANIFEST).is_file()]
+    if len(paths) != 1:
+        raise ValueError(f"Esperado um único registro {group} para {execution_id}.")
+    return _artifact(paths[0])
+
+
+def _publish_report(plan, group, request, build):
+    current, legacy = _report_paths(plan, group)
+    old = legacy / identity(request)
+    if (old / MANIFEST).is_file():
+        return _artifact(old)
+    return _publish_artifact(current, request, build)
 
 
 def _find_artifact(base, predicate, *, skip_invalid=False):
@@ -505,7 +528,8 @@ def _assessment(plan, name, rules, spec, *, policy=None, rerun=False):
         stage=group, publication=plan.publication, source=source, geometry=plan.geometry,
         neighborhood=_artifact_reference(plan, stats), rules=[asdict(rule) for rule in rules],
         samples=plan.settings.sample_size, diagnostics=_sha256(Path(diagnostics.__file__)),
-        assessment_code=_sha256(Path(__file__)), attributes_code=_sha256(Path(products.__file__)),
+        assessment_code=checkpoint_source_hash(module_path("filtragem_nuvens"), _sha256(Path(__file__))),
+        attributes_code=_sha256(Path(products.__file__)),
         shapely=shapely.__version__, policy_id=policy["policy_id"] if policy else None,
     )
     if policy:
@@ -535,7 +559,8 @@ def _assessment(plan, name, rules, spec, *, policy=None, rerun=False):
             analysis_seconds = perf_counter() - start
             start = perf_counter()
             if official:
-                figures.write_spatial_figures(work / "figures", plan, work, rules[0].candidate_id, name)
+                with report_outputs(plan.root, "08h", work) as reports:
+                    figures.write_spatial_figures(reports / "figures", plan, work, rules[0].candidate_id, name)
             figure_seconds = perf_counter() - start
             products.check_source(path, source)
         return dict(mask=official["mask"] if official else None, extent_m=extent, budget=budget,
@@ -641,7 +666,7 @@ def run_pilot(plan, rules=None, *, experiments_requested=PILOT_EXPERIMENTS, cont
             return dict(completed=list(runs), failed=list(tables["failures"].experiment_id), exploratory=True,
                         figure_seconds=perf_counter() - start)
 
-        return _publish_artifact(plan.base / "pilots", request, build)
+        return _publish_report(plan, "pilots", request, build)
 
 
 def _validate_id(value):
@@ -651,11 +676,15 @@ def _validate_id(value):
 
 
 def load_pilot(plan, analysis_id=None):
-    base = plan.base / "pilots"
     if analysis_id is None:
-        return _find_artifact(base, lambda m: m["request"]["publication"] == plan.publication
-                              and m["request"]["geometry"] == plan.geometry)
-    pilot = _artifact(base / _validate_id(analysis_id))
+        candidates = (path for base in _report_paths(plan, "pilots") for path in base.glob(f"*/{MANIFEST}")
+                      if re.fullmatch(ID_PATTERN, path.parent.name))
+        for path in sorted(candidates, key=lambda item: (item.stat().st_mtime_ns, item.as_posix()), reverse=True):
+            request = _read_json(path)["request"]
+            if request["publication"] == plan.publication and request["geometry"] == plan.geometry:
+                return _artifact(path.parent)
+        return None
+    pilot = _report_artifact(plan, "pilots", analysis_id)
     _check_pilot(plan, pilot)
     return pilot
 
@@ -692,7 +721,7 @@ def pilot_candidate_review(plan, pilot, rule):
             selection.loc[selection.candidate_id.eq(rule.candidate_id)].to_csv(work / "candidate.csv", index=False)
             return dict(available=list(available), candidate_id=rule.candidate_id, figure_seconds=perf_counter() - start)
 
-        return _publish_artifact(plan.base / "pilot_reviews", request, build)
+        return _publish_report(plan, "pilot_reviews", request, build)
 
 
 @dataclass(frozen=True)
@@ -724,7 +753,7 @@ def select_filtering_policy(plan, review, selection):
     """Record only the researcher-provided rule, justification and exact reviewed product ID."""
     with _lock(plan.base):
         _check_plan(plan)
-        review = _artifact(plan.base / "pilot_reviews" / _validate_id(review.id))
+        review = _report_artifact(plan, "pilot_reviews", review.id)
         pilot = _policy_evidence(plan, review)
         if selection.pilot_review_id != review.review_id or asdict(selection.rule) != review.manifest["request"]["rule"]:
             raise ValueError("O identificador ou os parâmetros divergem do candidato inspecionado.")
@@ -801,6 +830,28 @@ def _run_for(plan, policy, name):
         plan.base / "production" / policy["policy_id"] / name,
         lambda m: m["request"]["publication"] == plan.publication,
     )
+
+
+def _official_run(plan, policy, name, reference=None):
+    base = plan.base / "production" / policy["policy_id"] / name
+    if reference:
+        run = _load_reference(plan, reference)
+        if run.directory.parent != base:
+            raise ValueError(f"A inspeção referencia uma execução fora da produção de {name}.")
+        return run
+    choices = []
+    for path in sorted(base.glob(f"*/{MANIFEST}")):
+        if not re.fullmatch(ID_PATTERN, path.parent.name):
+            continue
+        if _read_json(path)["request"]["publication"] == plan.publication:
+            choices.append(_artifact(path.parent, verify=False))
+    if len(choices) > 1:
+        approved = [run for run in choices if (decision := _latest_review(plan, run)[1])
+                    and decision["status"] in APPROVED]
+        choices = approved or choices
+        if len(choices) > 1:
+            raise AmbiguousPublication(f"Execuções de filtragem sem seleção inequívoca para {name}.")
+    return _artifact(choices[0].directory) if choices else None
 
 
 @dataclass(frozen=True)
@@ -893,7 +944,9 @@ def record_reviews(plan, policy_id, shown, decisions):
 
 def _open_selection(plan, policy_id, experiment):
     policy = load_policy(plan, policy_id)
-    run = _run_for(plan, policy, _selections(plan, (experiment,))[0])
+    inspection = select_inspection(plan, policy_id)
+    reference = inspection.manifest["request"]["runs"].get(experiment) if inspection else None
+    run = _official_run(plan, policy, _selections(plan, (experiment,))[0], reference)
     if run is None:
         raise ValueError(f"Máscara oficial indisponível para {experiment}.")
     source = plan.sources[experiment]
@@ -930,17 +983,19 @@ def _latest_event(plan, policy, name):
                key=lambda r: r["utc"], default=None)
 
 
-def _production_states(plan, policy, *, verify_cloud=False):
+def _production_states(plan, policy, *, verify_cloud=False, inspection=None, strict=False):
     rows, runs, decisions, failures = [], {}, {}, []
+    references = inspection.manifest["request"]["runs"] if inspection else {}
     for name, source in plan.sources.items():
         error, run, decision, decision_path, source_verified = None, None, None, None, True
+        event = None
         try:
             if verify_cloud:
                 source_verified = False
                 products.check_source(plan.root / source["path"], source)
                 source_verified = True
             if policy:
-                run = _run_for(plan, policy, name)
+                run = _official_run(plan, policy, name, references.get(name))
                 if run:
                     _validated_run(plan, run, policy, source)
                     decision_path, decision = _latest_review(plan, run)
@@ -949,6 +1004,8 @@ def _production_states(plan, policy, *, verify_cloud=False):
                     if event and event["status"] == "failed":
                         error = event["message"]
         except (OSError, ValueError, KeyError, TypeError) as failure:
+            if strict:
+                raise
             error = str(failure)
         valid = run is not None and error is None
         status = decision["status"] if decision else "pending"
@@ -965,7 +1022,8 @@ def _production_states(plan, policy, *, verify_cloud=False):
             filter_mask_valid=valid, point_identity_preserved=valid, source_attributes_preserved=valid,
             source_cloud_unchanged=source_verified, coverage_evaluated=valid, filtering_visual_status=status,
             filtering_visually_approved=approved, experiment_completed=approved and source_verified,
-            state="failed" if error is not None else "completed" if approved else "review_pending" if valid else "pending",
+            state=("failed" if error is not None else "completed" if approved else "review_pending" if valid
+                   else "running" if event and event["status"] == "running" else "pending"),
         ))
     return pd.DataFrame(rows), runs, decisions, failures
 
@@ -996,8 +1054,59 @@ def execution_status(plan, policy_id=None):
     _check_plan(plan)
     policy = load_policy(plan, policy_id) if policy_id is not None else None
     pilot = _load_reference(plan, policy["pilot"]) if policy else load_pilot(plan)
-    rows, _, _, failures = _production_states(plan, policy)
+    rows, _, _, failures = _production_states(plan, policy, inspection=select_inspection(plan, policy_id) if policy else None)
     return rows, _readiness(plan, policy, rows, pilot), pd.DataFrame(failures, columns=["experiment_id", "message"])
+
+
+def inspection_paths(plan):
+    paths = ProjectPaths(plan.root)
+    return tuple(sorted(paths.path(path, strict=True)
+                        for base in _report_paths(plan, "inspections") for path in base.glob(f"*/{MANIFEST}")
+                        if re.fullmatch(ID_PATTERN, path.parent.name)))
+
+
+def _inspection_decisions_current(plan, request):
+    if set(request["runs"]) != set(plan.sources) or set(request["approvals"]) != set(plan.sources):
+        return False
+    for name, ref in request["runs"].items():
+        path = experiments._verify_reference(plan.root, ref)
+        run = _artifact(path.parent, verify=False)
+        approval_path, decision = _latest_review(plan, run)
+        if (approval_path is None or decision["status"] not in APPROVED
+                or experiments._reference(plan.root, approval_path) != request["approvals"][name]):
+            return False
+    return True
+
+
+def select_inspection(plan, policy_id=None):
+    """Find the exact complete inspection, independent of file and directory dates."""
+    candidates = {}
+    for path in inspection_paths(plan):
+        manifest = _read_json(path)
+        request = manifest["request"]
+        if (request["publication"] == plan.publication and (policy_id is None or request["policy_id"] == policy_id)
+                and manifest["result"]["inputs_ready_for_09"] is True and _inspection_decisions_current(plan, request)):
+            candidates[path] = manifest["products"]
+    selected = select_publication(plan.root, "08h", candidates)
+    return _report_artifact(plan, "inspections", selected.parent.name) if selected else None
+
+
+def _inspection_matches(plan, inspection, runs, decisions):
+    request = inspection.manifest["request"]
+    return (request["runs"] == {name: _artifact_reference(plan, run) for name, run in runs.items()}
+            and request["approvals"] == {name: entry["reference"] for name, entry in decisions.items()})
+
+
+def inspect_filtering(plan, policy_id):
+    """Read an existing inspection with its current approvals and no new computations."""
+    _check_plan(plan)
+    policy = load_policy(plan, policy_id)
+    inspection = select_inspection(plan, policy_id)
+    if inspection:
+        _, runs, decisions, _ = _production_states(plan, policy, inspection=inspection)
+        if _inspection_matches(plan, inspection, runs, decisions):
+            return inspection
+    return None
 
 
 def _tex_text(value):
@@ -1047,7 +1156,10 @@ def consolidate(plan, policy_id):
         _check_plan(plan)
         policy = load_policy(plan, policy_id)
         pilot = _load_reference(plan, policy["pilot"])
-        states, runs, decisions, failures = _production_states(plan, policy, verify_cloud=True)
+        previous = select_inspection(plan, policy_id)
+        states, runs, decisions, failures = _production_states(plan, policy, verify_cloud=True, inspection=previous)
+        if previous and _inspection_matches(plan, previous, runs, decisions) and not failures:
+            return previous
         readiness = _readiness(plan, policy, states, pilot)
         request = dict(
             stage="inspection", publication=plan.publication, policy_id=policy_id, pilot=policy["pilot"],
@@ -1079,45 +1191,35 @@ def consolidate(plan, policy_id):
                 _write_macros(work, policy, tables, decisions)
             return readiness | {"figure_seconds": perf_counter() - start}
 
-        return _publish_artifact(plan.base / "inspections", request, build)
+        inspection = _publish_report(plan, "inspections", request, build)
+        if readiness["inputs_ready_for_09"]:
+            publisher = ArticlePublisher(plan.root)
+            publisher.prepare("08h", inspection.directory, article_files(inspection.manifest["products"]),
+                              manifest=inspection.path)
+    if readiness["inputs_ready_for_09"]:
+        from .catalogo_produtos import refresh_existing_catalog
+
+        refresh_existing_catalog(plan.root)
+    return inspection
 
 
 def publish_article(plan, inspection):
     """Promote only a complete inspection whose product and visual references are still current."""
-    paper = plan.root / "paper"
     with _lock(plan.base):
         _check_plan(plan)
-        inspection = _artifact(plan.base / "inspections" / _validate_id(inspection.id))
+        inspection = _report_artifact(plan, "inspections", inspection.id)
         request = inspection.manifest["request"]
         policy = load_policy(plan, request["policy_id"])
-        states, runs, decisions, _ = _production_states(plan, policy, verify_cloud=True)
+        states, runs, decisions, _ = _production_states(plan, policy, verify_cloud=True, inspection=inspection)
         if (not inspection.manifest["result"]["inputs_ready_for_09"] or not states.experiment_completed.all()
-                or request["runs"] != {name: _artifact_reference(plan, run) for name, run in runs.items()}
-                or request["approvals"] != {name: entry["reference"] for name, entry in decisions.items()}):
+                or not _inspection_matches(plan, inspection, runs, decisions)):
             raise ValueError("A divulgação requer as oito máscaras revisadas na inspeção vigente.")
-        with TemporaryDirectory(prefix=".08h-article-", dir=paper) as folder:
-            work = Path(folder)
-            variables = work / "variables"
-            variables.mkdir()
-            for existing in (paper / "variables").glob("*.tex"):
-                shutil.copyfile(existing, variables / existing.name)
-            updates = []
-            for name in inspection.manifest["products"]:
-                relative = Path(name)
-                if relative.parent not in (Path("figures"), Path("variables")):
-                    continue
-                if not relative.name.startswith(("08h-", "08h_")):
-                    raise ValueError("Os produtos da 08H precisam usar um prefixo próprio.")
-                target = work / relative
-                target.parent.mkdir(exist_ok=True)
-                shutil.copyfile(inspection.directory / relative, target)
-                updates.append((target, paper / relative))
-            aggregate = build_variables_tex(variables, work / "variables_all.tex")
-            aggregate.write_text(aggregate.read_text(encoding="utf-8").replace(
-                f"% Source dir:   {variables.as_posix()}", "% Source dir:   paper/variables", 1,
-            ), encoding="utf-8")
-            for source, target in updates:
-                target.parent.mkdir(exist_ok=True)
-                os.replace(source, target)
-            os.replace(aggregate, paper / aggregate.name)
-    return [target for _, target in updates]
+        publisher = ArticlePublisher(plan.root)
+        candidate = publisher.prepare("08h", inspection.directory, article_files(inspection.manifest["products"]),
+                                      manifest=inspection.path)
+        limited = any(entry["status"] == "approved_with_limitations" for entry in decisions.values())
+        updates = publisher.publish(candidate, approval_check=lambda: "approved_with_limitations" if limited else "approved")
+    from .catalogo_produtos import refresh_existing_catalog
+
+    refresh_existing_catalog(plan.root)
+    return updates
