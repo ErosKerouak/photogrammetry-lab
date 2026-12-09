@@ -1,7 +1,7 @@
 .ipynb_checkpoints
 __pycache__
 *.egg-info/
-paper/*.pdf
+*.pdf
 data/raw/*jpg
 chatgpt_sources/
 rascunho.md
@@ -19,5 +19,5 @@ paper/variables_all.tex
 .review.lock
 
 
-# Regenerable stage 08 diagnostics and camera models
+# Stage 08 camera models, native clouds, depth maps, batch journals and publications
 /data/processed/08_sfm/

@@ -12,3 +12,6 @@ requires-python = ">=3.12"
 where = ["code"]
 include = ["photogrammetry_lab"]
 namespaces = false
+
+[tool.setuptools.package-data]
+photogrammetry_lab = ["openmvs_scene_reader.cpp"]
