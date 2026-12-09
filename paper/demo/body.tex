@@ -1,0 +1,88 @@
+\section{Introduction}
+A transect can miss the summit of a ridge even when its sampling interval is very small. To isolate the effect of its location, consider two east--west traverses across one analytic surface. Both sample the same easting coordinates. Only their northing changes. Figure~\ref{fig:map} locates the traverses before we compare their heights in Figure~\ref{fig:profiles}.
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{demo/ridge}
+\caption{Synthetic ridge and east--west traverses. The solid line crosses the summit. The dashed line runs \SI{16}{\metre} north of it.}\label{fig:map}
+\end{figure}
+\section{Surface and sampling}
+\subsection{Analytic relief}
+Let $x$ and $y$ denote local east and north coordinates in metres. For height scale $H=\SI{12}{\metre}$, define
+\begin{equation}\label{eq:surface}
+ z(x,y)=H\exp\!\left[-\tfrac12\left(\tfrac{x^2}{a^2}+\tfrac{y^2}{b^2}\right)\right],
+\end{equation}
+where $a=\SI{20}{\metre}$ and $b=\SI{16}{\metre}$. At fixed $y$, the first factor controls the east--west profile. The northing enters as a constant multiplier.
+Table~\ref{tab:stations} lists selected stations. Equation~\eqref{eq:wide} gives the same difference between any two stations without changing notation across a line break.
+\begin{wideequation}\label{eq:wide}
+ \Delta z_{12}=z(x_2,y_2)-z(x_1,y_1)
+ = H\left\{\exp\!\left[-\frac{x_2^2}{2a^2}-\frac{y_2^2}{2b^2}\right]
+ -\exp\!\left[-\frac{x_1^2}{2a^2}-\frac{y_1^2}{2b^2}\right]\right\}.
+\end{wideequation}
+\begin{table*}[tp]\centering
+\caption{Selected stations on the two traverses. All values follow the analytic surface.}\label{tab:stations}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Easting (m)&0&10&20&30&40&50\\\midrule
+Central height (m)&12.00&10.59&7.28&3.90&1.62&0.53\\
+Offset height (m)&7.28&6.42&4.41&2.36&0.99&0.32\\\bottomrule
+\end{tabular*}
+\end{table*}
+\subsection{Coordinates and units}
+\subsubsection{Normalised position}
+With $\symbf r=(x,y)^{\mathsf T}$ we may write the squared normalised distance as a quadratic form,
+\begin{equation}
+ d^2=\symbf r^{\mathsf T}
+ \begin{bmatrix}a^{-2}&0\\0&b^{-2}\end{bmatrix}
+ \begin{pmatrix}x\\y\end{pmatrix}.
+\end{equation}
+\paragraph{Scale.} Each term is dimensionless. Changing the unit of distance leaves the calculated height ratio unchanged when the scale lengths use the same unit.
+\begin{figure*}[tp]\centering
+\begin{subfigure}{.47\linewidth}\includegraphics[width=\linewidth]{demo/profile-0}\caption{Central traverse, $y=0$.}\end{subfigure}\hfill
+\begin{subfigure}{.47\linewidth}\includegraphics[width=\linewidth]{demo/profile-16}\caption{Offset traverse, $y=b$.}\end{subfigure}
+\caption{East--west profiles on identical axes. At the summit easting, offsetting the traverse by one northing scale length reduces the height by a factor of $\exp(-1/2)$.}\label{fig:profiles}
+\end{figure*}
+\section{Results}
+At a given easting the two heights differ by the same fraction across the entire traverse. Substitution into Eq.~\eqref{eq:surface} gives
+\begin{align}
+ z(0,0)&=H,\\
+ z(0,b)&=H\exp(-1/2).
+\end{align}
+Table~\ref{tab:peak} gives the corresponding heights. More samples along the offset traverse improve the resolution of its curve but cannot move the traverse onto the summit.
+\begin{table}[tb]\centering\begin{threeparttable}
+\caption{Maximum height along each traverse.}\label{tab:peak}
+\begin{tabular}{@{}l S[table-format=2.0] S[table-format=2.2]@{}}\toprule
+Traverse & {North (m)} & {Height (m)}\\\midrule
+Central & 0 & 12.00\\Offset & 16 & 7.28\\\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize\item Heights are rounded after evaluation.\end{tablenotes}
+\end{threeparttable}\end{table}
+\section{Discussion}
+For a Gaussian ridge, parallel traverses share the same half-maximum width when the threshold is defined relative to each local peak. An absolute threshold instead selects a shorter segment on the lower profile. Distinguishing the two conventions matters when comparing widths derived from maps.
+\section{Conclusions}
+The displaced traverse resolves profile shape while underestimating summit height. Reporting the traverse coordinates makes this simple geometric source of variation reproducible.
+\section*{Code availability}
+The demonstration script is included in \path{demo/plots.py}. It generates the three vector panels directly from Eq.~\eqref{eq:surface}.
+\appendix
+\section{Equivalent forms}
+A split equation keeps one number across two lines:
+\begin{equation}\begin{split}
+ \log(z/H)&=-\tfrac12 d^2\\
+ &=-x^2/(2a^2)-y^2/(2b^2).
+\end{split}\end{equation}
+For a fixed offset $v$, the normalised profile and its derivative satisfy
+\begin{gather}
+ p(x)=\exp[-x^2/(2a^2)],\\
+ p'(x)=-xp(x)/a^2.
+\end{gather}
+The limiting behaviour can also be written as
+\begin{equation*}\begin{aligned}
+ p(0)&=1,&\lim_{|x|\to\infty}p(x)&=0.
+\end{aligned}\end{equation*}
+The sample label uses the following convention:
+\begin{equation*}
+ L(v)=\begin{cases}\text{central},&v=0,\\\text{offset},&v\ne0.\end{cases}
+\end{equation*}
+\begin{multline}
+ z(x,v)-z(x,0)\\
+ =H\exp[-x^2/(2a^2)]\{\exp[-v^2/(2b^2)]-1\}.
+\end{multline}
+\section{Bibliographic example}
+The project bibliography includes the magnetic inverse problem studied by \citet{OliveiraJr2015}. A parenthetical citation resolves to the same entry \citep{OliveiraJr2015}. This citation illustrates author--year typography.

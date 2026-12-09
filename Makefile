@@ -5,9 +5,9 @@
 ### Git tags for different revisions
 SUBMITTED = submitted-gji
 ### Documents to build
-PDF = paper/preprint.pdf paper/manuscript.pdf paper/cover-letter.pdf
+PDF = paper/article.pdf paper/preprint.pdf paper/manuscript.pdf paper/cover-letter.pdf
 ### File Types (for dependencies)
-TEX = $(filter-out $(PDF:.pdf=.tex), $(wildcard paper/*.tex))
+TEX = $(filter-out paper/article-demo.tex $(PDF:.pdf=.tex), $(wildcard paper/*.tex))
 TEXVARS = $(wildcard paper/variables/*.tex)
 BIB = $(wildcard paper/*.bib)
 FIG = $(wildcard paper/figures/*)
@@ -22,6 +22,11 @@ WORDS_PER_FIGURE = 300
 preprint: paper/preprint.pdf
 
 manuscript: paper/manuscript.pdf
+
+.PHONY: article
+article: paper/article.pdf
+
+paper/article.pdf: paper/article-style.sty paper/variables_all.tex paper/apalike-doi.bst paper/natbibspacing.sty paper/orcidlink.sty
 
 # Use this to make a version with marked changes after the first reviews
 diff-submitted: paper/manuscript-diff-$(SUBMITTED).pdf

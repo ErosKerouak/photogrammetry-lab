@@ -1,0 +1,86 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{article-style}[2026/12/07 Two-column scientific article]
+\def\ed@lang{english}
+\DeclareOption{english}{\def\ed@lang{english}}
+\DeclareOption{brazil}{\def\ed@lang{brazil}}
+\ProcessOptions\relax
+\RequirePackage[english,brazil]{babel}
+\RequirePackage{fontspec,amsmath,unicode-math}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,
+ ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,
+ ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
+\setmathfont{latinmodern-math.otf}
+\RequirePackage[a4paper,left=19mm,right=19mm,top=22mm,bottom=21mm,
+ headheight=13pt,headsep=5mm,footskip=10mm]{geometry}
+\RequirePackage{graphicx,booktabs,tabularx,threeparttable,longtable,siunitx}
+\RequirePackage{pdflscape,caption,subcaption,titlesec,xcolor,fancyhdr,microtype}
+\RequirePackage[round,authoryear,sort]{natbib}
+\RequirePackage{natbibspacing,xurl,doi,hyperref,orcidlink,etoolbox}
+\newcommand{\ArticleColor}[1]{\definecolor{articleaccent}{HTML}{#1}}
+\ArticleColor{235258}
+\hypersetup{unicode,colorlinks,allcolors=articleaccent,bookmarksnumbered}
+\urlstyle{same}
+\setlength{\columnsep}{7mm}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1em}
+\setlength{\bibspacing}{3pt}
+\renewcommand{\bibfont}{\small}
+\raggedbottom
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period}
+\captionsetup[table]{position=top}
+\titleformat{\section}{\large\sffamily\bfseries\color{articleaccent}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{.6em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.6ex}{.6ex}
+\renewcommand{\topfraction}{.88}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.88}
+\renewcommand{\textfraction}{.09}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\TitleShort}
+\fancyhead[R]{\footnotesize\sffamily\AuthorShort}
+\fancyfoot[L]{\footnotesize\sffamily\Year}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\providecommand{\ArticleType}{}
+\providecommand{\AlternateTitle}{}
+\providecommand{\MainAbstract}{abstract}
+\providecommand{\SecondAbstract}{} % File in the other language.
+\providecommand{\SecondKeywords}{}
+\providecommand{\PlainAbstract}{}
+\providecommand{\PdfAuthors}{\AuthorShort}
+\providecommand{\AuthorORCIDs}{}
+\providecommand{\Corresponding}{}
+\providecommand{\Keywords}{}
+\newcommand{\ed@summary}[4]{\begin{otherlanguage*}{#1}%
+ {\small\sffamily\bfseries\color{articleaccent}#2}\par\smallskip
+ {\small\input{#3}\par}%
+ \ifdefempty{#4}{}{\smallskip{\footnotesize\textbf{\iflanguage{english}{Keywords}{Palavras-chave}}\enspace #4\par}}%
+ \end{otherlanguage*}}
+\AtEndPreamble{\ifdefstring{\ed@lang}{english}{\hypersetup{pdflang=en}}{\hypersetup{pdflang=pt-BR}}}
+\newcommand{\ArticleOpening}{%
+ \selectlanguage{\ed@lang}%
+ \iflanguage{english}{\def\ed@second{brazil}\def\ed@label{Abstract}\def\ed@alt{Resumo}}%
+ {\def\ed@second{english}\def\ed@label{Resumo}\def\ed@alt{Abstract}}%
+ \hypersetup{pdftitle={\Title},pdfauthor={\PdfAuthors},pdfkeywords={\Keywords}}%
+ \twocolumn[{\begin{@twocolumnfalse}\setlength{\parindent}{0pt}
+ \ifdefempty{\ArticleType}{}{{\small\bfseries\sffamily\color{articleaccent}\ArticleType\par}\medskip}
+ {\raggedright\fontsize{23}{26}\selectfont\bfseries\Title\par}
+ \ifdefempty{\AlternateTitle}{}{{\medskip\large\itshape\AlternateTitle\par}}
+ \medskip{\large\Authors\par}\smallskip{\small\Affiliations\par}
+ \ifdefempty{\Corresponding}{}{\smallskip{\footnotesize\Corresponding\par}}
+ \ifdefempty{\AuthorORCIDs}{}{\smallskip{\footnotesize ORCID\enspace\AuthorORCIDs\par}}
+ \medskip{\color{articleaccent}\hrule height .7pt}\medskip
+ \ifdefempty{\SecondAbstract}{\ed@summary{\ed@lang}{\ed@label}{\MainAbstract}{\Keywords}}{%
+ \begin{minipage}[t]{\dimexpr(\textwidth-\columnsep)/2\relax}\ed@summary{\ed@lang}{\ed@label}{\MainAbstract}{\Keywords}\end{minipage}\hfill
+ \begin{minipage}[t]{\dimexpr(\textwidth-\columnsep)/2\relax}\ed@summary{\ed@second}{\ed@alt}{\SecondAbstract}{\SecondKeywords}\end{minipage}}%
+ \ifdefempty{\PlainAbstract}{}{\par\medskip{\small\textbf{\iflanguage{english}{Plain language abstract}{Resumo em linguagem acessível}}\enspace\input{\PlainAbstract}\par}}
+ \par\medskip\hrule height .25pt\vspace{1em}
+ \end{@twocolumnfalse}}]\thispagestyle{opening}}
+% A double-column float holds an ordinary equation, including its counter.
+\newenvironment{wideequation}{\begin{figure*}[tp]\begin{equation}}{\end{equation}\end{figure*}}
