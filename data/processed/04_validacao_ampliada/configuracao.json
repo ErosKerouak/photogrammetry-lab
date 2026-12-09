@@ -2,7 +2,7 @@
   "notebook": "04-validacao_ampliada.ipynb",
   "observation_source": "data/processed/02_orientacao_exterior/medidas_pontos_verificacao.csv",
   "eop_source": "data/raw/Pa_exte_trabalho.txt",
-  "camera_source": "code/fotogrametria.py",
+  "camera_source": "code/photogrammetry_lab/fotogrametria.py",
   "modes": [
     "direct",
     "transposed"

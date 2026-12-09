@@ -13,16 +13,44 @@
       "sha256": "c626b2ec0c1b9c542ebbfb30c1b3b625a75caf9f7b822847d311d6ed05cf0ba3"
     },
     "camera_and_reference": {
-      "path": "code/fotogrametria.py",
+      "path": "code/photogrammetry_lab/fotogrametria.py",
       "sha256": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed"
     },
     "intersection_module": {
-      "path": "code/intersecao_fotogrametrica.py",
-      "sha256": "a270f99e96c25ffa0a63ad18918baaabf7c6cf42ac138f85a8efa17602f9a26f"
+      "path": "code/photogrammetry_lab/intersecao_fotogrametrica.py",
+      "sha256": "3d0a8e7eeaf9c3181d0986be8377c96352be9a0b26b9dd00306dacc166b1e5f1"
     },
     "measurement_loader": {
-      "path": "code/medicao_pontos.py",
-      "sha256": "e60bf5391872f9f7674d836423cbb77170a9ad26ce9bf3ed321e9098b18f9307"
+      "path": "code/photogrammetry_lab/medicao_pontos.py",
+      "sha256": "693541d517b213c8a91a102aaf0bbbdce0eb3b7b75b98ecf96e8be42d49155e7"
+    },
+    "paths": {
+      "path": "code/photogrammetry_lab/paths.py",
+      "sha256": "9af5689a8b95b705c5b3d3cd27f65cc57481da1806e1a5487250edbfaad2e0c5"
+    },
+    "validacao_intersecao": {
+      "path": "code/photogrammetry_lab/validacao_intersecao.py",
+      "sha256": "7ac3d0526f04541933c7fd0933cf92427a4a6afc70e303beb12ee99abf2585c3"
+    },
+    "plotting": {
+      "path": "code/photogrammetry_lab/plotting.py",
+      "sha256": "6e74c7c6e6a4e29ef3d9b9c07a5cf128ed9fafbd40ebddc5efb5d5f80919b5cc"
+    },
+    "latex_utils": {
+      "path": "code/photogrammetry_lab/latex_utils.py",
+      "sha256": "b5ca2fbd3c4d396716002142b0ead2e482f25acf169441b8907bed2ce5c5be17"
+    },
+    "build_variables_tex": {
+      "path": "code/photogrammetry_lab/build_variables_tex.py",
+      "sha256": "e4ffc6670650b7799dadd5ba637377b701bf640c23c1146778c7898612de8ecd"
+    },
+    "reconstrucao_telhados": {
+      "path": "code/photogrammetry_lab/reconstrucao_telhados.py",
+      "sha256": "cdf4c66785dbb941ed8d527a9c4aeb630bfb04d2e1aea9d7ecbcd56946ba3654"
+    },
+    "dados_selecao": {
+      "path": "code/photogrammetry_lab/dados_selecao.py",
+      "sha256": "ff94de3831216542cd0a4dd8d8f7ce60f930786608061f81f0bdba05b190473a"
     }
   },
   "point_ids": [
@@ -81,8 +109,8 @@
     "magnitude_mismatches": 0,
     "projection_mismatches": 0,
     "sources": {
-      "data/processed/04_validacao_ampliada/configuracao.json": "25e9945176a20cb0c9b1133a11e40d3fd4e015b55fa720971930eeb6fb059379",
-      "data/processed/04_validacao_ampliada/residuos_ampliados.csv": "e627f5b6e6a0ed1c4cc132f6a24fbff7531480964e0f6b2ed874140b32bccd41"
+      "data/processed/04_validacao_ampliada/configuracao.json": "b513667ec0d35809ad6da43cac17cc914163d71e9db897ee2c3c2950c1bc2556",
+      "data/processed/04_validacao_ampliada/residuos_ampliados.csv": "c48fd681720e58e7ed4b28f8be7c618c90d0c0089dd337268f89f0800232d6fc"
     }
   },
   "points": {

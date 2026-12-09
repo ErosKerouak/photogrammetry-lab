@@ -1,9 +1,9 @@
 {
-  "analysis_id": "4a0a516f78ec8cf34cc19f31143f7ae24b010a603f02ed6f6a9af7cc31f90634",
-  "cursor": "E05:V19:I_264",
+  "analysis_id": "a4f780acb7ee267e03eb4dcc652f67d7f2856e32f9782e4bbd95e71d3e471780",
+  "cursor": null,
   "events": [],
   "closed": false,
   "status": "diagnosis_current",
-  "round_id": "round_4a0a516f78ec8cf3",
+  "round_id": "round_a4f780acb7ee267e",
   "outdated_inputs": []
 }

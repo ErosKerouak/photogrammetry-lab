@@ -1,11 +1,11 @@
 {
   "execution_status": "finished",
-  "execution_id": "22fa4f8c2d6f27205357edd6e9ce063741c4f8372cf2561e6ea04c31898f1df7",
   "products_current": true,
   "committed": 9836,
+  "execution_id": "1891456b5ba43809f66cf0165562baee51eded07eed209a999484e6c7b6cbf59",
   "expected": 9836,
-  "plan_version": "f6f220c6e2d661d6e242a31aad1bd4ea5e0624a1c39411b426fae65b99cae69b",
-  "checkpoint": "data/processed/07_intersecao_fotogrametrica/.07d-checkpoints/22fa4f8c2d6f27205357edd6e9ce063741c4f8372cf2561e6ea04c31898f1df7.sqlite3",
-  "previous_published_execution_id": "12131507f41d0001ec44d5fd5b019efa33da9630a6d2d8c8c3abf06a78a2e3fa",
+  "plan_version": "c8667666ff1cc704df47071fcc6a5645aa00377f8ad43cb3810ebdffeb8ef2ad",
+  "checkpoint": "data/processed/07_intersecao_fotogrametrica/.07d-checkpoints/1891456b5ba43809f66cf0165562baee51eded07eed209a999484e6c7b6cbf59.sqlite3",
+  "previous_published_execution_id": "22fa4f8c2d6f27205357edd6e9ce063741c4f8372cf2561e6ea04c31898f1df7",
   "manifest": "data/processed/07_intersecao_fotogrametrica/07d_reconstruction_config.json"
 }

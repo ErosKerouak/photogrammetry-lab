@@ -2,7 +2,7 @@
   "execution_status": "finished",
   "products_current": true,
   "notebook": "code/07c-configuracoes_imagens.ipynb",
-  "plan_version": "f6f220c6e2d661d6e242a31aad1bd4ea5e0624a1c39411b426fae65b99cae69b",
+  "plan_version": "c8667666ff1cc704df47071fcc6a5645aa00377f8ad43cb3810ebdffeb8ef2ad",
   "previous_plan_version": "f6f220c6e2d661d6e242a31aad1bd4ea5e0624a1c39411b426fae65b99cae69b",
   "inputs": {
     "eop": {
@@ -11,7 +11,7 @@
     },
     "coverage_settings": {
       "path": "data/processed/05_recobrimentos/configuracao.json",
-      "sha256": "e6cc5dea471ff57ba457a6a56ced37b531c8bd2030c7784e032475e6640e8b18"
+      "sha256": "40a6dca1ea13303c243210731f541298bc7b5b67677bd666f518b2f307433d72"
     },
     "selection_settings": {
       "path": "data/processed/06_selecao_edificacoes/configuracao.json",
@@ -50,48 +50,68 @@
       "sha256": "e9b4e6e4447d9581f30b5e04a53ddeba5cc9d7d590b15cac430dbd08170e7e06"
     },
     "fotogrametria": {
-      "path": "code/fotogrametria.py",
+      "path": "code/photogrammetry_lab/fotogrametria.py",
       "sha256": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed"
     },
     "dados_selecao": {
-      "path": "code/dados_selecao.py",
-      "sha256": "27d3964c4770c9fb6df487282af215b725b0ae76c5e1e18491c22592c9a0a660"
+      "path": "code/photogrammetry_lab/dados_selecao.py",
+      "sha256": "ff94de3831216542cd0a4dd8d8f7ce60f930786608061f81f0bdba05b190473a"
     },
     "intersecao_fotogrametrica": {
-      "path": "code/intersecao_fotogrametrica.py",
-      "sha256": "a270f99e96c25ffa0a63ad18918baaabf7c6cf42ac138f85a8efa17602f9a26f"
+      "path": "code/photogrammetry_lab/intersecao_fotogrametrica.py",
+      "sha256": "3d0a8e7eeaf9c3181d0986be8377c96352be9a0b26b9dd00306dacc166b1e5f1"
     },
     "prontidao_intersecao": {
-      "path": "code/prontidao_intersecao.py",
-      "sha256": "ed26269a5a25a08d4e35450c208492666fc5c3da2b707f2ef0e9da7191dce6e5"
+      "path": "code/photogrammetry_lab/prontidao_intersecao.py",
+      "sha256": "c86fcee6de61a4881d0ba596bdd074bb3b57a35d9332c90a86ddbe641007cb0f"
     },
     "recobrimentos": {
-      "path": "code/recobrimentos.py",
-      "sha256": "57d87678d8349e365228f762eaf2e6243dac93bd4cacf393b74fed464f40a7b6"
+      "path": "code/photogrammetry_lab/recobrimentos.py",
+      "sha256": "c21b02a27975389a1c9e2839149e0fafee02baa66c5d52e248a67b0de98445ae"
+    },
+    "configuracoes_experimentais": {
+      "path": "code/photogrammetry_lab/configuracoes_experimentais.py",
+      "sha256": "07282f829e017272662193267fc291ac16d579d1fd7ad54bb3205033061ee9f8"
+    },
+    "paths": {
+      "path": "code/photogrammetry_lab/paths.py",
+      "sha256": "9af5689a8b95b705c5b3d3cd27f65cc57481da1806e1a5487250edbfaad2e0c5"
+    },
+    "plotting": {
+      "path": "code/photogrammetry_lab/plotting.py",
+      "sha256": "6e74c7c6e6a4e29ef3d9b9c07a5cf128ed9fafbd40ebddc5efb5d5f80919b5cc"
+    },
+    "latex_utils": {
+      "path": "code/photogrammetry_lab/latex_utils.py",
+      "sha256": "b5ca2fbd3c4d396716002142b0ead2e482f25acf169441b8907bed2ce5c5be17"
+    },
+    "build_variables_tex": {
+      "path": "code/photogrammetry_lab/build_variables_tex.py",
+      "sha256": "e4ffc6670650b7799dadd5ba637377b701bf640c23c1146778c7898612de8ecd"
     },
     "reference_footprints": {
       "path": "data/processed/05_recobrimentos/pegadas_wkt.csv",
-      "sha256": "dd7c8cbc96c91d110b5a309d9ab4139337b8e051e514829ad9c1b82dcdcd5c73"
+      "sha256": "824110a12cc611120edb0822ffaa645703704d32846dad7825e46c2b7e8b289f"
     },
     "reference_common": {
       "path": "data/processed/05_recobrimentos/regiao_comum_zref.wkt",
-      "sha256": "4437d4b5ce152ecf7435a06d6bdb7f391bb58e953b8cba244a9a843143a869e7"
+      "sha256": "d16908b3a446668b4cee8de63020b6f598e474ae0630cdaae852c81a2ac0a99f"
     },
     "robust_zone": {
       "path": "data/processed/05_recobrimentos/zona_triagem_cotas.wkt",
-      "sha256": "68c878626483fd094b2b7622dd3ed9c7f6ca63aeac1a401c9ededa0eb72c6591"
+      "sha256": "425f179bfd38f44b9156ad119cd21cc86488dc4bc7170d7756802204d22e8093"
     },
     "margin_zone": {
       "path": "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt",
-      "sha256": "1411eaa9ecbf5757adf7e267d4d120638c310b182b531001e960f64428907e31"
+      "sha256": "2b3ac3ed75bc20e67af25bddb95471998f949569f62ebd68aa9578ef7669851b"
     },
     "footprint_summary": {
       "path": "data/results/05_recobrimentos/pegadas_resumo.csv",
-      "sha256": "dd600b8e6448729de834804c8c7aafba1c4c675355e93154cead033637c22afe"
+      "sha256": "8369483c216b9af69f321fc108dfe28cc466ed5a8a59a19f7dadb11bb2f45fa9"
     },
     "elevation_sensitivity": {
       "path": "data/results/05_recobrimentos/sensibilidade_cota.csv",
-      "sha256": "b028f25e7e01e9812d70474dfb26815257cdd08b88c8e8357568e93fbefae367"
+      "sha256": "3b095e1ad5e1b7477656cf993bfc43ef5819be128106d9863b8035f4f903162b"
     },
     "proposals": {
       "path": "data/processed/06_selecao_edificacoes/propostas_correspondencia.csv",
@@ -178,7 +198,7 @@
     "shape_coverage": "Hypothetical reference contour in the stage 06 inspection plane, or the center for open contours.",
     "ready_geometry": "Full-rank well-conditioned normal matrix, at least one adequate pair, and all rays physically valid."
   },
-  "notebook_source_sha256": "e731aa6feb6e32868f10ef460203dc445d16bc7a358027fef711ecf3a099e53f",
+  "notebook_source_sha256": "b30a27583ebd4ddcfb8edc767ba4a7c139e5047d9e5de4215d715e051064d850",
   "building_ids": [
     "E01",
     "E02",
@@ -689,15 +709,15 @@
     "Future internal references may not pass adjustment checks and are statistically dependent on subsets."
   ],
   "timings_seconds": {
-    "overlap_s": 0.850496809987817,
-    "ray_cache_s": 0.10761929498403333,
-    "triage_s": 2.8701420740108006,
-    "predicted_precision_s": 4.527452172013,
-    "selection_s": 1.9933538800105453,
-    "join_plan_s": 0.29767925600754097,
-    "verification_s": 2.0384226739988662,
-    "figures_s": 9.455066069989698,
-    "export_preparation_s": 0.5295573869952932
+    "overlap_s": 0.8579574380128179,
+    "ray_cache_s": 0.10615673899883404,
+    "triage_s": 2.8986919559829403,
+    "predicted_precision_s": 4.757556077995105,
+    "selection_s": 1.9547455559950322,
+    "join_plan_s": 0.31180130402208306,
+    "verification_s": 2.2831530139956158,
+    "figures_s": 9.735990863991901,
+    "export_preparation_s": 0.5777361170039512
   },
   "products": [
     "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv",

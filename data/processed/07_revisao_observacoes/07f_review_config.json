@@ -1,15 +1,21 @@
 {
-  "round_id": "round_4a0a516f78ec8cf3",
-  "analysis_id": "4a0a516f78ec8cf34cc19f31143f7ae24b010a603f02ed6f6a9af7cc31f90634",
+  "round_id": "round_a4f780acb7ee267e",
+  "analysis_id": "a4f780acb7ee267e03eb4dcc652f67d7f2856e32f9782e4bbd95e71d3e471780",
   "notebook": "code/07f-revisao_observacoes.ipynb",
-  "source_sha256": "3c84e7f0b92e705369061a3578b0c17a0a5a471a3ca828a10e6df000c15f6f56",
+  "source_sha256": "8a6a812128b19ef18740af70282a3202b527aaf2e5eb690c9010c572591c62f6",
   "review_code_hashes": {
-    "revisao_observacoes.py": "7a2a7444c819dcf741ec827b2f96f3e113d893afaeb805f647592e20002745e4",
-    "rodadas_revisao.py": "350cf00453b07a117466b6c86d6956a3b48ecc73f82535b273171fff128538fd",
-    "interface_revisao_observacoes.py": "c509ae112ccd8b979d69eb039399a02b3ea800587aa93be53197406776b55e54"
+    "code/photogrammetry_lab/revisao_observacoes.py": "38130d06661c6289cf79e86700b7874a920b6dc0323d6f361a1f93792e51b301",
+    "code/photogrammetry_lab/rodadas_revisao.py": "adb5cd7ef8bd7ce7a4cc1bd5f5a24ee20677e040f3cf3ef418429526842e149f",
+    "code/photogrammetry_lab/interface_revisao_observacoes.py": "5cf895b05473b0b00305523bc24beb015650d2da10ab4193659b0ef28e12329a",
+    "code/photogrammetry_lab/interface_contornos.py": "8152004f983e5ba03051fca1f79fbe902589015422c6b4af58d7af8348a9a56f",
+    "code/photogrammetry_lab/selecao_edificacoes.py": "68b1c10d4cf23223a93d7fed7cbdcd2eb0d465cbaf92183b5e96b49fec2c93a9",
+    "code/photogrammetry_lab/paths.py": "9af5689a8b95b705c5b3d3cd27f65cc57481da1806e1a5487250edbfaad2e0c5",
+    "code/photogrammetry_lab/plotting.py": "6e74c7c6e6a4e29ef3d9b9c07a5cf128ed9fafbd40ebddc5efb5d5f80919b5cc",
+    "code/photogrammetry_lab/latex_utils.py": "b5ca2fbd3c4d396716002142b0ead2e482f25acf169441b8907bed2ce5c5be17",
+    "code/photogrammetry_lab/build_variables_tex.py": "e4ffc6670650b7799dadd5ba637377b701bf640c23c1146778c7898612de8ecd"
   },
-  "plan_version": "f6f220c6e2d661d6e242a31aad1bd4ea5e0624a1c39411b426fae65b99cae69b",
-  "reconstruction_execution_id": "22fa4f8c2d6f27205357edd6e9ce063741c4f8372cf2561e6ea04c31898f1df7",
+  "plan_version": "c8667666ff1cc704df47071fcc6a5645aa00377f8ad43cb3810ebdffeb8ef2ad",
+  "reconstruction_execution_id": "1891456b5ba43809f66cf0165562baee51eded07eed209a999484e6c7b6cbf59",
   "thresholds": {
     "residual_px": 3.0,
     "normalized": 3.0,
@@ -41,34 +47,39 @@
     "data/results/06_selecao_edificacoes/resumo_selecao.csv": "e9b4e6e4447d9581f30b5e04a53ddeba5cc9d7d590b15cac430dbd08170e7e06",
     "data/results/06_selecao_edificacoes/edificacoes_aprovadas.csv": "e9b4e6e4447d9581f30b5e04a53ddeba5cc9d7d590b15cac430dbd08170e7e06",
     "data/raw/Pa_exte_trabalho.txt": "1b3a1a4310208cbb685b8a6a238706ad29cb588fba7622fa5a6bce45b21c0bce",
-    "data/processed/05_recobrimentos/configuracao.json": "e6cc5dea471ff57ba457a6a56ced37b531c8bd2030c7784e032475e6640e8b18",
+    "data/processed/05_recobrimentos/configuracao.json": "40a6dca1ea13303c243210731f541298bc7b5b67677bd666f518b2f307433d72",
     "data/processed/06_selecao_edificacoes/configuracao.json": "4b82b8baaf4386bd4df69a20dffbbdf695bd9fc8b6c914b4faee5f3279de51bc",
     "data/processed/06_selecao_edificacoes/edificacoes_candidatas.csv": "3fc44aef34ed344e3f23db3fdc624848db4cb30f24c44ed52924e1cb2cb41065",
     "data/processed/06_selecao_edificacoes/visibilidade_edificacoes.csv": "efe46635f9e00245ae68c46a18be28d181f2b263e736988aa92e73db6fcd6189",
-    "code/fotogrametria.py": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed",
-    "code/dados_selecao.py": "27d3964c4770c9fb6df487282af215b725b0ae76c5e1e18491c22592c9a0a660",
-    "code/intersecao_fotogrametrica.py": "a270f99e96c25ffa0a63ad18918baaabf7c6cf42ac138f85a8efa17602f9a26f",
-    "code/prontidao_intersecao.py": "ed26269a5a25a08d4e35450c208492666fc5c3da2b707f2ef0e9da7191dce6e5",
-    "code/recobrimentos.py": "57d87678d8349e365228f762eaf2e6243dac93bd4cacf393b74fed464f40a7b6",
-    "data/processed/05_recobrimentos/pegadas_wkt.csv": "dd7c8cbc96c91d110b5a309d9ab4139337b8e051e514829ad9c1b82dcdcd5c73",
-    "data/processed/05_recobrimentos/regiao_comum_zref.wkt": "4437d4b5ce152ecf7435a06d6bdb7f391bb58e953b8cba244a9a843143a869e7",
-    "data/processed/05_recobrimentos/zona_triagem_cotas.wkt": "68c878626483fd094b2b7622dd3ed9c7f6ca63aeac1a401c9ededa0eb72c6591",
-    "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt": "1411eaa9ecbf5757adf7e267d4d120638c310b182b531001e960f64428907e31",
-    "data/results/05_recobrimentos/pegadas_resumo.csv": "dd600b8e6448729de834804c8c7aafba1c4c675355e93154cead033637c22afe",
-    "data/results/05_recobrimentos/sensibilidade_cota.csv": "b028f25e7e01e9812d70474dfb26815257cdd08b88c8e8357568e93fbefae367",
+    "code/photogrammetry_lab/fotogrametria.py": "b2f84343b692811870a3ffea331074706c4a7b674a51c0a0703d99831da0d3ed",
+    "code/photogrammetry_lab/dados_selecao.py": "ff94de3831216542cd0a4dd8d8f7ce60f930786608061f81f0bdba05b190473a",
+    "code/photogrammetry_lab/intersecao_fotogrametrica.py": "3d0a8e7eeaf9c3181d0986be8377c96352be9a0b26b9dd00306dacc166b1e5f1",
+    "code/photogrammetry_lab/prontidao_intersecao.py": "c86fcee6de61a4881d0ba596bdd074bb3b57a35d9332c90a86ddbe641007cb0f",
+    "code/photogrammetry_lab/recobrimentos.py": "c21b02a27975389a1c9e2839149e0fafee02baa66c5d52e248a67b0de98445ae",
+    "code/photogrammetry_lab/configuracoes_experimentais.py": "07282f829e017272662193267fc291ac16d579d1fd7ad54bb3205033061ee9f8",
+    "code/photogrammetry_lab/paths.py": "9af5689a8b95b705c5b3d3cd27f65cc57481da1806e1a5487250edbfaad2e0c5",
+    "code/photogrammetry_lab/plotting.py": "6e74c7c6e6a4e29ef3d9b9c07a5cf128ed9fafbd40ebddc5efb5d5f80919b5cc",
+    "code/photogrammetry_lab/latex_utils.py": "b5ca2fbd3c4d396716002142b0ead2e482f25acf169441b8907bed2ce5c5be17",
+    "code/photogrammetry_lab/build_variables_tex.py": "e4ffc6670650b7799dadd5ba637377b701bf640c23c1146778c7898612de8ecd",
+    "data/processed/05_recobrimentos/pegadas_wkt.csv": "824110a12cc611120edb0822ffaa645703704d32846dad7825e46c2b7e8b289f",
+    "data/processed/05_recobrimentos/regiao_comum_zref.wkt": "d16908b3a446668b4cee8de63020b6f598e474ae0630cdaae852c81a2ac0a99f",
+    "data/processed/05_recobrimentos/zona_triagem_cotas.wkt": "425f179bfd38f44b9156ad119cd21cc86488dc4bc7170d7756802204d22e8093",
+    "data/processed/05_recobrimentos/zona_triagem_com_margem.wkt": "2b3ac3ed75bc20e67af25bddb95471998f949569f62ebd68aa9578ef7669851b",
+    "data/results/05_recobrimentos/pegadas_resumo.csv": "8369483c216b9af69f321fc108dfe28cc466ed5a8a59a19f7dadb11bb2f45fa9",
+    "data/results/05_recobrimentos/sensibilidade_cota.csv": "3b095e1ad5e1b7477656cf993bfc43ef5819be128106d9863b8035f4f903162b",
     "data/processed/06_selecao_edificacoes/propostas_correspondencia.csv": "9f8623112d35e616e581be1af5abaf8db1b1f3f0b1a95510673f012ee68c99a6",
     "data/processed/07_intersecao_fotogrametrica/07c_image_configurations.csv": "86d3e6c540af769d7af8a5ef4d861d818f2c833b5cf9fd3eeb06ace3d58403a0",
     "data/processed/07_intersecao_fotogrametrica/07c_configuration_images.csv": "347fa3cc3a00a48348a2148a6489fbe1d7a69ff1a49473653a6e79d2c763d699",
     "data/processed/07_intersecao_fotogrametrica/07c_vertex_configuration_inventory.csv": "2787d5d32c9515d3c4e905a5f566d3545ad180293e9af78ebb4b972729b9a1b9",
     "data/processed/07_intersecao_fotogrametrica/07c_intersection_plan.csv": "75208767c07dee57694447d0791e7aa9feb2200b9b685dbd336e2cd81913bb28",
     "data/processed/07_intersecao_fotogrametrica/07c_vertex_reference_plan.csv": "8c542e70217712738d9df94d81880bd0190df38d032b6d49a253f01603a1f612",
-    "data/results/07_intersecao_fotogrametrica/07c_configuration_summary.csv": "2f512106b1ab2460fb16b6372bbc7db13029e9608a0b0ab9409bacee99c6f7b8",
-    "data/results/07_intersecao_fotogrametrica/07c_selected_configurations.csv": "58bf05b694e21b482c30ad5e3eddea565461cb9820f1564c8e3383338e3a56fc",
-    "data/results/07_intersecao_fotogrametrica/07c_nested_sequences.csv": "fe4a29303998671ed263eac2a3151dce254cfa07f90099e32717b726338d488a",
+    "data/results/07_intersecao_fotogrametrica/07c_configuration_summary.csv": "40ef608cb7f36080211fa2acf05e0b77a8441b70c808a6e82588c147db67a270",
+    "data/results/07_intersecao_fotogrametrica/07c_selected_configurations.csv": "6b2d900fd297753cdff48af25bdc51a3c5dbe8cd755abd1d2471b2262c6dbbd1",
+    "data/results/07_intersecao_fotogrametrica/07c_nested_sequences.csv": "60006ae4e971abf05764de1b53900413ebc0c1180bfce439e81932819e338424",
     "data/results/07_intersecao_fotogrametrica/07c_building_completeness.csv": "529cc6a5568bb4881038d8876c20410be78f6319fd54d8697f1f247e515277b3",
     "data/results/07_intersecao_fotogrametrica/07c_pending_observation_priority.csv": "72ad9dd2e67164008133dfd4d3a2d1617d0455c4315a0496826e2866e32c1ce4",
-    "data/processed/07_intersecao_fotogrametrica/07c_experiment_config.json": "646ca90c33127dc49147031fa7fa6679dba32334dad45e7b8a50e97036789531",
-    "data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv": "02baac8e653e2f20bcf3688259b58640c3d098cde75b3b7d3795f0e8906cc592",
+    "data/processed/07_intersecao_fotogrametrica/07c_experiment_config.json": "e3963ccc992f0a5ec4d6d9f3e0f460a7544bdb209559fa0adb2b381ab99577bc",
+    "data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv": "14c2d6b29f3b2a8b5eb8ff932beac2b2bf7603e160185c23eeac89520a41e562",
     "data/processed/07_intersecao_fotogrametrica/07d_observation_residuals.csv": "078dc0673769b3955140669c8bb4eeeb89be04961f9f7edeff2d08acee3c1f94",
     "data/processed/07_intersecao_fotogrametrica/07d_coordinate_covariance.csv": "b48f845466b3312bed4016f7b90b116446d6dac7fe73fefeca4d817785368919",
     "data/processed/07_intersecao_fotogrametrica/07d_stochastic_tests.csv": "a35732b6c39c68e58af5a781526a198cde97ea10e4cb8d13baa220a8ba96eafe",
@@ -79,31 +90,32 @@
     "data/results/07_intersecao_fotogrametrica/07d_roof_contours.csv": "4f9ae6dd080e32e06c11d2588fb877387a5733eb5035a805d9348151a09120d7",
     "data/results/07_intersecao_fotogrametrica/07d_roof_completeness.csv": "cc81172905b2b2267f1efbb7a9e144b6905ebb290604fc60c1afc1363d8cf1af",
     "data/results/07_intersecao_fotogrametrica/07d_reference_solutions.csv": "e982a21e9e7006404923a5ba186dcc2fda00344791e160dda9d34825dd8f27a6",
-    "data/results/07_intersecao_fotogrametrica/07d_selected_configuration_results.csv": "b920cf8113ae21172829ddc723c538c35eff1b1be0a509b8f41d38953ab2f35b",
+    "data/results/07_intersecao_fotogrametrica/07d_selected_configuration_results.csv": "930a033d1f1d2cff36705196b0e55233c1dcdb5c76624fa8f71f98b2c0d36d22",
     "data/results/07_intersecao_fotogrametrica/07d_observation_review_priority.csv": "a3cd3eecb91e09af759c5f0cd9bc4b37e770d1abf0b8de56d5fe815caf2fd983",
-    "data/results/07_intersecao_fotogrametrica/07d_processing_summary.csv": "64c04f3db45bd0ca07afdd42019b05e3b548f7830e070694b5df4c031565a763",
-    "data/processed/07_intersecao_fotogrametrica/07c_configuration_overlap.csv": "13fa5ecfd85c0044f4692cb082a3811c74c845ebd5a0a5f5df63daf2440deca4",
+    "data/results/07_intersecao_fotogrametrica/07d_processing_summary.csv": "9c2f575f4360c21eae4d68a2d4715954aed17d11b30e25f31dae62810839c5c5",
+    "data/processed/07_intersecao_fotogrametrica/07c_configuration_overlap.csv": "211d34238face42cd84f00e082dbcfc8601f05aa24c16f1a3bc34f401d4a147e",
     "data/processed/07_intersecao_fotogrametrica/07c_predicted_geometry_precision.csv": "2a9467ec5de66e6311ed599c516dd8ff4748d7dfd6029e941bfc907b7226b5dd",
     "data/processed/02_orientacao_exterior/medidas_pontos_verificacao.csv": "c626b2ec0c1b9c542ebbfb30c1b3b625a75caf9f7b822847d311d6ed05cf0ba3",
-    "code/medicao_pontos.py": "e60bf5391872f9f7674d836423cbb77170a9ad26ce9bf3ed321e9098b18f9307",
+    "code/photogrammetry_lab/medicao_pontos.py": "693541d517b213c8a91a102aaf0bbbdce0eb3b7b75b98ecf96e8be42d49155e7",
+    "code/photogrammetry_lab/validacao_intersecao.py": "7ac3d0526f04541933c7fd0933cf92427a4a6afc70e303beb12ee99abf2585c3",
+    "code/photogrammetry_lab/reconstrucao_telhados.py": "cdf4c66785dbb941ed8d527a9c4aeb630bfb04d2e1aea9d7ecbcd56946ba3654",
     "data/results/07_intersecao_fotogrametrica/07b_accuracy_summary.csv": "2e8becbf6788de8d6e9949f29cfb9656b21fd44cc0810b6c831f7f6f0839a6cd",
     "data/results/07_intersecao_fotogrametrica/07b_precision_summary.csv": "dfe58c16e8738046c70620fcd69e12a0948f7ab6d2b550f3e1c2e755f13298d0",
     "data/results/07_intersecao_fotogrametrica/07b_stochastic_tests.csv": "9546506c4e4ac81ac8b8f8c4e331ea4b2cf87e9900009e36c3ad09316ccd7283",
     "data/processed/07_intersecao_fotogrametrica/07b_check_point_residuals.csv": "0efc893d4e2592a6806de8130bc2d71aaef9ad3c18957789852353b28f4b51ef",
     "data/processed/07_intersecao_fotogrametrica/07b_check_point_solutions.csv": "23bf0f24423384701e662162a4f3d6d775cfbc2663e1f81434e07ceb150f83a3",
     "data/results/07_intersecao_fotogrametrica/07b_check_point_discrepancies.csv": "4f55e095e0c1657b24c325406e5a20322a4dfc62283dfcf19678507a5620a34b",
-    "data/processed/07_intersecao_fotogrametrica/07d_reconstruction_config.json": "ca32743dce182a6ec2f02f8cead2cc04318ef29146feab558543b7797a0c1bcf",
-    "data/processed/07_intersecao_fotogrametrica/07d_execution_state.json": "fa591df34e6921ece16378535464716e117121e5f8956b14f4313319e1838d5f",
-    "data/processed/07_intersecao_fotogrametrica/07b_validation_config.json": "ae4f89e325474a486236eeb70714572a8d7087b34876b2c95eef2fff9ffce959",
-    "code/reconstrucao_telhados.py": "d30f0f67d3d41c4ad1f8b634f4fc948fff43b4ef697173a755d7d8e3dcdcbe75",
+    "data/processed/07_intersecao_fotogrametrica/07d_reconstruction_config.json": "5526df38fd90d3ffc01f8db06b7806842f41b6ca79102c0fc36d4ade2bbfd406",
+    "data/processed/07_intersecao_fotogrametrica/07d_execution_state.json": "57482991e39c16fbcf6cd8943da0ecbb12dee0cbeb4c77d11aad03242ceb023c",
+    "data/processed/07_intersecao_fotogrametrica/07b_validation_config.json": "49211af93cc557fd3a94dabd12f822114283b6710f127153503cc17481946ec0",
     "data/processed/07_intersecao_fotogrametrica/07e_observation_diagnostics.csv": "205e95ee12be0078db30c620d1756d4121dae0d863bcb541bc36ff52dfd3edb3",
     "data/results/07_intersecao_fotogrametrica/07e_observation_review_priority.csv": "f83b85f86ac28be1393e7d24e7f7818d0969c5c6d648a42f3ca5b76761594ea4",
     "data/processed/07_intersecao_fotogrametrica/07e_pending_observation_diagnostics.csv": "4ef0b1eb80d74218e0b6322be89409e941af12857d8fe3ff3ded68f7d29955aa",
     "data/processed/07_intersecao_fotogrametrica/07e_leave_one_image_out.csv": "b7edac2d46006b918211890b331c6006c15a1b3f775fe56610d90943251439ee",
-    "data/results/07_intersecao_fotogrametrica/07e_leave_one_image_out_summary.csv": "7212b5a1e6cceb95922f8dcb9e3f520bf3a1439919ad327e228fed245f3296e9",
+    "data/results/07_intersecao_fotogrametrica/07e_leave_one_image_out_summary.csv": "fa61f7c755e78a4d1c58ef08aaba2ec844de9ce4525122129e1659279c7a5700",
     "data/processed/07_intersecao_fotogrametrica/07e_internal_coordinate_discrepancies.csv": "467ce72e652c8e96a835125cc0d33d0dd39e4c1d87d673f422425edb07e3f52d",
     "data/results/07_intersecao_fotogrametrica/07e_analysis_summary.csv": "7da6a579eccc5ffd2d3c00663088599f87e7dca83cdf1cb3e35aa783867ff745",
-    "data/processed/07_intersecao_fotogrametrica/07e_analysis_config.json": "26a8a3d0be93d85b28df9b19131f226bc5c016bbf2c7d342f72f52d80669faf2"
+    "data/processed/07_intersecao_fotogrametrica/07e_analysis_config.json": "84b6e1ef4089c08e3b5fa582a00e7cce922b6ed2972c07e902da3b54da03b79c"
   },
   "method": "Exact-subset recovery from 07D and direct projection with lens correction.",
   "numerical_diagnostics": "Published failure histories, original tolerances, representative cases per size and state.",
@@ -119,7 +131,7 @@
     "configuration_id"
   ],
   "prediction_covariance": "Nominal prior, px²",
-  "history_location": "data/processed/07_revisao_observacoes/rounds/round_4a0a516f78ec8cf3",
+  "history_location": "data/processed/07_revisao_observacoes/rounds/round_a4f780acb7ee267e",
   "products": {
     "data/processed/07_revisao_observacoes/07f_observation_diagnostics.csv": {
       "rows": 330,
@@ -679,10 +691,10 @@
         "fit_elapsed_s",
         "mean_elapsed_s"
       ],
-      "sha256": "883a959656b267451807fce7c16ae0db7dad9aadcf7c51608ee2c409fc19aa1f"
+      "sha256": "1511162416cac16c17c769ea2a87f0e832d1878ed0c2e813d344bac34cdb6a97"
     },
     "data/results/07_revisao_observacoes/07f_round_history.csv": {
-      "rows": 12,
+      "rows": 13,
       "columns": [
         "buildings",
         "vertices",
@@ -714,164 +726,40 @@
         "round_id",
         "created_at"
       ],
-      "sha256": "7a55d74f4fe3a787ff07b8d13c49061aaaf56b212ad6a756101739c285c6cd8f"
-    },
-    "data/results/07_revisao_observacoes/07f_round_comparison.csv": {
-      "rows": 30,
-      "columns": [
-        "metric",
-        "before",
-        "after",
-        "change",
-        "round_before",
-        "round_after"
-      ],
-      "sha256": "eca199644e65fb20d7f3eca15425de5aed0e5125846a15df1fd611b03586d613"
-    },
-    "data/results/07_revisao_observacoes/07f_paired_round_comparison.csv": {
-      "rows": 9836,
-      "columns": [
-        "building_id",
-        "vertex_id",
-        "configuration_id_before",
-        "rmse_2d_px_before",
-        "variance_factor_before",
-        "adjusted_x_m_before",
-        "adjusted_y_m_before",
-        "adjusted_z_m_before",
-        "composition",
-        "configuration_id_after",
-        "rmse_2d_px_after",
-        "variance_factor_after",
-        "adjusted_x_m_after",
-        "adjusted_y_m_after",
-        "adjusted_z_m_after",
-        "delta_adjusted_x_m",
-        "delta_adjusted_y_m",
-        "delta_adjusted_z_m",
-        "delta_rmse_2d_px",
-        "delta_variance_factor",
-        "shift_3d_m",
-        "round_before",
-        "round_after"
-      ],
-      "sha256": "9cff16f36422b46dd8040c476b365c9a0f9f82324345edacbcf54e38900e30da"
-    },
-    "data/results/07_revisao_observacoes/07f_correction_impact.csv": {
-      "rows": 0,
-      "columns": [
-        "building_id",
-        "vertex_id",
-        "image",
-        "col_obs_before",
-        "row_obs_before",
-        "status_before",
-        "observacoes_before",
-        "origem_before",
-        "col_obs_after",
-        "row_obs_after",
-        "status_after",
-        "observacoes_after",
-        "origem_after",
-        "shift_px",
-        "fit_images_before",
-        "reference_residual_px_before",
-        "prediction_error_px_before",
-        "influence_3d_m_before",
-        "category_before",
-        "fit_images_after",
-        "reference_residual_px_after",
-        "prediction_error_px_after",
-        "influence_3d_m_after",
-        "category_after",
-        "assessment",
-        "round_before",
-        "round_after"
-      ],
-      "sha256": "4b92536c505924ded0287af7b00ccfe471a0e4932196de68c60f66f89a5f2f6f"
-    },
-    "data/results/07_revisao_observacoes/07f_impact_other_rays.csv": {
-      "rows": 0,
-      "columns": [
-        "building_id",
-        "vertex_id",
-        "image",
-        "configuration_id_before",
-        "images_required",
-        "delta_col_px_before",
-        "delta_row_px_before",
-        "magnitude_2d_px_before",
-        "configuration_id_after",
-        "delta_col_px_after",
-        "delta_row_px_after",
-        "magnitude_2d_px_after",
-        "delta_magnitude_px",
-        "round_before",
-        "round_after"
-      ],
-      "sha256": "09f16a6156dc421d1cd60ace747847c9a03d992753bd4e2d34688fa0cbc95d85"
-    },
-    "data/results/07_revisao_observacoes/07f_experimental_composition_changes.csv": {
-      "rows": 10,
-      "columns": [
-        "experiment_id",
-        "before",
-        "after",
-        "composition_changed",
-        "comparison_status",
-        "researcher",
-        "reason",
-        "criterion",
-        "plan_version",
-        "round_before",
-        "round_after"
-      ],
-      "sha256": "ab4c9c9b6bded5aacd4d73608d1414adee8674a2176f9f1ad61b0d4896004042"
+      "sha256": "9eea97e092893acf7fdb226c0310ad2fd02300d878172e25d61a516c31ab3452"
     },
     "paper/figures/07f-vertex-quality-diagnostics.pdf": {
-      "sha256": "6957083b5cc3d3c19235b04b5cfe5964a137ce43d51d80cfe769f5bfc8d5fcc4"
+      "sha256": "b4388e636cdf1c75d602908dfeb9e5c8aa2a87178edada5c648f261da2e86428"
     },
     "paper/figures/07f-vertex-quality-diagnostics.png": {
       "sha256": "179fc50149aa46349c2f589384b21a6d82a743ae32baf0dc261aaf828e900983"
     },
     "paper/figures/07f-residual-contribution.pdf": {
-      "sha256": "d83e65541d2611c3aa89866f9cd2dbb02a9830aa18e5d948a98e2acd32fb3996"
+      "sha256": "bc63726b85d35d18857b41b30c890d7081b69c7e74d443ec7336d06361188aaa"
     },
     "paper/figures/07f-residual-contribution.png": {
       "sha256": "c4f8f77f6c91b2587e0c629cc6de71235d3a88ce1303427f5b2fac6f79e7a8c1"
     },
     "paper/figures/07f-held-out-reprojection.pdf": {
-      "sha256": "03984a9d6ed9b7416e02d2615182ed1d910074a95b71338ca5488ac75ed378b4"
+      "sha256": "fff63c5225a330837db52e2d4703955a3a1596f4d58a4e590223c418fa61e559"
     },
     "paper/figures/07f-held-out-reprojection.png": {
       "sha256": "bad55e2f4a2bab201e218d9bfd40381870b6475481834b4f8670659c2b977b9c"
     },
     "paper/figures/07f-observation-influence.pdf": {
-      "sha256": "591450d24b00c24c1020b112bf950ff891717b914e84ee91bcf4c8347019fe3b"
+      "sha256": "6a6ad0593ec5f9bc2ebc062ffaaa3eff6ef60684ef551a9f0e38c7dd89d37301"
     },
     "paper/figures/07f-observation-influence.png": {
       "sha256": "e61be394e61a3c2f7816513d3a9069a87f30432203f9c49950d8d165b3d8cbe3"
     },
     "paper/figures/07f-review-priority.pdf": {
-      "sha256": "038f2d0184da235b484f89dfd1c511a5cc98b80a7138187a5f794bb53929efff"
+      "sha256": "67b40c5695f3390807a3a27188e60a2f9e4a7c6a6855ecc40c6a497f4bf97259"
     },
     "paper/figures/07f-review-priority.png": {
       "sha256": "037c51b8f027fdbaedba10a1acfaa7072df970ba553db9de60793365e5ed90b1"
     },
-    "paper/figures/07f-review-round-comparison.pdf": {
-      "sha256": "57c55a2cac223f02a5022f13e09817a4f540718bf8429c89cf100f325f5545a5"
-    },
-    "paper/figures/07f-review-round-comparison.png": {
-      "sha256": "cf51c1ea3cc953129e6fd97f3658fad040ee84e5b0152d1f76790f7ee84a4948"
-    },
-    "paper/figures/07f-completeness-evolution.pdf": {
-      "sha256": "2f24bd45a5a1c1087c703e99a5830a6936fcba2885851420d99a095e8df52824"
-    },
-    "paper/figures/07f-completeness-evolution.png": {
-      "sha256": "4aa46e292f6aae15671a023990c3240b9860de11391d6520c671e830134800fc"
-    },
     "paper/variables/07f_quality_review_published_rounds.tex": {
-      "sha256": "aa5955335a7e166af5b205c88f2d78d76b2951b3c7084505fdf9fb06b2e93ce3"
+      "sha256": "7a63b124fbc346166ece0220f8700595cf8cadca736baa36f98c7d1b35521ef0"
     },
     "paper/variables/07f_quality_review_round_confirmed_observations.tex": {
       "sha256": "f21abfbf52d450cf96df359a33f4f882ef802cf3877b7bea83b9f4152ef78110"
@@ -897,20 +785,8 @@
     "paper/variables/07f_quality_review_round_severe_candidates.tex": {
       "sha256": "c21ebf8c1711840e93ecc2a7876eb6524f3d2bb739feb2e5e051f5cf9edaf6f0"
     },
-    "paper/variables/07f_quality_review_round_contour_completions_net.tex": {
-      "sha256": "46c599246546d30ea9b15073b36df7e5e57d650fd4fe1997e39fc0e1db61aef3"
-    },
-    "paper/variables/07f_quality_review_round_corrected_observations.tex": {
-      "sha256": "b347134d1281b96305de2d148183e02d23b51541327cc78b2faf2853406911b4"
-    },
-    "paper/variables/07f_quality_review_round_recovered_observations.tex": {
-      "sha256": "c5d1d79a89f49dce370086c1dfc0a43675038394f971f0b3fbd8b38f8a3860c0"
-    },
-    "paper/variables/07f_quality_review_round_paired_rmse_reduction_pct.tex": {
-      "sha256": "af7aaf88a2da2960352398c396644f48766fc3888b7852f8acea7abdea47dbef"
-    },
     "paper/variables_all.tex": {
-      "sha256": "273bff7ae38434366807a90f91db6d6d3e3e6ff80d886d2db69012bf710eb8ab"
+      "sha256": "0ad77455d39e79d97530a76767ebd02c73bd616b6ee63435605caff084e861f6"
     }
   },
   "session_products": [
