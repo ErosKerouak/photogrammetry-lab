@@ -173,7 +173,7 @@ class ArticlePublisher:
         with locked_update(self.paths, self.journal):
             pass
 
-    def publish(self, candidate, *, approval_check):
+    def publish(self, candidate, *, approval_check, retire=()):
         """Revalidate the stage's eligibility and promote a complete article bundle."""
         paths = self.paths
         with locked_update(paths, self.journal) as update:
@@ -184,7 +184,8 @@ class ArticlePublisher:
                 raise ValueError(f"Publicação {candidate.stage} sem a aprovação exigida.")
             self.validate(candidate)
             previous = self.current(candidate.stage, candidate.slot)
-            if previous and not previous["files"].keys() <= candidate.files.keys():
+            omitted = previous["files"].keys() - candidate.files.keys() if previous else set()
+            if not omitted <= set(retire):
                 raise ValueError("A publicação candidata omite arquivos da publicação vigente.")
             snippets = {}
             existing = {}
@@ -203,6 +204,13 @@ class ArticlePublisher:
                         if directory == paths.paper_variables and path.suffix == ".tex":
                             snippets[path.name] = path.read_text(encoding="utf-8")
             changes = {}
+            for name in omitted:
+                target = paths.paper / name
+                if existing.get(name.casefold()) != name or file_record(target) != previous["files"][name]:
+                    raise ValueError(f"Arquivo a retirar diverge da publicação vigente: {name}")
+                if target.parent == paths.paper_variables:
+                    snippets.pop(target.name)
+                changes[target] = None
             with TemporaryDirectory(dir=update.directory, prefix="work-") as temporary:
                 work = Path(temporary)
                 for name, expected in candidate.files.items():
@@ -227,6 +235,8 @@ class ArticlePublisher:
                     aggregate = work / "variables_all.tex"
                     aggregate.write_text(consolidated_tex(snippets), encoding="utf-8")
                     changes[paths.paper_variables_all] = aggregate
+                elif any(Path(name).parent == Path("variables") for name in omitted):
+                    changes[paths.paper_variables_all] = None
                 receipt = work / "published.json"
                 receipt.write_text(json_text(self._record(candidate) | {"approval": approval}), encoding="utf-8")
                 changes[self._area(candidate.stage, candidate.slot) / "published.json"] = receipt

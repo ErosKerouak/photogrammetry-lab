@@ -14,6 +14,7 @@ import rasterio
 from rasterio.windows import bounds as window_bounds
 import shapely
 
+from . import verificacao_ortofotos
 from .armazenamento import file_record, locked_update, read_json
 from .catalogo_produtos import EXPERIMENTS, _check_reference
 from .etapa_09a import _write_pointer
@@ -27,7 +28,9 @@ from .plotting import plot_polygon_boundaries, save_figure_pair
 from .reconstrucao_telhados import identity
 from .revisao_classificacao import _reference
 from .revisao_ortofotos import collect_runs, load_policy, run_references
-from .verificacao_ortofotos import approximate_window, check_point_references, point_inventory
+from .verificacao_ortofotos import (
+    STATES, approximate_window, check_point_progress, check_point_references, point_inventory,
+)
 
 SOURCE_COLOURS = ("#eeeeee", "#314d83", "#d17e24", "#45885c", "#1c8a98", "#925a9f", "#d05a53", "#967540", "#4e5558")
 SEAM_COLOUR = "#ffce38"
@@ -319,6 +322,73 @@ def _check_figure(plan, runs, rows, directory):
     _save(fig, directory, "10-pontos-verificacao")
 
 
+_CHECK_COLUMNS = {
+    "experiment": "Configuração", "point_id": "Ponto", "status": "Estado", "x_m": "X medido (m)",
+    "y_m": "Y medido (m)", "delta_x_m": "ΔX (m)", "delta_y_m": "ΔY (m)", "distance_m": "dXY (m)",
+    "image": "Fotografia de origem", "view_angle_deg": "Ângulo de visada (°)", "terrain_z_m": "Cota do MDT (m)",
+    "reviewer": "Revisor", "notes": "Observações",
+}
+
+
+def check_point_table(rows):
+    table = pd.DataFrame(rows).reindex(columns=_CHECK_COLUMNS)
+    table["status"] = table["status"].map(STATES)
+    return table.rename(columns=_CHECK_COLUMNS).fillna("")
+
+
+def _check_discrepancies(rows, directory):
+    cases = [row for row in rows if row["inside_context"]]
+    if not cases:
+        return
+    fig, (magnitude, vector) = plt.subplots(1, 2, figsize=(10, 4.6), layout="constrained")
+    points = {row["point_id"] for row in cases}
+    labels = [row["experiment"] if len(points) == 1 else f'{row["experiment"]}\nP{row["point_id"]}' for row in cases]
+    palette = plt.get_cmap("tab10")
+    measured = [(index, row) for index, row in enumerate(cases) if row["status"] == "measured"]
+    for index, row in measured:
+        color = palette(index % palette.N)
+        magnitude.vlines(index, 0, row["distance_m"], color=color, linewidth=2)
+        magnitude.scatter(index, row["distance_m"], color=color, zorder=3)
+        vector.quiver(0, 0, row["delta_x_m"], row["delta_y_m"], color=color,
+                      angles="xy", scale_units="xy", scale=1)
+    magnitude.set(xticks=range(len(cases)), xticklabels=labels, xlim=(-.55, len(cases) - .45),
+                  ylabel="Discrepância planimétrica (m)", ylim=(0, None))
+    limit = max((row["distance_m"] for _, row in measured), default=0) * 1.12 or .05
+    vector.set(xlabel="ΔX (m)", ylabel="ΔY (m)", xlim=(-limit, limit), ylim=(-limit, limit), aspect="equal")
+    vector.axhline(0, color=".65", linewidth=.8, zorder=0)
+    vector.axvline(0, color=".65", linewidth=.8, zorder=0)
+    magnitude.grid(axis="y", alpha=.25)
+    progress = check_point_progress(rows)
+    context = f'Um ponto físico (P{next(iter(points))})' if len(points) == 1 else f'{len(points)} pontos físicos'
+    fig.suptitle(f'Verificação planimétrica · {context}\n'
+                 f'Medidas {len(measured)} · Não identificáveis {progress["not_identifiable"]} · '
+                 f'Pendentes {progress["pending"]}')
+    _save(fig, directory, "10-verificacao-planimetrica")
+
+
+def check_point_summary(plan, runs):
+    """Save a diagnostic snapshot of the current decisions without publishing to the article."""
+    rows = point_inventory(plan, runs)
+    request = dict(
+        stage="10_independent_check_summary", runs=run_references(plan.paths, runs),
+        observations=check_point_references(plan, rows), diagnostic_code=file_record(Path(__file__))["sha256"],
+        verification_code=file_record(Path(verificacao_ortofotos.__file__))["sha256"],
+    )
+    base = plan.diagnostics / "check_points" / "summaries"
+
+    def build(work, _):
+        tables = work / "tables"
+        tables.mkdir()
+        table = pd.DataFrame(rows)
+        columns = list(dict.fromkeys([*_CHECK_COLUMNS, *table.columns]))
+        table.reindex(columns=columns).to_csv(tables / "pontos-verificacao.csv", index=False)
+        _check_discrepancies(rows, work / "figures")
+        return check_point_progress(rows)
+
+    with locked_update(plan.paths, base / ".update"):
+        return _publish_artifact(base, request, build)
+
+
 def _md_table(table, columns):
     def format_cell(value):
         if pd.isna(value):
@@ -428,6 +498,8 @@ def _write_report(plan, kind, work, coverage, contributions, photo_rows, checks,
     ]
     if (work / "figures" / "10-pontos-verificacao.pdf").is_file():
         text.append("- Recortes de localização para as medições independentes. [Pontos](figures/10-pontos-verificacao.pdf)")
+    if (work / "figures" / "10-verificacao-planimetrica.pdf").is_file():
+        text.append("- Magnitudes e vetores das discrepâncias medidas. [Verificação planimétrica](figures/10-verificacao-planimetrica.pdf)")
     if kind == "pilot":
         text += [
             "## Decisão do piloto",
@@ -498,11 +570,15 @@ def _build_report(plan, kind, runs, work, checks):
     _overview(plan, runs, figures)
     _building_tiles(plan, runs, figures, kind)
     _e04_figure(plan, runs, figures)
-    _check_figure(plan, runs, checks.to_dict("records"), figures)
+    check_rows = checks.to_dict("records")
+    progress = check_point_progress(check_rows)
+    _check_figure(plan, runs, check_rows, figures)
+    if kind == "production" and progress["all_check_points_reviewed"]:
+        _check_discrepancies(check_rows, figures)
     _write_report(plan, kind, work, coverage, contrib, photos, checks, resources)
     if kind == "production":
         _article_variables(plan, work, coverage, checks, resources, photos)
-    return dict(
+    return progress | dict(
         evaluated_experiments=len(runs), seamline_diagnostics_available=True,
         building_regions_evaluated=int(coverage.region.isin(plan.buildings).sum()) == len(runs) * len(plan.buildings),
         independent_points_in_domain=int(checks.loc[checks.inside_context, "point_id"].nunique()),
@@ -522,6 +598,7 @@ def orthophoto_report(plan, kind):
         stage="10_orthophoto_report", kind=kind, grid=plan.grid.record(), runs=run_references(plan.paths, runs),
         building_wkt={name: polygon.wkt for name, polygon in plan.buildings.items()}, mdt_limitations=plan.limitations,
         diagnostic_code=file_record(Path(__file__))["sha256"], check_measurements=check_point_references(plan, checks),
+        verification_code=file_record(Path(verificacao_ortofotos.__file__))["sha256"],
     )
     if kind == "production":
         request["policy_id"] = identity(load_policy(plan))

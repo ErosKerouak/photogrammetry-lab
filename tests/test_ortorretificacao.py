@@ -26,7 +26,9 @@ from photogrammetry_lab.paths import ProjectPaths
 from photogrammetry_lab.preparacao_imagens import bilinear_samples, map_ideal_pixels
 from photogrammetry_lab.reconstrucao_telhados import identity
 from photogrammetry_lab.revisao_classificacao import _reference
-from photogrammetry_lab.verificacao_ortofotos import point_inventory, record_check_point
+from photogrammetry_lab.verificacao_ortofotos import (
+    CheckPointSession, approved_check_point_runs, point_inventory, record_check_point,
+)
 
 
 SMALL_CAMERA = Camera(width=48, height=40, pixel_mm=0.25, f_mm=10, xp_mm=0.1, yp_mm=-0.07)
@@ -390,6 +392,30 @@ class WorkflowTests(TestCase):
             review.publish_article(plan, publish=True)
             self.assertIn(r"\orthoResolutionMetres", paths.paper_variables_all.read_text())
             self.assertIn(r"\orthoConfigurationOnePointThreeThreeDistanceMetres", paths.paper_variables_all.read_text())
+            aggregate = file_record(paths.paper_variables_all)
+            with self.assertRaisesRegex(ValueError, "Conclua a revisão"):
+                review.publish_article(plan, publish=True, require_reviewed_checks=True)
+            self.assertEqual(file_record(paths.paper_variables_all), aggregate)
+
+            session = CheckPointSession(plan, approved_check_point_runs(plan))
+            self.assertEqual(session.current["experiment"], "C02")
+            session.capture((reference.X + .1, reference.Y - .1))
+            session.confirm(status="measured", reviewer="Teste", notes="Clique confirmado.")
+            for _ in range(6):
+                session.confirm(status="not_identifiable", reviewer="Teste", notes="Feição encoberta.")
+            session.select(0)
+            session.toggle_correction()
+            session.confirm(status="not_identifiable", reviewer="Teste", notes="A feição anterior era ambígua.")
+            status = review.orthophoto_status(plan)[0]
+            self.assertEqual((status["measured"], status["not_identifiable"], status["pending"]), (1, 7, 0))
+            self.assertTrue(status["all_check_points_reviewed"])
+            self.assertFalse(status["all_in_domain_check_points_measured"])
+            bundle = review.publish_article(plan, publish=True, require_reviewed_checks=True)
+            self.assertTrue((bundle.directory / "tables/pontos-verificacao.csv").is_file())
+            self.assertTrue((paths.paper_figures / "10-verificacao-planimetrica.pdf").is_file())
+            aggregate = paths.paper_variables_all.read_text()
+            self.assertNotIn(r"\orthoConfigurationOnePointThreeThreeDistanceMetres", aggregate)
+            self.assertIn(r"\orthoConfigurationTwoPointThreeThreeDistanceMetres", aggregate)
             for name, source in plan.sources.items():
                 self.assertEqual(file_record(paths.path(source["mdt"]["path"]))["sha256"], source["mdt"]["sha256"])
                 self.assertEqual(production[name].manifest["request"]["authority"]["eop"], plan.authority["eop"])

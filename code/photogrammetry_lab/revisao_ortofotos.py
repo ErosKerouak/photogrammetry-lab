@@ -226,7 +226,7 @@ def add_orthophoto_products(paths, catalog):
 def orthophoto_status(plan):
     """Derive production readiness, leaving verification observations as their own state."""
     from .diagnosticos_ortofotos import current_report
-    from .verificacao_ortofotos import point_inventory
+    from .verificacao_ortofotos import check_point_progress, expected_check_point_count, point_inventory
 
     issues = list(plan.issues)
     policy, reviewed, report = None, None, None
@@ -279,8 +279,8 @@ def orthophoto_status(plan):
         building_regions_evaluated=bool(evaluated.get("building_regions_evaluated")),
         independent_check_points_available=any(row["status"] != "outside_domain" for row in observations),
         independent_check_points_measured=any(row["status"] == "measured" for row in observations),
-        independent_check_point_ids_measured=len({row["point_id"] for row in observations if row["status"] == "measured"}),
     )
+    status.update(check_point_progress(observations, expected=expected_check_point_count(plan, len(EXPERIMENTS))))
     status["inputs_ready_for_11"] = bool(
         len(production) == len(published) == len(EXPERIMENTS) and grids and independent
         and status["seamline_diagnostics_available"] and status["building_regions_evaluated"] and not failures and not issues
@@ -288,21 +288,38 @@ def orthophoto_status(plan):
     return status, failures, issues
 
 
-def publish_article(plan, *, publish=False):
+def publish_article(plan, *, publish=False, require_reviewed_checks=False):
     """Use the central publisher after all eight orthophotos have been approved."""
     from .diagnosticos_ortofotos import orthophoto_report
+    from .verificacao_ortofotos import check_point_references, point_inventory
 
-    if not orthophoto_status(plan)[0]["inputs_ready_for_11"]:
+    status, _, _ = orthophoto_status(plan)
+    if not status["inputs_ready_for_11"]:
         raise ValueError("A publicação requer a revisão e liberação das oito ortofotos.")
+    if require_reviewed_checks and not status["all_check_points_reviewed"]:
+        raise ValueError("Conclua a revisão dos pontos de verificação antes de publicar seus resultados.")
     review = _current_review(plan.paths)
     report = orthophoto_report(plan, "production")
+    if require_reviewed_checks and not report.manifest["result"]["all_check_points_reviewed"]:
+        raise ValueError("O relatório de verificação possui casos pendentes.")
     publisher = ArticlePublisher(plan.paths.root)
     bundle = publisher.prepare("10", report.directory, article_files(report.manifest["products"]), manifest=report.path)
     if publish:
         def approval():
             if _current_review(plan.paths) != review or not orthophoto_status(plan)[0]["inputs_ready_for_11"]:
                 return "rejected"
+            if require_reviewed_checks:
+                runs, failures = collect_runs(plan, "production")
+                if (failures or run_references(plan.paths, runs) != report.manifest["request"]["runs"]
+                        or check_point_references(plan, point_inventory(plan, runs))
+                        != report.manifest["request"]["check_measurements"]):
+                    raise ValueError("Os registros de verificação mudaram durante a publicação. Consolide novamente.")
             return "approved_with_limitations" if "approved_with_limitations" in review[0]["decisions"].values() else "approved"
 
-        publisher.publish(bundle, approval_check=approval)
+        retired = ()
+        if require_reviewed_checks and (previous := publisher.current("10")):
+            retired = tuple(name for name in previous["files"].keys() - bundle.files.keys() if re.fullmatch(
+                r"variables/10_orthoConfiguration[A-Za-z]+Point[A-Za-z]+(?:Delta[XY]|Distance)Metres\.tex", name,
+            ))
+        publisher.publish(bundle, approval_check=approval, retire=retired)
     return bundle
