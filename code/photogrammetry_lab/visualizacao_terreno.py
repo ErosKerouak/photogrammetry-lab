@@ -104,8 +104,8 @@ DEFAULT_PROFILES = (
 )
 
 
-def profile_points(review, profile):
-    """Measure all vertices in a finite-width XY strip and return its exact profile."""
+def profile_points(review, profile, *, include_indices=False):
+    """Measure all vertices in a finite-width XY strip, optionally returning their PLY indices."""
     grid = review.plan.grid
     _, _, x, y = grid.cells()
     u = profile.vector / profile.length
@@ -127,7 +127,7 @@ def profile_points(review, profile):
         - np.repeat(np.cumsum(lengths) - lengths, lengths)
     )
     path, source, keep = input_cloud(review.plan, review.name)
-    distance, height = [], []
+    distance, height, indices = [], [], []
     size = review.plan.settings.block_size
     with open_vertices(path, source) as reader:
         for start in range(0, len(positions), size):
@@ -142,6 +142,12 @@ def profile_points(review, profile):
             )
             distance.append(chainage[strip])
             height.append(xyz[strip, 2])
+            if include_indices:
+                indices.append(group.indices[strip])
+    if include_indices:
+        if not distance:
+            return np.empty(0), np.empty(0), np.empty(0, dtype=np.int64)
+        return np.concatenate(distance), np.concatenate(height), np.concatenate(indices)
     if not distance:
         return np.empty(0), np.empty(0)
     return np.concatenate(distance), np.concatenate(height)

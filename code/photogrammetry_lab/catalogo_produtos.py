@@ -19,10 +19,11 @@ from .revisao_sfm import APPROVED
 
 STAGE = Path("08_sfm")
 LINKS = {"sparse": "sparse.ply", "dense": "dense.ply", "keep": "keep.bits", "ground_seeds": "ground_seeds.csv",
-         "ground_seed_regions": "ground_seed_regions.json"}
+         "ground_seed_regions": "ground_seed_regions.json", "ground_classification": "ground_classification.npy"}
 EXPERIMENTS = filtering.EXPECTED
 SCHEMA = 1
 GROUND_PRODUCTS = {"ground_seeds", "ground_seed_regions", "ground_seed_support"}
+CLASSIFICATION_PRODUCTS = {"ground_classification", "ground_classification_support"}
 GROUND_REVIEWS = Path("diagnostics/09_mdt/characterization/reviews")
 
 
@@ -164,6 +165,10 @@ def _catalog_data(paths, *, include_ground_seeds=True):
         from .sementes_terreno import add_ground_products
 
         add_ground_products(paths, record)
+    if include_ground_seeds and (paths.processed / "09_mdt/classification").is_dir():
+        from .revisao_classificacao import add_classification_products
+
+        add_classification_products(paths, record)
     return record
 
 
@@ -471,10 +476,10 @@ def _catalog_entries(paths, record):
 
 def _upstream_experiment(experiment):
     upstream = experiment | {"products": {key: value for key, value in experiment["products"].items()
-                                          if key not in GROUND_PRODUCTS}}
+                                          if key not in GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS}}
     if "dependencies" in experiment:
         upstream["dependencies"] = {key: ref for key, ref in experiment["dependencies"].items()
-                                    if not key.startswith("terrain_")}
+                                    if not key.startswith(("terrain_", "classification_"))}
     if "decisions" in experiment:
         upstream["decisions"] = {key: ref for key, ref in experiment["decisions"].items()
                                  if not Path(key).is_relative_to(GROUND_REVIEWS)}
@@ -504,17 +509,19 @@ class ProductCatalog:
         item = entry["products"].get(product)
         if not item or not item["available"]:
             raise FileNotFoundError(f"Produto vigente indisponível: {experiment}/{product}.")
-        filtering_product = product in {"keep", "filter_mask", "filtered", "filtered_ply"}
+        filtering_product = product in {"keep", "filter_mask", "filtered", "filtered_ply"} | GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS
         for key, reference in entry["dependencies"].items():
             if key.startswith("terrain_") and product not in GROUND_PRODUCTS:
                 continue
-            if not filtering_product and product not in GROUND_PRODUCTS and key.startswith("filtering_"):
+            if key.startswith("classification_") and product not in CLASSIFICATION_PRODUCTS:
+                continue
+            if not filtering_product and key.startswith("filtering_"):
                 continue
             _check_reference(self.paths, reference)
         for name, expected in entry["decisions"].items():
             if product not in GROUND_PRODUCTS and Path(name).is_relative_to(GROUND_REVIEWS):
                 continue
-            if not filtering_product and product not in GROUND_PRODUCTS and Path(name).is_relative_to(filtering.FILTERING):
+            if not filtering_product and Path(name).is_relative_to(filtering.FILTERING):
                 continue
             directory = self.paths.path(name, strict=True)
             if sorted(path.name for path in directory.glob("*.json")) != expected:
@@ -560,7 +567,7 @@ class ProductCatalog:
         return path
 
     def validate(self, *, include_ground_seeds=True):
-        """Verify current authorities, on-disk links and the generated inventory."""
+        """Verify current authorities, or only inputs through 08H when requested by 09A."""
         stored = self.status()
         if not include_ground_seeds:
             stored["experiments"] = {name: _upstream_experiment(entry) for name, entry in stored["experiments"].items()}

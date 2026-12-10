@@ -23,6 +23,7 @@ ARTICLE_STAGES = {
     "08g": "08_sfm/experiments",
     "08h": "08_sfm/filtering",
     "09a": "09_mdt/characterization",
+    "09b": "09_mdt/classification",
 }
 TECHNICAL_PUBLICATIONS = {"08b", "08c", "08d", "08e"}
 APPROVED = {"approved", "approved_with_limitations"}

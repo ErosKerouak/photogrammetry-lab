@@ -649,9 +649,9 @@ def stage_status(plan):
         if plan.ready:
             try:
                 analysis = load_analysis(plan, name)
-                run = _approved_run(plan.paths, name, plan.sources[name]) if policy and analysis else None
                 if analysis:
                     row.update(characterized=True, analysis_id=analysis.id, state="awaiting_review")
+                run = _approved_run(plan.paths, name, plan.sources[name]) if policy and analysis else None
                 if run and run.manifest["request"]["analysis_id"] == analysis.id:
                     row.update(approved_seeds=True, state="reviewed", **run.manifest["result"])
                 if not analysis:
@@ -671,6 +671,7 @@ def stage_status(plan):
         EXPERIMENTS
     )
     grid_verified = plan.ready and complete == len(EXPERIMENTS)
+    seed_ready = bool(grid_verified and independent and reviewed == len(EXPERIMENTS) and not failed and not blocked)
     summary = dict(
         inputs_08h_valid=plan.ready,
         expected_experiments=len(EXPERIMENTS),
@@ -687,8 +688,8 @@ def stage_status(plan):
         source_clouds_preserved=plan.ready,
         source_masks_preserved=plan.ready,
         all_experiments_independent=independent,
-        inputs_ready_for_09b=bool(
-            grid_verified and independent and reviewed == len(EXPERIMENTS) and not failed and not blocked
-        ),
+        inputs_ready_for_09b=seed_ready,
+        inputs_ready_for_09b_seed_based=seed_ready,
+        inputs_ready_for_09b_automatic=bool(grid_verified and independent),
     )
     return pd.DataFrame(rows), summary, blocked
