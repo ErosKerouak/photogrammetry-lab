@@ -19,9 +19,15 @@ from .revisao_sfm import APPROVED
 
 STAGE = Path("08_sfm")
 MDT_LINKS = {"mdt": "mdt.tif", "mdt_support": "mdt_support.tif", "mdt_validity": "mdt_validity.tif"}
+ORTHOPHOTO_LINKS = {
+    "orthophoto": "ortofoto.tif", "orthophoto_source": "ortofoto_source.tif",
+    "orthophoto_angle": "ortofoto_angle.tif", "orthophoto_validity": "ortofoto_validity.tif",
+    "orthophoto_view_count": "ortofoto_view_count.tif",
+}
+ORTHOPHOTO_PRODUCTS = set(ORTHOPHOTO_LINKS) | {"orthophoto_individuals"}
 LINKS = {"sparse": "sparse.ply", "dense": "dense.ply", "keep": "keep.bits", "ground_seeds": "ground_seeds.csv",
          "ground_seed_regions": "ground_seed_regions.json", "ground_classification": "ground_classification.npy",
-         **MDT_LINKS}
+         **MDT_LINKS, **ORTHOPHOTO_LINKS}
 EXPERIMENTS = filtering.EXPECTED
 SCHEMA = 1
 GROUND_PRODUCTS = {"ground_seeds", "ground_seed_regions", "ground_seed_support"}
@@ -175,6 +181,10 @@ def _catalog_data(paths, *, include_ground_seeds=True):
         from .revisao_mdt import add_mdt_products
 
         add_mdt_products(paths, record)
+    if include_ground_seeds and (paths.reviews("10_ortofotos") / "current.json").is_file():
+        from .revisao_ortofotos import add_orthophoto_products
+
+        add_orthophoto_products(paths, record)
     return record
 
 
@@ -481,11 +491,12 @@ def _catalog_entries(paths, record):
 
 
 def _upstream_experiment(experiment):
+    downstream = GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS | MDT_LINKS.keys() | ORTHOPHOTO_PRODUCTS
     upstream = experiment | {"products": {key: value for key, value in experiment["products"].items()
-                                          if key not in GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS | MDT_LINKS.keys()}}
+                                          if key not in downstream}}
     if "dependencies" in experiment:
         upstream["dependencies"] = {key: ref for key, ref in experiment["dependencies"].items()
-                                    if not key.startswith(("terrain_", "classification_", "mdt_"))}
+                                    if not key.startswith(("terrain_", "classification_", "mdt_", "ortho_"))}
     if "decisions" in experiment:
         upstream["decisions"] = {key: ref for key, ref in experiment["decisions"].items()
                                  if not Path(key).is_relative_to(GROUND_REVIEWS)}
@@ -515,14 +526,18 @@ class ProductCatalog:
         item = entry["products"].get(product)
         if not item or not item["available"]:
             raise FileNotFoundError(f"Produto vigente indisponível: {experiment}/{product}.")
-        classified_product = product in CLASSIFICATION_PRODUCTS or product in MDT_LINKS
+        orthophoto_product = product in ORTHOPHOTO_PRODUCTS
+        terrain_product = product in MDT_LINKS or orthophoto_product
+        classified_product = product in CLASSIFICATION_PRODUCTS or terrain_product
         filtering_product = classified_product or product in {"keep", "filter_mask", "filtered", "filtered_ply"} | GROUND_PRODUCTS
         for key, reference in entry["dependencies"].items():
             if key.startswith("terrain_") and product not in GROUND_PRODUCTS:
                 continue
             if key.startswith("classification_") and not classified_product:
                 continue
-            if key.startswith("mdt_") and product not in MDT_LINKS:
+            if key.startswith("mdt_") and not terrain_product:
+                continue
+            if key.startswith("ortho_") and not orthophoto_product:
                 continue
             if not filtering_product and key.startswith("filtering_"):
                 continue
