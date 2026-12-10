@@ -18,8 +18,10 @@ from .publicacao import AmbiguousPublication, published_matches
 from .revisao_sfm import APPROVED
 
 STAGE = Path("08_sfm")
+MDT_LINKS = {"mdt": "mdt.tif", "mdt_support": "mdt_support.tif", "mdt_validity": "mdt_validity.tif"}
 LINKS = {"sparse": "sparse.ply", "dense": "dense.ply", "keep": "keep.bits", "ground_seeds": "ground_seeds.csv",
-         "ground_seed_regions": "ground_seed_regions.json", "ground_classification": "ground_classification.npy"}
+         "ground_seed_regions": "ground_seed_regions.json", "ground_classification": "ground_classification.npy",
+         **MDT_LINKS}
 EXPERIMENTS = filtering.EXPECTED
 SCHEMA = 1
 GROUND_PRODUCTS = {"ground_seeds", "ground_seed_regions", "ground_seed_support"}
@@ -169,6 +171,10 @@ def _catalog_data(paths, *, include_ground_seeds=True):
         from .revisao_classificacao import add_classification_products
 
         add_classification_products(paths, record)
+    if include_ground_seeds and (paths.reviews("09_mdt/interpolation") / "current.json").is_file():
+        from .revisao_mdt import add_mdt_products
+
+        add_mdt_products(paths, record)
     return record
 
 
@@ -476,10 +482,10 @@ def _catalog_entries(paths, record):
 
 def _upstream_experiment(experiment):
     upstream = experiment | {"products": {key: value for key, value in experiment["products"].items()
-                                          if key not in GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS}}
+                                          if key not in GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS | MDT_LINKS.keys()}}
     if "dependencies" in experiment:
         upstream["dependencies"] = {key: ref for key, ref in experiment["dependencies"].items()
-                                    if not key.startswith(("terrain_", "classification_"))}
+                                    if not key.startswith(("terrain_", "classification_", "mdt_"))}
     if "decisions" in experiment:
         upstream["decisions"] = {key: ref for key, ref in experiment["decisions"].items()
                                  if not Path(key).is_relative_to(GROUND_REVIEWS)}
@@ -509,11 +515,14 @@ class ProductCatalog:
         item = entry["products"].get(product)
         if not item or not item["available"]:
             raise FileNotFoundError(f"Produto vigente indisponível: {experiment}/{product}.")
-        filtering_product = product in {"keep", "filter_mask", "filtered", "filtered_ply"} | GROUND_PRODUCTS | CLASSIFICATION_PRODUCTS
+        classified_product = product in CLASSIFICATION_PRODUCTS or product in MDT_LINKS
+        filtering_product = classified_product or product in {"keep", "filter_mask", "filtered", "filtered_ply"} | GROUND_PRODUCTS
         for key, reference in entry["dependencies"].items():
             if key.startswith("terrain_") and product not in GROUND_PRODUCTS:
                 continue
-            if key.startswith("classification_") and product not in CLASSIFICATION_PRODUCTS:
+            if key.startswith("classification_") and not classified_product:
+                continue
+            if key.startswith("mdt_") and product not in MDT_LINKS:
                 continue
             if not filtering_product and key.startswith("filtering_"):
                 continue

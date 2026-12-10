@@ -17,5 +17,6 @@ dependencies:
   - ipympl
   - scikit-image
   - shapely
+  - rasterio
   - nbstripout
   - opencv
