@@ -104,7 +104,9 @@ def _value(row, field, kind):
     value = row.get(field)
     if pd.isna(value):
         return None
-    if kind == "boolean":
+    if kind in ("boolean", "integer"):
+        if kind == "integer" and int(value) != value:
+            raise ValueError(f"Valor não inteiro no campo {field}: {value}.")
         return int(value)
     return value
 
@@ -123,13 +125,13 @@ def _write_source(work, name, schema, rows):
     return path
 
 
-def export_geopackage(path, layers):
+def export_geopackage(path, layers, *, layer_types=TYPES):
     """Export typed local-coordinate features and verify every attribute on readback."""
     command = _ogr_command()
     with TemporaryDirectory(prefix="ogr-", dir=path.parent) as directory:
         work = Path(directory)
         temporary = work / path.name
-        for name, (geometry_type, schema) in TYPES.items():
+        for name, (geometry_type, schema) in layer_types.items():
             source = _write_source(work, name, schema, layers[name])
             mode = ["-update"] if temporary.exists() else ["-dsco", "VERSION=1.3"]
             result = subprocess.run(
@@ -140,7 +142,7 @@ def export_geopackage(path, layers):
             )
             if result.returncode:
                 raise ValueError(f"Falha do GDAL na camada {name}: {result.stderr.strip()}")
-        verified = verify_geopackage(temporary, layers)
+        verified = verify_geopackage(temporary, layers, layer_types=layer_types)
         temporary.replace(path)
     return verified
 
@@ -158,7 +160,7 @@ def _read_geometry(blob, srs_id):
     return shapely.from_wkb(blob[offset:])
 
 
-def verify_geopackage(path, layers):
+def verify_geopackage(path, layers, *, layer_types=TYPES):
     """Read every geometry and attribute, including empty layers and null vectors."""
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
@@ -166,7 +168,7 @@ def verify_geopackage(path, layers):
         definitions = {row[0]: row[1:] for row in db.execute(
             "SELECT table_name, column_name, geometry_type_name, srs_id, z, m FROM gpkg_geometry_columns"
         )}
-        if definitions.keys() != TYPES.keys() or len({row[2] for row in definitions.values()}) != 1:
+        if definitions.keys() != layer_types.keys() or len({row[2] for row in definitions.values()}) != 1:
             raise ValueError("Camadas ou referenciais incompatíveis no GeoPackage.")
         srs_id = next(iter(definitions.values()))[2]
         authority, definition = db.execute(
@@ -175,7 +177,7 @@ def verify_geopackage(path, layers):
         if authority != "NONE" or LOCAL_CRS_NAME not in definition or 'UNIT["metre",1]' not in definition:
             raise ValueError("O GeoPackage precisa usar o referencial cartesiano local em metros.")
         products = {}
-        for name, (geometry_type, schema) in TYPES.items():
+        for name, (geometry_type, schema) in layer_types.items():
             if definitions[name] != ("geom", geometry_type, srs_id, 0, 0):
                 raise ValueError(f"Tipo geométrico ou dimensionalidade divergente em {name}.")
             attributes = _attributes(schema)
