@@ -1,7 +1,7 @@
 """Audit, record and resume human reviews of immutable roof digitization proposals."""
 
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import json
@@ -21,7 +21,7 @@ from .catalogo_produtos import _check_reference
 from .interpolacao_terreno import bilinear_at_centers
 from .ortorretificacao import PRODUCTS, read_terrain
 from .propostas_digitalizacao import (
-    STAGE, VERTEX_KEY, MosaicAudit, _check_source_snapshot, _terrain_evidence,
+    STAGE, VERTEX_KEY, MosaicAudit, ProposalSettings, _check_source_snapshot, _terrain_evidence,
     load_proposals, plan_proposals, proposal_status,
 )
 from .reconstrucao_telhados import identity
@@ -109,9 +109,9 @@ class ReviewInputs:
         _check_reference(self.paths, self.batch_reference)
 
 
-def load_review_inputs(root=None):
+def load_review_inputs(root=None, *, settings=ProposalSettings()):
     """Bind the stored production queue to the current approved ortho/MDT versions."""
-    plan = plan_proposals(root)
+    plan = plan_proposals(root, settings)
     batch = load_proposals(plan, "production")
     if batch is None or not proposal_status(plan, production=batch)["inputs_ready_for_11b"]:
         raise ValueError("A revisão precisa de uma fila íntegra da 11A vinculada aos produtos aprovados vigentes.")
@@ -204,10 +204,10 @@ class Choice:
     prior_exposure: bool = False
 
 
-def _sample_positions(inputs, task, points):
-    """Verify native mosaic pixels and collect optional terrain context."""
+@contextmanager
+def review_rasters(inputs, experiment):
+    """Open the approved mosaic and terrain once for a group of measurements."""
     plan = inputs.plan
-    experiment = task.key[0]
     run = plan.runs[experiment]
     source = plan.ortho.sources[experiment]
     # Recheck the exact rasters consulted by this save, independently of the preview.
@@ -216,35 +216,42 @@ def _sample_positions(inputs, task, points):
         _check_reference(inputs.paths, {"path": inputs.paths.relative(run.directory / name),
                                         **run.manifest["products"][name]})
     grid, values, flags = read_terrain(inputs.paths, source, plan.ortho.settings.origin)
-    samples = {}
     with ExitStack() as stack:
         audit = MosaicAudit(stack, run, plan.ortho.grid, plan.settings)
         terrain = stack.enter_context(rasterio.open(_check_reference(inputs.paths, source["mdt_support"])))
-        # The stage 11A support reader consumes only this grid and a one-pixel window.
-        surface = SimpleNamespace(grid=grid)
-        left, bottom, right, top = audit.mosaic.bounds
-        for vertex, (x, y) in points.items():
-            if not (left <= x < right and bottom < y <= top):
-                raise ValueError(f"{vertex} está fora do raster da ortofoto.")
-            row, col = audit.mosaic.index(x, y)
-            if not (0 <= row < audit.mosaic.height and 0 <= col < audit.mosaic.width):
-                raise ValueError(f"{vertex} está fora do raster da ortofoto.")
-            window = Window(col, row, 1, 1)
-            code = int(audit.source.read(1, window=window)[0, 0])
-            image = audit.codes.get(code)
-            if not image or not audit.mosaic.dataset_mask(window=window)[0, 0]:
-                raise ValueError(f"{vertex} está em um pixel sem cobertura radiométrica válida.")
-            sample = audit.sample(image, x, y)
-            z = bilinear_at_centers(values, grid, np.array([[x, y]]))[0]
-            support = _terrain_evidence(surface, flags, terrain, x, y)
-            samples[vertex] = support | dict(
-                x_m=x, y_m=y, col_ortho=sample["col_ortho"], row_ortho=sample["row_ortho"],
-                pixel_col=col, pixel_row=row, image=image, view_angle_deg=sample["mosaic_view_angle_deg"],
-                mdt_z_m=float(z) if np.isfinite(z) else None, mdt_valid=bool(np.isfinite(z)),
-                seam_distance_m=sample["seam_distance_m"], seam_search_m=sample["seam_search_m"],
-                near_seamline=sample["near_seamline"], near_invalid_coverage=sample["near_invalid_coverage"],
-            )
-    return samples
+        yield audit, (grid, values, flags, terrain)
+
+
+def sample_review_position(audit, terrain, key, x, y):
+    """Return the persisted 11B attributes and the full 11A mosaic sample."""
+    left, bottom, right, top = audit.mosaic.bounds
+    if not (left <= x < right and bottom < y <= top):
+        raise ValueError(f"{key} está fora do raster da ortofoto.")
+    row, col = audit.mosaic.index(x, y)
+    if not (0 <= row < audit.mosaic.height and 0 <= col < audit.mosaic.width):
+        raise ValueError(f"{key} está fora do raster da ortofoto.")
+    window = Window(col, row, 1, 1)
+    code = int(audit.source.read(1, window=window)[0, 0])
+    image = audit.codes.get(code)
+    if not image or not audit.mosaic.dataset_mask(window=window)[0, 0]:
+        raise ValueError(f"{key} está em um pixel sem cobertura radiométrica válida.")
+    sample = audit.sample(image, x, y)
+    grid, values, flags, raster = terrain
+    z = bilinear_at_centers(values, grid, np.array([[x, y]]))[0]
+    support = _terrain_evidence(SimpleNamespace(grid=grid), flags, raster, x, y)
+    position = support | dict(
+        x_m=x, y_m=y, col_ortho=sample["col_ortho"], row_ortho=sample["row_ortho"],
+        pixel_col=col, pixel_row=row, image=image, view_angle_deg=sample["mosaic_view_angle_deg"],
+        mdt_z_m=float(z) if np.isfinite(z) else None, mdt_valid=bool(np.isfinite(z)),
+        seam_distance_m=sample["seam_distance_m"], seam_search_m=sample["seam_search_m"],
+        near_seamline=sample["near_seamline"], near_invalid_coverage=sample["near_invalid_coverage"],
+    )
+    return position, sample | {"source_code": code}
+
+
+def _sample_positions(inputs, task, points):
+    with review_rasters(inputs, task.key[0]) as (audit, terrain):
+        return {key: sample_review_position(audit, terrain, key, x, y)[0] for key, (x, y) in points.items()}
 
 
 @dataclass

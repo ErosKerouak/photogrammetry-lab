@@ -87,6 +87,8 @@ def _catalog_data(paths, *, include_ground_seeds=True):
     publication = experiments.select_consolidation(root)
     record = dict(schema=SCHEMA, reconstruction={"state": "not_produced"}, filtering={"state": "not_produced"},
                   experiments={}, diagnostics={})
+    if include_ground_seeds:
+        _add_digitization(paths, record)
     if publication is None:
         return record | {"experiments": {name: {"products": {}, "state": "not_produced"} for name in EXPERIMENTS},
                          "diagnostics": _diagnostics(paths)}
@@ -463,10 +465,27 @@ def _experiment_diagnostics(paths, links, name, refs, run, decision):
         _diagnostic_link(paths, links, STAGE / "filtering/reviews" / f"{name}.json", paths.path(decision["reference"]["path"]))
 
 
+def _add_digitization(paths, record):
+    from .consolidacao_digitalizacao import digitization_catalog_entry
+
+    entry = digitization_catalog_entry(paths)
+    if entry is None:
+        record.pop("digitization", None)
+    else:
+        record["digitization"] = entry
+
+
+def _digitization_links(paths, record):
+    folder = paths.results / "11_digitalizacao"
+    return {paths.relative(folder / Path(ref["path"]).name): ref["path"]
+            for ref in record.get("digitization", {}).get("products", {}).values()}
+
+
 def _catalog_entries(paths, record):
     links = dict(record["diagnostics"])
     if any(not (paths.root / name).is_relative_to(paths.diagnostics) for name in links):
         raise ValueError("O catálogo contém um destino de diagnóstico inválido.")
+    links.update(_digitization_links(paths, record))
     snippets = {}
     for name, experiment in record["experiments"].items():
         if name not in EXPERIMENTS:
@@ -583,6 +602,18 @@ class ProductCatalog:
                                     policy_id=mask["policy_id"], execution_id=mask["execution_id"])
         return masks.iter_selected_points(path, source, keep, kept=kept, bounds=bounds)
 
+    def resolve_digitization(self, product, *, physical=False):
+        """Open a consolidated 11C product only while its review is current."""
+        from .consolidacao_digitalizacao import digitization_catalog_entry
+
+        entry = digitization_catalog_entry(self.paths, strict=True)
+        if entry is None or entry != self.status().get("digitization") or product not in entry["products"]:
+            raise FileNotFoundError(f"Produto vigente da digitalização indisponível: {product}.")
+        reference = entry["products"][product]
+        source = _check_reference(self.paths, reference)
+        stable = self._verify_link(self.paths.results / "11_digitalizacao" / source.name, reference["path"])
+        return source if physical else stable
+
     def _verify_link(self, name, destination):
         path = self.paths.path(name, strict=True)
         expected = self.paths.path(destination, strict=True)
@@ -595,6 +626,7 @@ class ProductCatalog:
         stored = self.status()
         if not include_ground_seeds:
             stored["experiments"] = {name: _upstream_experiment(entry) for name, entry in stored["experiments"].items()}
+            stored.pop("digitization", None)
         for name, destination in _catalog_entries(self.paths, stored)[0].items():
             self._verify_link(name, destination)
         current = _catalog_data(self.paths, include_ground_seeds=include_ground_seeds)
@@ -609,14 +641,20 @@ class ProductCatalog:
                 raise ValueError(f"Arquivo derivado incompatível com o catálogo: {path}")
         return stored
 
-    def refresh(self):
+    def refresh(self, *, digitization_only=False):
         """Derive and commit the stable product paths without copying scientific files."""
         paths = self.paths
         with locked_update(paths, paths.results / ".catalog-update") as update:
             old = self.status() if paths.catalog.exists() or paths.catalog.is_symlink() else {"diagnostics": {}, "experiments": {}}
-            current = _catalog_data(paths)
-            old_links, old_snippets = _catalog_entries(paths, old)
-            links, snippets = _catalog_entries(paths, current)
+            if digitization_only:
+                current = dict(self.status())
+                _add_digitization(paths, current)
+                old_links, links = _digitization_links(paths, old), _digitization_links(paths, current)
+                old_snippets, snippets = {}, {}
+            else:
+                current = _catalog_data(paths)
+                old_links, old_snippets = _catalog_entries(paths, old)
+                links, snippets = _catalog_entries(paths, current)
             with TemporaryDirectory(dir=update.directory, prefix="work-") as temporary:
                 work = Path(temporary)
                 changes = {}

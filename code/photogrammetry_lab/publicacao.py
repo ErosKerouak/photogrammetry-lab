@@ -26,6 +26,7 @@ ARTICLE_STAGES = {
     "09b": "09_mdt/classification",
     "09c": "09_mdt/interpolation",
     "10": "10_ortofotos",
+    "11c": "11_digitalizacao/consolidation",
 }
 TECHNICAL_PUBLICATIONS = {"08b", "08c", "08d", "08e"}
 APPROVED = {"approved", "approved_with_limitations"}
