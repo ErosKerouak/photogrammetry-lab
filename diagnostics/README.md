@@ -1,53 +1,35 @@
-# Diagnósticos e preparação do artigo
+# Diagnósticos e proveniência
 
-Consulte `08_sfm/experiments/figures/` para a comparação das reconstruções
-e `08_sfm/filtering/figures/summary/` para o resumo da filtragem.
-`08_sfm/filtering/figures/C01/` contém a revisão espacial da C01.
-`08_sfm/filtering/reviews/C01.json` leva à decisão humana correspondente.
-As subpastas `sparse/`, `openmvs/` e `dense/` organizam figuras, tabelas e
-logs por configuração. A 07F expõe a fila, as tabelas de controle e os
-registros vigentes em `07_revisao_observacoes/`.
+Os diagnósticos preservam evidências técnicas, registros de revisão e a preparação do artigo. Cada etapa associa os relatórios a uma execução ou decisão identificada. `data/processed/` mantém produtos e insumos físicos. O [catálogo](../data/results/README.md) resolve as autoridades vigentes e guarda localizações de diagnósticos por configuração. As notas da [reorganização anterior](AUDITORIA.md) documentam o histórico da migração.
 
-```bash
-python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01
-tree -L 3 diagnostics
-```
+| Registro | O que verifica |
+|---|---|
+| Manifesto | ID, configuração, arquivos e fontes. Tamanho e SHA-256 ajudam a verificar integridade. |
+| Ponteiro ou política vigente | Seleção de uma execução e compatibilidade com suas dependências. |
+| Sessão, decisão e transação | Quem interveio no procedimento, qual foi a decisão e que estado foi aplicado. A 07F conserva antes e depois, e a 11B conserva eventos distintos de controle e digitalização assistida. |
+| Relatório e evidência | Métricas, níveis de suporte, artefatos geométricos e limitações. A interpretação científica usa a amostra e o procedimento registrados. |
+| Recibo de publicação | Associação entre os produtos editoriais físicos, o relatório de origem e o estado de aprovação. |
 
-Os atalhos gerados pelo catálogo dão acesso aos diagnósticos legados.
-Os registros de revisão, transações e repetições permanecem no acervo
-documentado na [auditoria](AUDITORIA.md).
+Use os manifestos e os registros de revisão em conjunto. A verificação de um hash atesta a integridade dos bytes comparados. A validade científica depende das entradas, da metodologia, dos diagnósticos e da avaliação das limitações.
 
-## Novas execuções
+## Localização por etapa
 
-A auditoria 08A grava em `08_sfm/environment/audit/`. A 08B grava
-diagnósticos em `08_sfm/camera/runs/` e registra os modelos e as orientações
-em `data/processed/`. As consolidações 08G e os relatórios e revisões de
-filtragem 08H têm subdiretórios próprios em `diagnostics/08_sfm/`.
-Figuras e macros das demais execuções SfM são geradas em `diagnostics/`.
-Os workspaces que exigem entradas regulares em seus manifestos conservam
-os nomes legados com hardlinks no mesmo sistema de arquivos.
+| Caminho local | Evidências |
+|---|---|
+| `diagnostics/07_revisao_observacoes/` | Atalhos aos diagnósticos e figuras de revisão. Sessões, rodadas, snapshots e transações físicas estão em `data/processed/07_revisao_observacoes/`. |
+| `diagnostics/08_sfm/` | Auditoria 08A, compatibilização, cobertura, exportações, nuvens, recursos, pilotos e decisões. Os logs antigos incluem caminhos de executáveis e workspaces da execução original. |
+| `diagnostics/09_mdt/` | Perfis, sementes auxiliares, revisões de classificação e interpolação, validação espacial, suporte, pontos de verificação e aprovação dos MDTs. |
+| `diagnostics/10_ortofotos/` | Comparação de pilotos, cobertura, radiometria de origem, costuras, aprovação de produção e medições 10B em `check_points/`. |
+| `diagnostics/11_digitalizacao/` | Diagnóstico de propostas, consolidação e revisão da amostra de controle. Preserve os relatórios de feições ambíguas vinculados ao 12C. |
+| `diagnostics/12_comparacao/` | Relatórios 12A, 12B e 12C, inventário para a redação, figuras, macros e recibos. |
 
-Os logs e tabelas que integram a verificação de um workspace permanecem
-junto da execução. A interface oferece atalhos para consulta enquanto o
-workspace mantém as relações entre programas externos, manifestos e dados.
+## Síntese e publicação 12C
 
-## Publicação
+1. Consulte `data/processed/12_comparacao/synthesis/current.json` para identificar o manifesto científico vigente.
+2. Leia `diagnostics/12_comparacao/synthesis/publication/current/published.json`. `origin.path` indica o manifesto do relatório publicado. Nesse relatório, confira que `request.synthesis` aponta para o mesmo manifesto vigente e registra seu hash.
+3. Abra `relatorio.md`, `inventario_editorial.csv` e `referencias_manuscrito.csv` na pasta do relatório. O relatório resume as evidências e remete às tabelas de versão correspondente.
+4. Compare `files` no recibo com as figuras e o fragmento em `paper/`. `paper/variables_all.tex` deve corresponder à consolidação das macros individuais.
 
-A preparação em `diagnostics/08_sfm/<etapa>/publication/` referencia os
-arquivos candidatos e registra seus tamanhos, hashes e manifesto de origem.
-O fluxo de cada etapa aplica as verificações técnicas e as decisões
-humanas cabíveis. Os notebooks que oferecem `PUBLISH_ARTICLE` usam essa
-opção para promover o conjunto elegível.
+A síntese registra `scientific_processing_completed` e `inputs_ready_for_13` no manifesto. O publicador deriva `article_products_published` e `latex_macros_verified` a partir do recibo, dos arquivos físicos e do consolidado. Consulte a [compilação](../paper/README.md) para a clausura editorial.
 
-O publicador copia os originais para `paper/figures/` e os arquivos
-individuais para `paper/variables/`. Ele confere colisões de nomes,
-consolida as macros em ordem determinística e grava o recibo de
-publicação. As aprovações da 08F, 08G e 08H continuam vinculadas aos
-produtos inspecionados. As etapas 08B a 08E aplicam as verificações
-técnicas e as condições de elegibilidade de cada etapa.
-
-Os arquivos do conjunto anterior ficam protegidos por um diário durante
-a substituição. Em caso de interrupção, o próximo publicador ou
-`make article` recupera a atualização pendente. A recuperação também
-pode ser acionada com `python -m photogrammetry_lab.publicacao recover`.
-Os arquivos publicados permitem compilar uma cópia de `paper/` com Tectonic.
+A geração dos relatórios e a publicação ocorrem nas etapas que os produzem. O publicador e o catálogo usam diários recuperáveis. Em caso de interrupção, consulte o estado do respectivo diário antes de executar `python -m photogrammetry_lab.publicacao recover` ou uma nova atualização do catálogo. A recuperação pode escrever arquivos. Arquivos históricos com caminhos absolutos mantêm o registro da execução original. As compatibilidades conhecidas para a reorganização são verificadas em `proveniencia_armazenamento.py`.

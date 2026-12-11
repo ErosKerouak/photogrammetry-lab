@@ -1,27 +1,30 @@
-# Automated tests
+# Testes automatizados
 
-Activate `photogrammetry`, install the project in editable mode, and run
-the suite from the repository root.
+Ative o ambiente principal, instale o pacote em modo editável e execute a descoberta de testes a partir da raiz.
 
 ```bash
 conda activate photogrammetry
 python -m pip install -e . --no-deps
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
 
-`test_notebook_package.py` checks the active notebooks in `code/` using
-`nbformat` and the IPython input transformer. It also exercises path
-discovery, selected helpers and callback state. The 07F session tests use
-temporary copies of the scientific tables. The PyCOLMAP integration test
-runs the package's worker in `colmap-test` and reports a skip if that
-environment is unavailable.
+| Conjunto | Abrangência |
+|---|---|
+| Geometria, seleção e ajuste | Projeção, interseção, jacobianos, resíduos, covariâncias, chaves e prontidão. |
+| Notebooks e pacote | `nbformat`, transformação de células com IPython, importação a partir de outro diretório e pré-visualizações em kernel de teste. |
+| Revisão 07F e catálogo | Sessões sobre tabelas e links de cópia temporária, transações e rollback, validação de caminhos, movimentação e portões de publicação. As sessões 07F leem os registros da seleção e usam os JPEGs do acervo. |
+| SfM/MVS | Casos sintéticos e controles pequenos de PyCOLMAP, InterfaceCOLMAP e DensifyPointCloud. Os testes condicionais requerem `colmap-test` e `openmvs-test`, e alguns requerem o leitor C++ da cena OpenMVS. |
+| Nuvens, terreno e ortofotos | Máscaras, índices nativos, superfícies sintéticas, ELM e SMRF, validação espacial, centros de pixels, origem radiométrica e leitura de GeoTIFF. |
+| Digitalização, comparação e síntese | Sessões, chaves, contas do EMQ, amostras, vetores, releitura de GeoPackage, macro e integridade da publicação. Os testes vetoriais usam `ogr2ogr`. |
 
-`test_catalogo_produtos.py` covers path and link validation, repository
-relocation, selection from manifests, publication gates, name collisions,
-and rollback. The 08H integration test also verifies the catalog's
-packed-mask reader and withdrawal of a product after a rejected review.
+Os testes usam `unittest`. As integrações externas rodam com pequenas entradas sintéticas em área temporária. O grupo PDAL usa `pdal-test` por padrão e aceita um nome alternativo via `PHOTOGRAMMETRY_PDAL_ENV`. Consulte as [dependências dos ambientes](../docs/ENVIRONMENTS.md). A saída detalha casos ignorados por dependência opcional e distingue falhas, erros e testes concluídos.
 
-`test_terreno_09a.py` checks exact cell statistics on flat and inclined
-terrain, sparse heights, boundary cells, false candidates on roofs,
-reader equivalence, regional decisions, held-out cells, catalog release
-and the article publication gate. These tests use synthetic clouds.
+A descoberta também aceita seleção por nome de arquivo.
+
+```bash
+python -m unittest discover -s tests -p 'test_classificacao_terreno.py' -v
+python -m unittest discover -s tests -p 'test_ortorretificacao.py' -v
+python -m unittest discover -s tests -p 'test_sintese_resultados.py' -v
+```
+
+A suíte cobre contratos e casos de referência. A validação do acervo real e a execução de ponta a ponta são verificações próprias do [guia de reprodução](../REPRODUCING.md).

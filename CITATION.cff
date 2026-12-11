@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Para citar o software utilizado no trabalho prático de 2026, use estes metadados."
+type: software
+title: photogrammetry-lab
+authors:
+  - given-names: "Eros Kerouak C."
+    family-names: Pereira
+version: 0.1.0
+repository-code: https://github.com/ErosKerouak/photogrammetry-lab
+license: MIT

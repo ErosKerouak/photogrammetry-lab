@@ -1,5 +1,7 @@
 # Reorganização do armazenamento e da publicação
 
+Este documento registra a reorganização anterior, centrada nos produtos até 08H. Os tamanhos, as contagens, os exemplos de catálogo e os estados do Git abaixo descrevem aquela execução. O [guia de diagnósticos](README.md) localiza os produtos vigentes até 12C, e o [guia de reprodução](../REPRODUCING.md) apresenta os comandos atuais.
+
 ## Ponto de partida
 
 A auditoria de 9 de dezembro de 2026 partiu do enunciado da disciplina

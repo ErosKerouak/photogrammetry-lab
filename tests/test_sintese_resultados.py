@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from photogrammetry_lab.armazenamento import json_text
+from photogrammetry_lab.auditoria_sintese import ASSIGNMENT, LEGACY_ASSIGNMENT
 from photogrammetry_lab.build_variables_tex import consolidated_tex, macro_names
 from photogrammetry_lab.catalogo_produtos import SCHEMA, ProductCatalog
 from photogrammetry_lab.diagnosticos_sintese import inspect_article, write_synthesis_macros
@@ -140,7 +141,10 @@ class ProductTests(unittest.TestCase):
             p.catalog.write_text(json_text(dict(schema=SCHEMA, diagnostics={}, experiments={},
                                                reconstruction={"manifest": refs["reconstruction"]},
                                                filtering={"policy": refs["filtering"]})))
-            refs["files"] = {}
+            assignment = p.path(ASSIGNMENT)
+            assignment.parent.mkdir()
+            assignment.write_text("course assignment")
+            refs["files"] = {LEGACY_ASSIGNMENT: _reference(p, assignment) | {"path": LEGACY_ASSIGNMENT}}
             manuscript = p.paper / "content.tex"
             manuscript.write_text("initial article")
             refs["manuscript_at_audit"] = {"content.tex": _reference(p, manuscript)}
@@ -158,6 +162,10 @@ class ProductTests(unittest.TestCase):
                 catalog = ProductCatalog(p.root)
                 catalog.refresh(synthesis_only=True)
                 self.assertEqual(load_current_synthesis(p.root).id, artifact.id)
+                assignment.write_text("course ASSIGNMENT")
+                with self.assertRaisesRegex(ValueError, "alterado"):
+                    catalog.resolve_synthesis("manifest")
+                assignment.write_text("course assignment")
                 manuscript.write_text("stage 13 edits")
                 self.assertEqual(load_current_synthesis(p.root).id, artifact.id)
                 self.assertTrue(_publish_artifact(p.processed/STAGE, request, products).reused)

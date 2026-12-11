@@ -1,67 +1,74 @@
-# Resultados científicos
+# Catálogo e resultados científicos
 
-Os diretórios por etapa conservam as tabelas e os resultados anteriores à
-08G. O catálogo em `catalog.json` reúne as reconstruções e máscaras vigentes
-de C01 a C08. Os manifestos científicos e as decisões registradas em cada
-etapa determinam a seleção. Os metadados da interface incluem os caminhos
-originais, SHA-256, tamanhos, IDs e limitações.
+## Consultar e recuperar
 
-```text
-data/results/experiments/C01/
-├── manifest.json
-├── sparse.ply
-├── dense.ply
-├── keep.bits
-└── filter_mask.json
-```
+Os CSVs físicos de 03 a 07F estão organizados por etapa em `data/results/`. Para os produtos 08–12C, restaure os arquivos físicos e os manifestos descritos no [guia de dados](../README.md). O catálogo derivado `data/results/catalog.json`, os manifestos de `experiments/` e os atalhos do catálogo são locais. O acesso a uma exportação de consulta pode ser feito diretamente pelos arquivos físicos, com o identificador da execução registrado na distribuição.
 
-`dense.ply` aponta para a nuvem OpenMVS original. A máscara em `keep.bits`
-tem um bit por vértice, empacotado em ordem `little`. O arquivo
-`filter_mask.json` reproduz o registro da 08H que vincula os dois hashes,
-o número de pontos e a política aplicada. `filtered` é a seleção lógica
-da nuvem e `filtered_ply` representa uma exportação opcional já existente.
-O catálogo atual usa a seleção lógica nas oito configurações.
-
-## Consulta
+A partir da raiz ou de `code/`, com o pacote instalado.
 
 ```bash
 python -m photogrammetry_lab.catalogo_produtos inspect
-python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01
+python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01 --json
 python -m photogrammetry_lab.catalogo_produtos validate
-python -m photogrammetry_lab.catalogo_produtos refresh
 ```
 
-Use `--json` para obter o inventário estruturado ou o manifesto de uma
-configuração. A atualização regenera os atalhos com a mesma seleção quando
-as fontes e aprovações coincidem. Uma falha de integridade ou uma seleção
-ambígua interrompe a atualização e preserva o catálogo anterior. A consulta
-`validate` confere os destinos, o conteúdo e as decisões vigentes.
+Após restaurar e conferir as entradas de um acervo, use `python -m photogrammetry_lab.catalogo_produtos refresh` para reconstruir o inventário e os atalhos locais. Ao iniciar sem `catalog.json`, a primeira passagem restabelece a base e a segunda inclui a síntese 12C, que verifica as autoridades já inventariadas. A validação lê manifestos, hashes, estado das decisões e links. Se a síntese ficar ausente da vista, confira primeiro suas fontes, inclusive o [enunciado em `docs/`](../../docs/trabalho_pratico_aquisicao_2026.md) com o SHA-256 registrado no manifesto. O [guia de diagnósticos](../../diagnostics/README.md) mostra como consultar os recibos.
 
-```python
-from photogrammetry_lab.catalogo_produtos import ProductCatalog
+## Experimentos C01–C08
 
-catalog = ProductCatalog()
-dense_path = catalog.resolve("C01", "dense")
-mask_metadata = catalog.resolve("C01", "filter_mask")
-points = catalog.iter_filtered_points("C01")
-scene = catalog.resolve("C01", "openmvs_scene")
-working_directory = scene.parent
-```
+| Configuração | Fotografias |
+|---|---|
+| C01 | I_356, I_575 |
+| C02 | I_358, I_575 |
+| C03 | I_356, I_357, I_575 |
+| C04 | I_356, I_358, I_575 |
+| C05 | I_264, I_356, I_357, I_575 |
+| C06 | I_356, I_357, I_358, I_575 |
+| C07 | I_264, I_265, I_356, I_357, I_575 |
+| C08 | I_264, I_265, I_356, I_357, I_358, I_575 |
 
-O iterador retorna o índice original e os atributos de cada ponto. O
-argumento `bounds=(xmin, ymin, xmax, ymax)` delimita a leitura em metros no
-referencial local. O catálogo também resolve `colmap_model`, `known_cameras`,
-`prepared_images`, `image_masks`, `openmvs_dense_scene` e `depth_maps`.
-Os registros de diretório incluem a lista de arquivos da configuração.
-Para OpenMVS, use a cena física e seu diretório de execução para preservar
-as referências internas a `workspace/images/`. Para ferramentas que
-exigem arquivos regulares, use `physical=True` ao resolver um PLY ou
-`keep`.
+Em `data/results/experiments/C01/`, substitua `C01` pela configuração de interesse. Os atalhos mais comuns estão na tabela.
 
-Os atalhos são relativos. Mantenha os produtos de origem junto ao
-repositório ao movê-lo. O Git preserva código e documentação. Em outro
-checkout, restaure os dados locais e use `refresh` para materializar o
-catálogo e seus atalhos.
+| Produto | Caminho ou chave de consulta |
+|---|---|
+| Manifesto, configuração, decisões e dependências | `manifest.json` da configuração e `inspect --experiment` |
+| Nuvens esparsa e densa | `sparse.ply`, `dense.ply` |
+| Modelo COLMAP, câmeras, imagens ideais e máscaras | Chaves `colmap_model`, `known_cameras`, `prepared_images`, `image_masks` |
+| Cenas OpenMVS e mapas de profundidade | Chaves `openmvs_scene`, `openmvs_dense_scene`, `depth_maps` |
+| Nuvem filtrada | `keep.bits` e `filter_mask.json` aplicados ao PLY nativo. Use `iter_filtered_points` ou a chave `filtered_ply` quando disponível. |
+| Classificação do terreno | `ground_classification.npy` alinhado aos índices nativos e a chave `ground_classification_support` |
+| MDT e suporte | `mdt.tif`, `mdt_support.tif`, `mdt_validity.tif` |
+| Ortofotos individuais | Chave `orthophoto_individuals`. Consulte o manifesto para imagens, diagnósticos de cobertura e composição. |
+| Mosaico convencional e proveniência | `ortofoto.tif`, `ortofoto_source.tif`, `ortofoto_angle.tif`, `ortofoto_validity.tif` e `ortofoto_view_count.tif` |
 
-Veja os [diagnósticos](../../diagnostics/README.md) e a
-[auditoria do acervo](../../diagnostics/AUDITORIA.md).
+Por exemplo, `ProductCatalog().resolve("C01", "orthophoto", physical=True)` devolve o arquivo físico. O padrão devolve o atalho quando ele existe. A resolução verifica as dependências da chave consultada. `list_products("C01")` expõe as chaves e a disponibilidade. O caminho físico da cena OpenMVS deve viajar com os mapas, as imagens e o workspace registrados.
+
+## Conjuntos por etapa
+
+| Conjunto | Localização |
+|---|---|
+| Observações, estados e decisões | `data/processed/06_selecao_edificacoes/` e `data/processed/07_revisao_observacoes/`. Use a prontidão 06H e o estado 07F para identificar o conjunto vigente. |
+| Interseções e contornos 3D | `data/results/07_intersecao_fotogrametrica/`, com `07d_reference_solutions.csv`, `07d_roof_vertices.csv`, `07d_roof_contours.csv` e resumos de precisão 07E. Resíduos e covariâncias individuais ficam em `data/processed/07_intersecao_fotogrametrica/`. |
+| Verificações 07B, 09C e 10B | Resumos 07B e, após restauração, `verificacao_independente.csv` da 12C. Os cliques 10B e as verificações por mosaico estão em `diagnostics/10_ortofotos/check_points/`. |
+| Digitalização 11C | `data/results/11_digitalizacao/`. Consulte vértices, contornos, arestas, controle, costuras e `digitalizacao_ortofotos.gpkg`. |
+| Comparação planimétrica 12A | `data/results/12_comparacao/`. Consulte `discrepancias_vertices.csv`, `metricas_globais.csv`, `metricas_contornos.csv`, `comparacoes_pareadas.csv` e `comparacao_metodos.gpkg`. |
+| Modelo de relevo 12B | `data/results/12_comparacao/relief/`. Consulte `deslocamento_relevo.csv`, `metricas_deslocamento.csv`, `inventario_modelagem.csv` e `deslocamento_relevo.gpkg`. |
+| Síntese 12C | `data/results/12_comparacao/synthesis/`. Consulte a tabela abaixo e o [relatório vigente](../../diagnostics/README.md#síntese-e-publicação-12c). |
+
+No Python, recupere as autoridades vigentes com `ProductCatalog.resolve_digitization`, `resolve_planimetric`, `resolve_relief` e `resolve_synthesis`. A chave `"geopackage"` abre os vetores de 11C, 12A e 12B. Para as tabelas de 12C, use o nome sem extensão, por exemplo `resolve_synthesis("matriz_evidencias")`.
+
+No QGIS, adicione os GeoPackages como camadas vetoriais e as ortofotos ou MDTs como camadas raster. Use os eixos e unidades do referencial cartesiano local declarado nos metadados. Mantenha as camadas na mesma base local e evite atribuir EPSG ou combinar com mapas de fundo georreferenciados sem transformação conhecida.
+
+## Síntese 12C
+
+| Questão | Fonte na síntese |
+|---|---|
+| Ajustamento, resíduos, testes estocásticos e precisões | `sintese_intersecao.csv` |
+| Fotos, esparsos, densos, terreno, MDTs e ortofotos | `configuracoes_experimentais.csv`, `sintese_mdt.csv` e `verificacao_independente.csv` |
+| Discrepâncias e estratégias de referência | `sintese_comparacao_planimetrica.csv`, `metodos_referencia_fixa.csv`, `contrastes_configuracoes.csv` |
+| Translação, dimensões, forma e IoU | `decomposicao_hierarquica.csv` e `sintese_contornos.csv` |
+| Modelagem das discrepâncias e costuras | `sintese_deslocamento_relevo.csv`, `comparacao_modelos.csv`, `disponibilidade_modelagem.csv` e `sintese_costuras.csv` |
+| Dependência, controle e sensibilidade | `dependencia_assistencia.csv`, `controle_individual.csv`, `sensibilidade_controle.csv`, `analises_sensibilidade.csv` e `sensibilidade_edificacoes.csv` |
+| Proveniência, evidência e atendimento acadêmico | `manifest.json`, `auditoria_individuais.csv`, `matriz_evidencias.csv` e `atendimento_enunciado.csv` |
+
+A estratégia A tem 312 pares válidos, com 39 vértices disponíveis em cada uma das oito configurações. B tem 336 e C, 333. O subconjunto de A elegível à modelagem tem 304 pares. A amostra modelada estrita, com previsão elegível nas três estratégias nas configurações comuns, contém 272 pares em A. O estudo também conserva a amostra primária de 12 medidas de controle da 11B. Consulte as [limitações](../../docs/LIMITATIONS.md) antes de relacionar os indicadores de conjuntos diferentes.

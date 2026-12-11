@@ -1,120 +1,79 @@
-# Source code and notebooks
+# Código e notebooks
 
-The numbered notebooks in this directory guide the scientific workflow.
-They retain the parameters, calculations used to explain the method,
-intermediate tables and figures. Define new functions and classes in
-`photogrammetry_lab/` and import them explicitly from the notebook.
+O pacote instalável `photogrammetry_lab` concentra os algoritmos, as interfaces interativas e as verificações de persistência. Os notebooks chamam o pacote e registram os parâmetros e as decisões de execução. Instale o pacote conforme o [guia de reprodução](../REPRODUCING.md) e consulte o [fluxo 00–12C](../docs/WORKFLOW.md) para as entradas, módulos e produtos de cada etapa.
 
-In the `photogrammetry` environment, install the package from the repository
-root with `python -m pip install -e . --no-deps`. For example, use
-`from photogrammetry_lab.fotogrametria import CAM, ground_to_pixels`.
-Pass the paths, parameters and session objects needed by a routine as
-arguments. Use `photogrammetry_lab.paths.find_repository_root()` when a
-notebook needs to locate its data and report directories.
-Use `ProjectPaths()` from the same module for new consumers. It exposes
-`raw`, `processed`, `results`, `diagnostic_stage()`, `publication()`,
-`reviews()`, `paper_figures`, `paper_variables` and `catalog`.
+## Índice dos notebooks
 
-Place new routines beside the existing code for their stage or scientific
-purpose. `configuracoes_experimentais.py` holds the configuration planning
-logic, `validacao_intersecao.py` holds check-point intersection diagnostics,
-and `validacao_camera_colmap.py` holds the numerical and synthetic camera
-checks. Shared figure and macro exports live in `plotting.py` and
-`latex_utils.py`. Include the source paths of new publication helpers in the
-stage's manifest when their output affects the products it records.
+Os cadernos sem letra 06, 08 e 09 contêm apenas Markdown. Abra-os como índices. Os notebooks com modo de consulta podem recuperar produtos existentes. As revisões e aprovações indicadas no fluxo exigem ação do pesquisador.
 
-## Static figure previews
+| Etapa | Notebook e finalidade |
+|---|---|
+| 00 | [Conferência de entradas](00-conferencia_dados.ipynb) |
+| 01 | [Calibração e referenciais](01-calibracao_camera.ipynb) |
+| 02 | [Consistência da orientação exterior](02-orientacao_exterior_sem_validacao.ipynb) |
+| 03 | [Validação da projeção](03-validacao_geometrica.ipynb) |
+| 04 | [Validação ampliada](04-validacao_ampliada.ipynb) |
+| 05 | [Delimitação da região de estudo](05-recobrimentos.ipynb) |
+| 06 | [Índice da seleção](06-selecao_edificacoes.ipynb) |
+| 06A | [Reconhecimento da área](06a-reconhecimento_geral.ipynb) |
+| 06B | [Identificar as edificações](06b-centros_edificacoes.ipynb) |
+| 06C | [Definir os vértices](06c-contornos_telhados.ipynb) |
+| 06D | [Revisar a presença das feições](06d-visibilidade_edificacoes.ipynb) |
+| 06E | [Planejar a aquisição](06e-plano_medicoes.ipynb) |
+| 06F | [Propor observações homólogas](06f-propostas_correspondencia.ipynb) |
+| 06G | [Confirmar medições nas fotos](06g-revisao_correspondencias.ipynb) |
+| 06H | [Consolidar a seleção](06h-exportacao_e_prontidao.ipynb) |
+| 07A | [Experimentar a interseção](07a-intersecao_e_ajustamento.ipynb) |
+| 07B | [Verificar a interseção](07b-validacao_intersecao.ipynb) |
+| 07C | [Delinear as configurações de fotos](07c-configuracoes_imagens.ipynb) |
+| 07D | [Ajustar os vértices](07d-reconstrucao_telhados.ipynb) |
+| 07E | [Analisar precisão e estabilidade](07e-analise_precisao.ipynb) |
+| 07F | [Revisar observações e documentar a evolução](07f-revisao_observacoes.ipynb) |
+| 08 | [Índice SfM/MVS](08-sfm.ipynb) |
+| 08A | [Auditar os executáveis e recursos](08a-ambiente_computacional.ipynb) |
+| 08B | [Compatibilizar a câmera](08b-modelo_camera_colmap.ipynb) |
+| 08C | [Preparar imagens e máscaras](08c-preparacao_imagens.ipynb) |
+| 08D | [Triangular pontos com poses conhecidas](08d-reconstrucao_esparsa.ipynb) |
+| 08E | [Converter a cena](08e-conversao_openmvs.ipynb) |
+| 08F | [Validar a densificação no piloto C01](08f-reconstrucao_densa_piloto.ipynb) |
+| 08G | [Executar as oito configurações](08g-reconstrucoes_experimentais.ipynb) |
+| 08H | [Filtrar as nuvens densas](08h-filtragem_nuvens.ipynb) |
+| 09 | [Índice do terreno](09-mdt.ipynb) |
+| 09A | [Caracterizar a nuvem filtrada](09a-caracterizacao_terreno.ipynb) |
+| 09B | [Classificar pontos de terreno](09b-classificacao_terreno.ipynb) |
+| 09C | [Interpolar e verificar os MDTs](09c-geracao_mdt.ipynb) |
+| 10 | [Produzir ortofotos convencionais](10-ortorretificacao.ipynb) |
+| 10B | [Verificar ortofotos externamente](10b-verificacao_ortofotos.ipynb) |
+| 11A | [Propor posições aparentes](11a-propostas_digitalizacao.ipynb) |
+| 11B | [Medir e revisar os contornos](11b-revisao_digitalizacao.ipynb) |
+| 11C | [Consolidar as feições](11c-consolidacao_digitalizacao.ipynb) |
+| 12A | [Comparar os métodos](12a-comparacao_planimetrica.ipynb) |
+| 12B | [Modelar o deslocamento](12b-analise_deslocamento_relevo.ipynb) |
+| 12C | [Integrar e verificar as evidências](12c-sintese_resultados.ipynb) |
 
-Use `photogrammetry_lab.notebook_display` for static figures. The notebook
-stores a compressed preview with a longest side of up to 1,000 pixels.
-Photographs, rasterized clouds and depth maps use JPEG at quality 75.
-Charts, masks and images with transparency use optimized PNG. Pillow
-resizes and encodes the previews in memory.
+## Interfaces do pacote
 
-- Use `display_image_preview(path)` for an existing raster.
-- Use `display_figure_preview(fig, source=exported_png)` after exporting a
-  Matplotlib figure. Omit `source` to render a diagnostic figure in memory.
-  The helper closes that figure before the inline backend can display it.
-- Use `display_image_gallery(paths, limit=4)` for a set of figures.
-  The gallery lists the originals beyond the limit under
-  **Figuras sem miniatura**. Set `show=False` to see paths alone.
+| Responsabilidade | Módulos e interfaces |
+|---|---|
+| Geometria, controle e ajustamento | `fotogrametria` fornece `ground_to_pixels` e `pixel_rays`. `intersecao_fotogrametrica` implementa `linear_intersection` e o ajuste com observações em pixels. `validacao_intersecao`, `reconstrucao_telhados` e `analise_precisao` trabalham sobre esses contratos. |
+| Seleção, medições e revisões | `selecao_edificacoes`, `dados_selecao`, `medicao_pontos`, `interface_contornos`, `revisao_observacoes` e `rodadas_revisao` registram feições, homologias e decisões. |
+| Reconstrução e nuvens | `sfm_environment.CondaSettings` seleciona os programas. `camera_colmap`, `preparacao_imagens`, `reconstrucao_sfm`, `interface_openmvs`, `reconstrucao_densa`, `reconstrucoes_experimentais` e `filtragem_nuvens` implementam as etapas 08. |
+| Terreno, imagens e digitalização | `interface_pdal`, `classificacao_terreno`, `interpolacao_terreno`, `modelos_digitais_terreno`, `mosaicos`, `ortorretificacao`, `verificacao_ortofotos` e `interface_digitalizacao` suportam 09–11. `load_current_consolidation()` e `scientific_table(run, "vertices")` em `consolidacao_digitalizacao` dão acesso ao 11C. |
+| Comparação, relevo e síntese | `comparacao_planimetrica`, `deslocamento_relevo`, `metricas_comparacao` e `metricas_relevo` mantêm as amostras e os sinais. `load_current_synthesis()` e `synthesis_table(run, name)` em `sintese_resultados` servem à consulta do 12C. |
+| Armazenamento e publicação | `paths.ProjectPaths` descobre a raiz. `armazenamento.file_record` registra tamanho e hash, e `proveniencia_armazenamento` mantém compatibilidades históricas verificadas. `catalogo_produtos.ProductCatalog` recupera os produtos. `publicacao.ArticlePublisher` e `build_variables_tex.consolidated_tex` publicam e consolidam os insumos do artigo. |
 
-Set `notebook_display.PREVIEW_MAX_SIZE` or
-`notebook_display.PREVIEW_JPEG_QUALITY` after importing the module to change
-the defaults in the current kernel. Use `max_size=` and `jpeg_quality=` for
-an individual display call. Set `notebook_display.SHOW_PREVIEWS = False` to
-hide all static previews in that kernel. Open the linked PNG when checking
-details, or copy its path into VS Code if the viewer blocks local links.
+Veja o [catálogo](../data/results/README.md) para exemplos dos métodos de consulta e os [testes](../tests/README.md) para verificar as interfaces.
 
-`plotting.py` still exports the scientific PDF and PNG at the stage's
-original settings. The Jupyter compatibility bindings for 07C and 07E
-preserve the notebook source and plotting hashes in existing publications.
-Measurement and review widgets still use their original images and pixel
-coordinates. Use `VISAO_GERAL_INTERATIVA = True` in 06A to explore its overview
-with pan and zoom.
+## Pré-visualizações e saídas dos notebooks
 
-## SfM/MVS notebooks
+`notebook_display.display_image_preview(path)`, `display_figure_preview(fig, source=...)` e `display_image_gallery(paths, limit=4)` exibem miniaturas estáticas. O padrão limita o maior lado a 1.000 px e usa JPEG de qualidade 75 para fotografias ou PNG otimizado para gráficos, máscaras e transparências. Abra o arquivo original para examinar detalhes. Configure `PREVIEW_MAX_SIZE`, `PREVIEW_JPEG_QUALITY` ou `SHOW_PREVIEWS` no kernel. As interfaces de medição preservam os pixels originais. No 06A, `VISAO_GERAL_INTERATIVA` habilita o zoom e a navegação.
 
-[08D](08d-reconstrucao_esparsa.ipynb) uses the current full 08C publication
-and the 07C selection. `reconstrucao_sfm.py` defines the epipolar geometry,
-checks the input and output models, and publishes per-configuration
-checkpoints and diagnostics. `pycolmap_worker.py` performs database, SIFT,
-matching and triangulation operations in `colmap-test`. The notebook supports
-planning and runs only C01 in pilot mode. Both orientation sets are fixed
-in the sparse intersection.
+Os notebooks versionados devem manter células, metadados funcionais e código, com saídas extensas nos arquivos da etapa. Para verificar se os notebooks já estão limpos, use o `nbstripout --verify` no ambiente principal. Se for necessário limpar apenas as saídas após conferir que as medições e os resultados estão persistidos, execute a partir da raiz.
 
-[08E](08e-conversao_openmvs.ipynb) consumes the approved 08D publication.
-`interface_openmvs.py` stages the inputs, invokes `InterfaceCOLMAP` and
-validates the published scene. `openmvs_scene_reader.cpp` uses the installed
-OpenMVS SDK to expose scene tables. `colmap_interchange_probe.py` reads the
-original and audit binaries in `colmap-test` and records the order of point
-records in the file. The dense pilot uses the verified scene and candidate
-settings as inputs.
+```bash
+git ls-files -z -- '*.ipynb' | xargs -0 -r nbstripout --verify
+# Em uma futura revisão quando houver saídas a limpar:
+git ls-files -z -- '*.ipynb' | xargs -0 -r nbstripout
+```
 
-[08F](08f-reconstrucao_densa_piloto.ipynb) audits the approved 08E scene for
-C01 and defaults to `plan`. Set `pilot` to run OpenMVS 2.4.0 CPU at a maximum
-of 2,000 px. `reconstrucao_densa.py` runs the isolated process, verifies the
-native checkpoint and binds review records to the published artifacts.
-`mapas_profundidade.py` reads the binary DMAPs and checks reciprocal camera
-depth. `analise_densa.py` reads the dense PLY with per-point view indices
-and computes coverage from all points. `visualizacao_densa.py` exports
-rasterized samples for review. The OpenMVS SDK reader also exports the
-selected neighbors from the resulting Interface scene.
-
-[08G](08g-reconstrucoes_experimentais.ipynb) coordinates the fixed-pose
-experiments selected in 07C. The initial `plan` mode audits the approved
-08F policy. Use `inspect` to read the current consolidation and
-`consolidate` to generate a new summary. Select `review_sparse` to view
-figures from existing sparse products.
-Use `EXPERIMENTS` to select configurations and `REVIEW_FIGURE_LIMIT` to
-adjust the four previews per configuration. Use `SHOW_REVIEW_FIGURES = False`
-to see the inventory alone. Check the originals and use the displayed
-full `review_id` when recording a decision.
-`reconstrucoes_experimentais.py` orchestrates the existing sparse,
-conversion and dense runners sequentially and publishes verified
-references. `revisao_sfm.py` binds explicit decisions to immutable
-manifests and review IDs. `visualizacao_experimental.py` builds common-scale
-figures for approved results. Prepared rasters are shared and each
-configuration keeps its own database, tracks, depth maps and cloud.
-
-[08H](08h-filtragem_nuvens.ipynb) audits the eight native PLYs published in
-08G and compares ROR, conventional SOR and robust SOR. `vizinhos_nuvens.py`
-queries one exact XYZ tree per configuration in blocks and persists float64
-statistics. `diagnosticos_filtragem.py` measures retention on the existing
-metric grids and near the roof outlines. `filtragem_nuvens.py` handles
-planning, checkpoints, pilot evidence, rule selection and production reviews.
-`produtos_filtragem.py` binds packed keep masks to the original PLY records
-and provides lossless optional PLY exports. `visualizacao_filtragem.py`
-produces sensitivity, spatial and comparison figures for review and publication.
-The initial `inspect` mode reads the reviewed snapshot. Enable
-`PUBLISH_ARTICLE` to apply the publication checks and promote that bundle.
-Use `consolidate` to prepare a snapshot after the applicable reviews.
-
-Use `ProductCatalog` for the current results and retained-point iterator.
-See the [results guide](../data/results/README.md) for product names and
-OpenMVS working directories. See the [diagnostics guide](../diagnostics/README.md)
-for the publication and compatibility rules.
-
-See [Reproducing our results](../REPRODUCING.md) for the notebook order,
-external Conda environments and handling of historical results. See
-[Automated tests](../tests/README.md) for validation commands.
+O filtro da cópia de desenvolvimento foi instalado na configuração local do Git e pode exigir nova instalação após clonar ou mover o ambiente. Em uma clonagem nova, `nbstripout --install` configura o filtro local. A opção `--attributes .gitattributes` torna a associação ao tipo de arquivo distribuível e exige instalação do filtro em cada cópia que o utilizar. Confira `git check-attr filter diff -- code/12c-sintese_resultados.ipynb` antes de adotar essa configuração.

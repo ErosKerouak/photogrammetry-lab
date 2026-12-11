@@ -17,7 +17,8 @@ from .reconstrucao_telhados import require_keys
 from .revisao_classificacao import _reference
 from .revisao_observacoes import REVIEW_DATA, REVIEW_RESULTS, validate_review_inputs
 
-ASSIGNMENT = "chatgpt_sources/trabalho_pratico_aquisicao_2026.md"
+ASSIGNMENT = "docs/trabalho_pratico_aquisicao_2026.md"
+LEGACY_ASSIGNMENT = "chatgpt_sources/trabalho_pratico_aquisicao_2026.md"
 
 
 @dataclass(frozen=True)
@@ -138,10 +139,10 @@ def load_synthesis_inputs(root=None):
             or a["versions"]["reconstruction"] != report["reconstruction_execution_id"]):
         raise ValueError("A análise 07E vigente diverge da reconstrução usada na 12A.")
     files = {}
-    assignment = _reference(paths, paths.path(ASSIGNMENT, strict=True))
-    files[ASSIGNMENT] = assignment
+    assignment = paths.path(ASSIGNMENT, strict=True)
+    files[ASSIGNMENT] = _reference(paths, assignment)
     manuscript = {name: _reference(paths, paths.paper/name) for name in ("article.tex", "content.tex", "abstract.tex")}
-    assignment_text = paths.path(ASSIGNMENT).read_text(encoding="utf-8")
+    assignment_text = assignment.read_text(encoding="utf-8")
     if not all(f"**{letter})**" in assignment_text for letter in "abcdefghijkl"):
         raise ValueError("O enunciado precisa conter os itens a–l.")
     path07f = paths.path(REVIEW_DATA / "07f_review_config.json", strict=True)
@@ -196,5 +197,10 @@ def verify_synthesis_sources(paths, sources):
             or catalog["filtering"]["policy"] != sources["filtering"]):
         raise ValueError("As versões de reconstrução ou filtragem foram substituídas.")
     for ref in [sources["consolidation"], sources["comparison"], sources["control_review"], *sources["files"].values()]:
-        _check_reference(paths, ref)
+        try:
+            _check_reference(paths, ref)
+        except FileNotFoundError:
+            if ref["path"] != LEGACY_ASSIGNMENT:
+                raise
+            _check_reference(paths, ref | {"path": ASSIGNMENT})
     return True

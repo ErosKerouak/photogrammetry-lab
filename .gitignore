@@ -7,7 +7,7 @@ chatgpt_sources/
 rascunho.md
 paper/figures/
 paper/variables/
-paper/variables_all.tex
+!/paper/variables_all.tex
 /tools/*
 !/tools/export_chatgpt_sources.py
 *.zip
@@ -21,10 +21,16 @@ paper/variables_all.tex
 
 # Stage 08 camera models, native clouds, depth maps, batch journals and publications
 /data/processed/08_sfm/
+/data/processed/09_mdt/
+/data/processed/10_ortofotos/
+/data/processed/11_digitalizacao/
+/data/processed/12_comparacao/
 
 # Derived inventory, relative aliases, reports and publication transactions
 /data/results/catalog.json
 /data/results/experiments/
+/data/results/11_digitalizacao/
+/data/results/12_comparacao/
 /data/results/.catalog-update/
 /diagnostics/*
 !/diagnostics/README.md

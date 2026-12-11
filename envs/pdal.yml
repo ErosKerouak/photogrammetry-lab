@@ -1,0 +1,9 @@
+name: pdal-test
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - libpdal=2.10.2
+  - python-pdal=3.5.5
+  - numpy=2.5.5

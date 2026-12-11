@@ -1,91 +1,60 @@
-# Scientific article sources
+# Fontes e compilação do artigo
 
-Build from the **repository root** with the project environment active. Tectonic fetches its TeX bundle on the first build and runs BibTeX and the necessary passes automatically.
+O alvo editorial é `article.tex`. A versão em desenvolvimento produz uma prova de diagramação com o texto demonstrativo do template. A redação do trabalho, a seleção de figuras e os metadados definitivos pertencem à etapa 13.
 
-| Output | Purpose | Command |
-|---|---|---|
-| `paper/manuscript.pdf` | Journal submission manuscript | `make manuscript` |
-| `paper/preprint.pdf` | EarthArXiv-oriented preprint | `make preprint` |
-| `paper/article.pdf` | Independent editorial layout | `make article` |
-| `paper/article-demo.pdf` | Bilingual synthetic design specimen | `tectonic -X compile paper/article-demo.tex` |
+| Arquivo | Função |
+|---|---|
+| `article.tex` e `article-style.sty` | Entrada editorial em A4, duas colunas, com controle de idioma e de resumos. O estilo agrega `natbibspacing.sty` e `orcidlink.sty`. |
+| `information.tex`, `abstract.tex`, `content.tex` | Metadados, resumo principal e corpo compartilhado. |
+| `abstract-plain.tex` | Resumo de linguagem acessível, carregado nas variantes que o solicitam. |
+| `references.bib` e `apalike-doi.bst` | Base bibliográfica e estilo de citações da entrada editorial. |
+| `variables_all.tex` | Consolidação automática incluída por `article.tex`. |
+| `variables/` e `figures/` | Fragmentos-LaTeX individuais e figuras físicas publicados pelas etapas científicas. |
+| `preprint.tex`, `manuscript.tex` e `cover-letter.tex` | Variantes herdadas. A compilação de `article.tex` tem seu próprio alvo. O Makefile mantém alvos auxiliares do template. |
+| `article-demo.tex` e `demo/` | Entrada e material da demonstração de layout. Seus arquivos têm dependências próprias. |
 
-The direct editorial build is `tectonic -X compile paper/article.tex`. The root Makefile includes the editorial article in `all` and `clean`. The separate illustrative PDF is rebuilt explicitly. See [REPRODUCING.md](../REPRODUCING.md) in the full repository for the environment.
+## Compilação
 
-## Shared material
+Com Make e Tectonic no `PATH`, execute na raiz de `photogrammetry-lab/`.
 
-Edit `content.tex` for the body and optional end sections, `abstract.tex` for the main abstract, `abstract-plain.tex` for an accessible summary and `information.tex` for authors, affiliations, correspondence, ORCIDs, keywords, short title and year. The front matter uses the existing commands, including `\Corresponding` which may link `\Email`. Set unused fields to empty. Keep PDF author names in plain text using `\PdfAuthors`. Author--year citations use `\citet` and `\citep`, `references.bib` and `apalike-doi.bst`. The style supports DOI, URL and book ISBN fields through that existing bibliography style.
-
-The supplied article still contains CompGeoLab's stock prose, citation, metadata and Latin filler. With the stock title, the editorial entry point produces a labelled English proof and neutralises the example front matter and archive links. Replace the shared sample text and metadata together when preparing an actual paper. The separate demonstration has its own text, authors and plots.
-
-The editorial build reads `variables_all.tex` once. Use the commands defined
-there in the body. The SfM/MVS publication routines prepare figures and
-macros under [diagnostics/](../diagnostics/README.md) and copy the eligible
-bundle to `figures/` and `variables/`. The bundle includes a regenerated
-`variables_all.tex`. To rebuild just the aggregate from the published
-snippets, run `python -m photogrammetry_lab.build_variables_tex` from the
-repository root. The two older entry points do not explicitly load the
-aggregate.
-
-A copy of this directory with the published assets builds with
-`tectonic -X compile article.tex` from within the copy.
-
-## Editorial settings
-
-Load the information file before the style so project metadata takes precedence over optional defaults. Use `brazil` or `english` as the package option. Automatic captions, bibliography headings, hyphenation and PDF language follow the selected language. Text inside supplied metadata is authored text: translate correspondence labels there. For a second abstract, set its filename and translated keywords. The main abstract must be in the selected language. The two summaries share a row, stacked internally within their own column. With only one summary, it spans the opening. Keep both short enough for the opening to leave room for the first section.
-
-```tex
-\input{information}
-\usepackage[brazil]{article-style}
-\ArticleColor{235258} % use 000000 for black
-\renewcommand{\ArticleType}{Nota técnica}
-\renewcommand{\AlternateTitle}{Optional English title}
-\renewcommand{\SecondAbstract}{abstract-en}
-\renewcommand{\SecondKeywords}{photogrammetry, roof outlines}
-\renewcommand{\PlainAbstract}{abstract-plain}
-\renewcommand{\PdfAuthors}{Full names without affiliation markers}
+```bash
+make article
 ```
 
-Article type, alternate title, plain abstract and second summary default to empty. Omit their settings for a shorter opening. New projects can provide an ORCID using `\orcidlink{<real identifier>}` alongside a name or use the shared ORCID list. Review all metadata before releasing a PDF. For optional final sections, use ordinary `\section*{Data availability}`, `\section*{Funding}` or the heading appropriate to the statement supplied. Start numbered appendices with `\appendix`.
+O Makefile chama `tectonic -X compile paper/article.tex` e gera `paper/article.pdf`. O Tectonic pode precisar baixar seu bundle na primeira execução. No caso de um diário pendente em `paper/.publication-update/`, o alvo solicita a recuperação com o pacote Python antes da compilação.
 
-## Figures, tables and equations
+A prova atual lê `article.tex`, `article-style.sty`, `information.tex`, `abstract.tex`, `content.tex`, `references.bib`, `apalike-doi.bst`, `natbibspacing.sty`, `orcidlink.sty` e `variables_all.tex`, além do bundle TeX. O consolidado pode acompanhar as fontes no Git e é suficiente para suprir as macros na compilação. O alvo `make clean` remove somente os auxiliares LaTeX enumerados no Makefile, preservando PDFs, figuras e macros.
 
-Use the available vector PDF for scientific plots. In a single column `\linewidth` equals the column width. For a full-width float change **both** environment delimiters to `figure*` or `table*`. Place labels after captions. Wide floats may move to the next page. Place their source close to their first mention. See `demo/body.tex` for a paired panel with independent subcaptions, a table note and decimal alignment.
+Para refazer a verificação após a redação, compile em uma cópia com os arquivos restaurados e gere a lista de dependências efetivamente lidas.
 
-```tex
-\begin{figure}[tb]
-  \centering
-  \includegraphics[width=\linewidth]{figures/my-map.pdf}
-  \caption{Map caption.}\label{fig:map}
-\end{figure}
-
-\begin{table}[tb]
-  \centering
-  \caption{Station heights.}\label{tab:height}
-  \begin{tabular}{@{}l S[table-format=2.2]@{}}
-    \toprule Station & {Height (m)} \\ \midrule
-    A & 12.00 \\ \bottomrule
-  \end{tabular}
-\end{table}
+```bash
+tectonic -X compile --keep-logs --keep-intermediates \
+  --makefile-rules /tmp/photogrammetry-article-deps.mk paper/article.tex
 ```
 
-For a short derivation use `aligned` or `split` inside `equation`. Use `align` for separately numbered lines. For a long expression with one number, the following float allocates the full text width and preserves the equation counter and hyperlink. Cite it by number: like a figure, it may land after a later equation. If reading order is essential, break the expression in place with `multline` instead.
+Compare a lista com o [inventário editorial](../diagnostics/README.md#síntese-e-publicação-12c) do manuscrito, incluindo inclusões indiretas, caminhos montados por macros, imagens chamadas por estilos, bibliografia e arquivos de resumos. Faça uma nova compilação só com o conjunto destinado à distribuição. Verifique erros, referências e citações indefinidas, avisos e figura por figura no PDF. A entrada LaTeX usa PDFs vetoriais quando a figura existente é vetorial. Preserve os PNGs originais para consulta e os PDFs usados para impressão.
 
-```tex
-\begin{wideequation}\label{eq:wide}
-  \mathbf{C}_{\hat x}=(\mathbf{A}^{\mathsf T}\mathbf{P}\mathbf{A})^{-1}
-\end{wideequation}
+## Macros e publicação
+
+Durante os notebooks, `latex_utils.py` exporta os valores com as unidades e o arredondamento definidos na etapa. O publicador copia os fragmentos e figuras dos relatórios aprovados. `build_variables_tex.consolidated_tex` concatena os fragmentos em ordem determinística e verifica redefinições. O diário de publicação associa o recibo e a origem aos arquivos físicos. Se o consolidado estiver ausente, `make article` usa o gerador quando encontra fragmentos em `paper/variables/`. Use o conjunto completo da mesma versão. Para atualizar explicitamente um consolidado existente, execute da raiz com o ambiente principal ativo.
+
+```bash
+python -m photogrammetry_lab.build_variables_tex
 ```
 
-A `table*` fits width but cannot split vertically. For a multi-page table, start a single-column appendix with `\onecolumn`, use `longtable` directly (outside a float), repeat the header with `\endfirsthead` and `\endhead`, and resume with `\twocolumn` when needed. These switches deliberately start fresh pages. For an oversized map use a single-column page, `\begin{landscape} ... \end{landscape}` and a normal figure. Keep its caption inside the rotated page.
+A regra `make paper/variables.tex` corresponde ao nome legado. O alvo editorial lê `variables_all.tex`. Gere e compare cópias em uma área de trabalho isolada ao fazer verificações de integridade. Atualize macros por meio da etapa e da publicação que as originaram.
 
-## Reuse and design
+## Fontes para a etapa 13
 
-Copy the editorial entry point, style, three local support files (`apalike-doi.bst`, `natbibspacing.sty`, `orcidlink.sty`) and shared content into another paper. Carry over the consolidation step only for projects with computed variables. Page furniture belongs in `article-style.sty`: A4, 19 mm side margins, 7 mm gutter, 10 pt Latin Modern text with matching OpenType mathematics. File-based font loading uses the TeX bundle. Body text stays black. A single accent identifies section headings, links and the opening rule.
+No relatório vigente 12C, abra `inventario_editorial.csv` para filtros de seção, prioridade, estado e uso ativo. Consulte `referencias_manuscrito.csv` para os vínculos já detectados. O arquivo `atendimento_enunciado.csv` registra os requisitos e `matriz_evidencias.csv` vincula as afirmações às amostras. O [guia de resultados](../data/results/README.md#síntese-12c) identifica as tabelas.
 
-Two published examples informed the opening hierarchy: the author and affiliation block followed by a summary in [Wu et al., GJI](https://doi.org/10.1093/gji/ggae220), and the compact keyword and abstract treatment in [Stanley and Laefer, ISPRS JPRS](https://par.nsf.gov/servlets/purl/10293986). The bilingual paired abstracts, palette and running heads are specific to this template.
+| Argumento | Evidência editorial recomendada pelo 12C |
+|---|---|
+| Geometria e precisão das interseções | `sintese_intersecao.csv` e `12c-intersecoes.pdf` |
+| Discrepância e forma | `sintese_comparacao_planimetrica.csv`, `decomposicao_hierarquica.csv`, `sintese_contornos.csv`, `12c-comparacao.pdf`, `12c-decomposicao.pdf` e `12a-sobreposicao.pdf` |
+| Predição do deslocamento de relevo | `sintese_deslocamento_relevo.csv`, `disponibilidade_modelagem.csv` e `12b-emqs.pdf`. As costuras E01 e o terreno sob E04 têm figuras complementares. |
+| Controle, sensibilidade e avaliação externa | Tabelas de sensibilidade e `verificacao_independente.csv`. Figuras `12c-controle.pdf`, `12c-sensibilidade-edificacoes.pdf` e `12c-verificacao.pdf`. |
 
-The synthetic source, numeric definitions and Matplotlib generator are in `demo/`. Run `python paper/demo/plots.py` to regenerate its vector figures. They are shipped prebuilt for a TeX-only compile.
+O README usa uma cópia do PNG analítico `12a-sobreposicao.png`, que contém pontos do gráfico e legenda sem pixels das imagens aéreas. A escolha final de figuras do artigo depende da redação e das permissões dos produtos que incorporam imagens. Os conjuntos auxiliares de layout permanecem documentados em `article-demo.tex` e no diretório `demo/`.
 
-The final demonstration appendix contains a 61-station register with repeated column headings. Comment out the station-register input in the demonstration entry point for the compact two-page version.
-
-Other published layouts consulted include the abstract treatment in [Geophysics](https://gif.eos.ubc.ca/sites/default/files/Li_1998a.pdf), the title and summary in [The Photogrammetric Record](https://w3.ual.es/GruposInv/ProyectoCostas/phor704.pdf), and the opening material in [Computers & Geosciences](https://doi.org/10.1016/j.cageo.2022.105161) and [Remote Sensing of Environment](https://doi.org/10.1016/j.rse.2021.112540). The distinction between a technical abstract and other reader-facing material is also illustrated by articles in [JGR: Solid Earth](https://doi.org/10.1029/2020JB021319) and [Earth and Space Science](https://doi.org/10.1029/2024EA004082).
+A edição preserva os créditos do [CompGeoLab Paper Template](https://github.com/compgeolab/paper-template) e os avisos nos estilos de terceiros. O desenho editorial consultou, entre outros, [Wu et al.](https://doi.org/10.1093/gji/ggae220) para a hierarquia da abertura e [Stanley e Laefer](https://par.nsf.gov/servlets/purl/10293986) para resumos e palavras-chave.
