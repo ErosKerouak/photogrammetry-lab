@@ -29,6 +29,7 @@ ARTICLE_STAGES = {
     "11c": "11_digitalizacao/consolidation",
     "12a": "12_comparacao/planimetric",
     "12b": "12_comparacao/relief",
+    "12c": "12_comparacao/synthesis",
 }
 TECHNICAL_PUBLICATIONS = {"08b", "08c", "08d", "08e"}
 APPROVED = {"approved", "approved_with_limitations"}

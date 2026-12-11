@@ -87,14 +87,14 @@ class GeometryTests(unittest.TestCase):
                  ([.5, 2., 3.], [1., 0., 0.], "no_intersection"),
                  ([4., 2., 3.], [0., 0., -1.], "outside_domain")]
         for center, direction, state in cases:
-            result, _ = trace_ray(terrain, center, direction)
+            result, _ = trace_ray(terrain, np.asarray(center), np.asarray(direction))
             self.assertEqual(result.state, state)
             self.assertFalse(result.hits)
             if state == "coincident":
                 self.assertEqual(len(result.coincident_intervals), 3)
         nodata = BilinearTerrain(GRID, np.tile([0., np.nan, 2., 3.], (4, 1)))
         self.assertEqual(trace_ray(nodata, [1.5, 2., 8.], [0., 0., -1.])[0].state, "nodata")
-        forward, backward = trace_ray(terrain, [2., 2., 0.], [0., 0., -1.])
+        forward, backward = trace_ray(terrain, np.array([2., 2., 0.]), np.array([0., 0., -1.]))
         self.assertFalse(forward.hits)
         self.assertEqual(backward.hits[0].distance_m, 1.)
 
