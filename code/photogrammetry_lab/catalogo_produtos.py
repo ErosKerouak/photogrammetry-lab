@@ -90,6 +90,7 @@ def _catalog_data(paths, *, include_ground_seeds=True):
     if include_ground_seeds:
         _add_digitization(paths, record)
         _add_planimetric(paths, record)
+        _add_relief(paths, record)
     if publication is None:
         return record | {"experiments": {name: {"products": {}, "state": "not_produced"} for name in EXPERIMENTS},
                          "diagnostics": _diagnostics(paths)}
@@ -498,12 +499,29 @@ def _planimetric_links(paths, record):
             for ref in record.get("planimetric_comparison", {}).get("products", {}).values()}
 
 
+def _add_relief(paths, record):
+    from .deslocamento_relevo import relief_catalog_entry
+
+    entry = relief_catalog_entry(paths)
+    if entry is None:
+        record.pop("relief_displacement", None)
+    else:
+        record["relief_displacement"] = entry
+
+
+def _relief_links(paths, record):
+    folder = paths.results / "12_comparacao" / "relief"
+    return {paths.relative(folder / Path(ref["path"]).name): ref["path"]
+            for ref in record.get("relief_displacement", {}).get("products", {}).values()}
+
+
 def _catalog_entries(paths, record):
     links = dict(record["diagnostics"])
     if any(not (paths.root / name).is_relative_to(paths.diagnostics) for name in links):
         raise ValueError("O catálogo contém um destino de diagnóstico inválido.")
     links.update(_digitization_links(paths, record))
     links.update(_planimetric_links(paths, record))
+    links.update(_relief_links(paths, record))
     snippets = {}
     for name, experiment in record["experiments"].items():
         if name not in EXPERIMENTS:
@@ -644,6 +662,18 @@ class ProductCatalog:
         stable = self._verify_link(self.paths.results / "12_comparacao" / source.name, reference["path"])
         return source if physical else stable
 
+    def resolve_relief(self, product, *, physical=False):
+        """Open a relief product only while its raster and planimetric authorities are current."""
+        from .deslocamento_relevo import relief_catalog_entry
+
+        entry = relief_catalog_entry(self.paths, strict=True)
+        if entry is None or entry != self.status().get("relief_displacement") or product not in entry["products"]:
+            raise FileNotFoundError(f"Produto vigente do deslocamento de relevo indisponível: {product}.")
+        reference = entry["products"][product]
+        source = _check_reference(self.paths, reference)
+        stable = self._verify_link(self.paths.results / "12_comparacao" / "relief" / source.name, reference["path"])
+        return source if physical else stable
+
     def _verify_link(self, name, destination):
         path = self.paths.path(name, strict=True)
         expected = self.paths.path(destination, strict=True)
@@ -658,6 +688,7 @@ class ProductCatalog:
             stored["experiments"] = {name: _upstream_experiment(entry) for name, entry in stored["experiments"].items()}
             stored.pop("digitization", None)
             stored.pop("planimetric_comparison", None)
+            stored.pop("relief_displacement", None)
         for name, destination in _catalog_entries(self.paths, stored)[0].items():
             self._verify_link(name, destination)
         current = _catalog_data(self.paths, include_ground_seeds=include_ground_seeds)
@@ -672,15 +703,19 @@ class ProductCatalog:
                 raise ValueError(f"Arquivo derivado incompatível com o catálogo: {path}")
         return stored
 
-    def refresh(self, *, digitization_only=False, planimetric_only=False):
+    def refresh(self, *, digitization_only=False, planimetric_only=False, relief_only=False):
         """Derive and commit the stable product paths without copying scientific files."""
         paths = self.paths
         with locked_update(paths, paths.results / ".catalog-update") as update:
             old = self.status() if paths.catalog.exists() or paths.catalog.is_symlink() else {"diagnostics": {}, "experiments": {}}
-            if digitization_only or planimetric_only:
+            if digitization_only or planimetric_only or relief_only:
                 current = dict(self.status())
-                _add_planimetric(paths, current)
-                old_links, links = _planimetric_links(paths, old), _planimetric_links(paths, current)
+                _add_relief(paths, current)
+                old_links, links = _relief_links(paths, old), _relief_links(paths, current)
+                if planimetric_only or digitization_only:
+                    _add_planimetric(paths, current)
+                    old_links.update(_planimetric_links(paths, old))
+                    links.update(_planimetric_links(paths, current))
                 if digitization_only:
                     _add_digitization(paths, current)
                     old_links.update(_digitization_links(paths, old))
