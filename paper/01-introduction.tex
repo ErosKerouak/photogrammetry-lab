@@ -1,0 +1,136 @@
+
+\section{Introdução}
+
+A fotogrametria permite extrair informações métricas a partir de imagens,
+possibilitando a determinação da posição, das dimensões e da forma de objetos
+no espaço tridimensional \citep{Andrade2003,Forstner2016}. Em ambientes urbanos,
+essas informações subsidiam a produção de documentos cartográficos e a
+representação geométrica de edificações \citep{Forstner2016,Dai2014}.
+Nas imagens aéreas, as bordas dos telhados constituem feições de interesse
+para essa representação, pois geralmente são mais facilmente identificadas
+do que os limites das edificações junto ao terreno \citep{Methakullachat2004}.
+Entretanto, a posição aparente dessas bordas depende tanto da altura da
+cobertura quanto da posição da câmera, de modo que sua identificação nas
+imagens não garante a determinação de sua posição planimétrica
+\citep{Methakullachat2004,Chen2022}.
+
+A interseção fotogramétrica permite determinar as coordenadas tridimensionais
+de um ponto a partir dos raios que unem suas projeções em diferentes imagens
+aos respectivos centros de perspectiva. Devido às incertezas das observações,
+esses raios geralmente não se interceptam em um único ponto, tornando
+necessário estimar a posição que melhor satisfaz as observações
+\citep{Forstner2016,Hartley1997}. A precisão das coordenadas estimadas depende
+tanto das incertezas das medidas no espaço-imagem quanto da geometria de
+interseção dos raios. Em configurações estereoscópicas aproximadamente
+normais, uma pequena razão entre a base fotográfica e a altura de voo em
+relação ao objeto limita a separação angular dos raios, comprometendo
+principalmente a precisão altimétrica \citep{DallAsta2015}. A inclusão de
+fotografias adicionais pode melhorar a precisão das estimativas pelo
+aumento da redundância das observações, mesmo sem alterar substancialmente
+a geometria de interseção \citep{Fraser2005}. Assim, a quantidade de
+fotografias e a distribuição espacial dos centros de perspectiva desempenham
+papéis distintos na determinação das coordenadas tridimensionais.
+
+Outro procedimento para a extração de informações métricas a partir de
+fotografias aéreas consiste na digitalização de feições em ortofotos.
+A geração de uma ortofoto envolve a transformação da projeção perspectiva
+da fotografia em uma representação ortogonal, mediante o conhecimento dos
+parâmetros de orientação interior e exterior da câmera e de um modelo
+digital de elevação \citep{Andrade2003}. Essa transformação, denominada
+ortorretificação, corrige os deslocamentos associados à inclinação da
+câmera e às variações altimétricas da superfície representada pelo modelo,
+possibilitando a obtenção de coordenadas planimétricas diretamente pela
+digitalização das feições na imagem resultante.
+
+Nas ortofotos convencionais, a superfície utilizada na ortorretificação
+corresponde ao modelo digital do terreno (MDT), que representa o terreno
+sem considerar objetos elevados, como edificações e vegetação
+\citep{MendoncaJunior2011,Gharibi2018}. Consequentemente, os deslocamentos
+associados à altura desses objetos em relação ao terreno não são
+integralmente corrigidos. No caso das edificações, a posição aparente
+das bordas dos telhados na ortofoto corresponde à interseção dos
+respectivos raios fotogramétricos com a superfície do MDT, e não
+necessariamente à projeção vertical dessas bordas. A magnitude desse
+deslocamento depende da separação vertical entre o telhado e o terreno
+e do ângulo de visada da fotografia \citep{Methakullachat2004}.
+Portanto, mesmo quando o MDT representa adequadamente o terreno,
+as bordas dos telhados podem apresentar discrepâncias planimétricas
+em relação às suas projeções verticais \citep{Gharibi2018,Chen2022}.
+Uma alternativa para minimizar essas discrepâncias consiste na geração
+de ortofotos verdadeiras, nas quais as superfícies elevadas são
+consideradas durante a ortorretificação. A geração desses produtos,
+entretanto, exige procedimentos adicionais para a identificação de
+oclusões e o tratamento do duplo mapeamento, de modo a preservar sua
+consistência geométrica \citep{MendoncaJunior2011,Gharibi2018}.
+
+A composição de mosaicos de ortofotos introduz uma dificuldade adicional,
+uma vez que as diferenças geométricas e radiométricas entre ortoimagens
+sobrepostas podem produzir descontinuidades no mosaico \citep{Andrade2003}.
+Em ortofotos convencionais, uma mesma borda de telhado pode apresentar
+deslocamentos de diferentes magnitudes e direções, em função da posição
+dos centros de perspectiva das fotografias utilizadas
+\citep{Methakullachat2004}. Dessa forma, a posição aparente de uma feição
+no mosaico depende também da fotografia que fornece a informação
+radiométrica em cada região do produto. Quando uma linha de costura
+atravessa um telhado, diferentes segmentos de seu contorno podem ser
+representados segundo perspectivas distintas, alterando sua geometria
+aparente. Essa limitação tem motivado o desenvolvimento de métodos de
+otimização das linhas de costura que procuram evitar que estas atravessem
+edificações \citep{Zhang2018}. Nesse contexto, a identificação da
+fotografia de origem dos pixels do mosaico permite relacionar os
+deslocamentos aparentes das feições à geometria de aquisição das
+imagens originais \citep{Methakullachat2004}.
+
+Além de determinar quais fotografias podem contribuir para o mosaico,
+a configuração das imagens também influencia a representação da
+superfície utilizada na ortorretificação, quando esta é reconstruída
+a partir das próprias fotografias. Técnicas de reconstrução tridimensional,
+como \textit{Structure from Motion} (SfM) e \textit{Multi-View Stereo}
+(MVS), permitem automatizar a obtenção de nuvens de pontos a partir de
+imagens adquiridas sob diferentes perspectivas \citep{Westoby2012}.
+Enquanto o SfM permite reconstruir a estrutura tridimensional da cena
+e estimar os parâmetros de orientação das câmeras \citep{Schonberger2016a},
+o MVS permite densificar essa reconstrução mediante a correspondência
+entre múltiplas imagens \citep{Schonberger2016b}. A classificação das
+nuvens de pontos e a interpolação dos pontos classificados como terreno
+possibilitam, então, a geração de MDTs para a produção de ortofotos
+convencionais.
+
+Assim como na interseção fotogramétrica, a qualidade das superfícies
+reconstruídas depende tanto da quantidade de fotografias quanto de
+sua distribuição espacial. Mantendo fixos os parâmetros de orientação
+das câmeras em blocos fotogramétricos terrestres, \citet{Bruno2022}
+investigaram a influência do número de imagens e da configuração
+geométrica do bloco sobre a reconstrução densa. Os autores observaram
+que o aumento da redundância pode favorecer a completude das
+superfícies reconstruídas, mas não implica necessariamente melhorias
+na exatidão das coordenadas estimadas. Portanto, a quantidade de
+fotografias, isoladamente, não é suficiente para caracterizar a
+qualidade dos produtos fotogramétricos.
+
+Na comparação entre a interseção fotogramétrica e a digitalização
+de ortofotos convencionais, a alteração da configuração das imagens
+pode modificar simultaneamente a geometria de interseção dos raios,
+a representação do terreno e a distribuição espacial das contribuições
+das fotografias para o mosaico. Além disso, o deslocamento de relevo
+não se manifesta necessariamente como uma translação uniforme dos
+vértices de uma edificação \citep{Methakullachat2004}. Dessa forma,
+uma medida global da magnitude das discrepâncias planimétricas entre
+os procedimentos não permite, por si só, distinguir alterações na
+posição dos contornos de alterações em sua forma. Para compreender
+essas discrepâncias, interessa avaliar tanto a distribuição espacial
+dos deslocamentos dos vértices quanto sua concordância com os
+deslocamentos previstos a partir da geometria de aquisição e da
+superfície utilizada na ortorretificação.
+
+Este estudo tem como objetivo comparar a extração de bordas de telhados
+por interseção fotogramétrica e por digitalização em ortofotos convencionais,
+considerando diferentes configurações de fotografias de um mesmo bloco
+aéreo. Avalia-se a influência da quantidade de imagens, do recobrimento
+e da geometria de aquisição sobre a precisão formal e a estabilidade
+das interseções fotogramétricas, bem como sobre as discrepâncias
+planimétricas entre os contornos obtidos pelos dois procedimentos,
+considerando suas diferenças de posição e forma. Complementarmente,
+investiga-se em que medida a modelagem geométrica do deslocamento de
+relevo, mediante a interseção dos raios das fotografias contribuintes
+com a superfície do terreno, permite explicar as discrepâncias observadas.

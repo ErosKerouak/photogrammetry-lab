@@ -1,0 +1,835 @@
+\section{Métodos}
+\label{sec:methods}
+
+\subsection{Geometria fotogramétrica}
+\label{sec:geometry}
+
+Os dois procedimentos de extração das bordas dos telhados partem da
+identificação de vértices homólogos nas fotografias aéreas e nas ortofotos. Nas
+fotografias, a posição medida define a direção do raio fotogramétrico. Na
+ortoimagem individual, a interseção desse raio com a superfície do terreno
+estabelece uma possível posição aparente da feição. Empregou-se o mesmo modelo
+de câmera na determinação dos raios e na projeção dos pontos do espaço-objeto
+nas fotografias originais.
+
+As coordenadas do espaço-objeto pertencem a um sistema cartesiano local, em
+metros. Na fotografia, a coluna $c$ cresce para a direita e a linha $r$ para
+baixo, a partir do centro do pixel superior esquerdo, com índices iniciados em
+zero. Para uma matriz de $W$ colunas e $H$ linhas, o passo $p$, em milímetros
+por pixel, permite expressar a posição observada em relação ao centro da matriz,
+\begin{equation}
+    \begin{aligned}
+        x_d &= p[c-(W-1)/2],\\
+        y_d &= p[(H-1)/2-r].
+    \end{aligned}
+    \label{eq:pixel}
+\end{equation}
+A inversão do sentido das linhas orienta o eixo $y_d$ para cima. Para retornar
+às coordenadas digitais, isolam-se $c$ e $r$ na Eq.~\eqref{eq:pixel}.
+
+A correção das distorções da lente depende da posição da medida em relação ao
+ponto principal $(x_0,y_0)$. Sejam $u=x_d-x_0$, $v=y_d-y_0$ e $\rho^2=u^2+v^2$.
+A distorção radial simétrica atua na direção de $(u,v)$, com fator
+$k=K_1\rho^2+K_2\rho^4+K_3\rho^6$. A essa parcela somam-se os efeitos do
+descentramento dos elementos ópticos \citep{Brown1966}. Na convenção da
+calibração empregada, as componentes resultantes são
+\begin{equation}
+    \begin{aligned}
+        \Delta_x&=uk+P_1(\rho^2+2u^2)+2P_2uv,\\
+        \Delta_y&=vk+P_2(\rho^2+2v^2)+2P_1uv.
+    \end{aligned}
+    \label{eq:brown}
+\end{equation}
+Embora o enunciado indique mm$^{-2}$ para $P_1$ e $P_2$, a consistência
+dimensional da Eq.~\eqref{eq:brown} requer mm$^{-1}$, pois esses coeficientes
+multiplicam termos em mm$^2$. Preservaram-se os valores numéricos fornecidos,
+sem reinterpretar as incertezas da calibração.
+
+Avaliou-se a distorção $\symbf\Delta$ na posição observada $\symbf
+x_d=(x_d,y_d)^\top$. A posição ideal é, portanto, $\symbf x=\symbf
+x_d-\symbf\Delta(\symbf x_d)$. No sentido inverso, a posição em que se deve
+avaliar a distorção é a própria incógnita. Para localizá-la na fotografia
+original, iniciou-se a iteração em $\symbf x_d^{(0)}=\symbf x$ e calculou-se
+$\symbf x_d^{(k+1)}=\symbf x+\symbf\Delta(\symbf x_d^{(k)})$ até a convergência.
+
+Na fotografia $i$, a orientação exterior transforma para o referencial da câmera
+o vetor que liga o centro de perspectiva $\symbf C_i$ ao ponto $\symbf P$.
+Denotam-se por $(X_{0i},Y_{0i},Z_{0i})$ as coordenadas do centro e por $(X,Y,Z)$
+as do ponto. Para a distância principal calibrada $f$, a condição de
+colinearidade entre esses pontos e a imagem ideal
+\citep{Andrade2003,Forstner2016} fornece
+\begin{equation}
+    \begin{aligned}
+        \symbf M_i&=\symbf R_z(\kappa_i)\symbf R_y(\phi_i)
+        \symbf R_x(\omega_i),\\
+        \symbf q_i&=\symbf M_i(\symbf P-\symbf C_i),\quad q_{iz}<0,\\
+        (x_i,y_i)&=(x_0,y_0)-\frac{f}{q_{iz}}(q_{ix},q_{iy}).
+    \end{aligned}
+    \label{eq:col}
+\end{equation}
+Adotou-se a convenção de rotação passiva de \citet{Andrade2003}. Nos pares
+ordenados de eixos $(y,z)$, $(z,x)$ e $(x,y)$, respectivamente, cada rotação de
+ângulo $\beta$ transforma $(a,b)$ em
+$(a\cos\beta+b\sin\beta,-a\sin\beta+b\cos\beta)$. A coordenada ao longo do eixo
+de rotação permanece fixa.
+
+Denotou-se por $\symbf g_i(\symbf P)=(c_i,r_i)^\top$ a projeção da
+Eq.~\eqref{eq:col} seguida da inversão da correção e da conversão para coluna e
+linha. Reciprocamente, para uma medida corrigida, o vetor $\symbf
+a_i=(x_i-x_0,y_i-y_0,-f)^\top$ é paralelo a $\symbf q_i$. Como $\symbf M_i$ é
+ortogonal, sua transposta restitui a direção no espaço-objeto. O raio é dado por
+\begin{equation}
+    \begin{aligned}
+        \symbf d_i&=\frac{\symbf M_i^\top\symbf a_i}{\|\symbf a_i\|},\\
+        \symbf L_i(t)&=\symbf C_i+t\symbf d_i,\quad t\geq 0 .
+    \end{aligned}
+    \label{eq:ray}
+\end{equation}
+Uma medida isolada deixa indeterminada a distância $t$ ao centro de perspectiva.
+
+\subsection{Interseção fotogramétrica}
+\label{sec:intersection}
+
+A seleção das \experimentBuildingCount{} edificações partiu da região comum às
+\photoCount{} fotografias aéreas do bloco. Para delimitar essa região,
+projetaram-se os limites das imagens em planos de diferentes cotas e aplicou-se
+uma margem interna à área de recobrimento. A inspeção das fotografias permitiu
+distinguir uma borda visível de outra que, embora situada dentro da imagem,
+estivesse encoberta. Em uma fotografia de referência, o operador identificou os
+vértices na ordem em que percorrem cada contorno. A projeção sobre um plano de
+cota aproximada auxiliou a busca das posições homólogas nas demais vistas.
+
+As posições propostas passaram por revisão visual. Somente as medidas
+confirmadas ou corrigidas pelo operador compuseram as interseções de dois a oito
+raios. Cada combinação exigiu a identificação do vértice em todas as fotografias
+que a integravam. Assim, a ausência de uma medida impediu o cálculo nas
+combinações que a exigiam, mas permitiu conservar o vértice nas demais.
+Mantiveram-se fixos os parâmetros de orientação interior e exterior. Em
+particular, atribuíram-se variâncias nulas aos parâmetros de orientação
+exterior, conforme o enunciado.
+
+A incerteza das medidas faz com que os raios de um mesmo vértice raramente
+concorram em um único ponto. Para obter uma aproximação inicial, projetou-se o
+vetor $\symbf P-\symbf C_i$ no plano perpendicular a $\symbf d_i$ por meio de
+$\symbf N_i=\symbf I_3-\symbf d_i\symbf d_i^\top$, em que $\symbf I_3$ é a
+identidade de ordem três. A soma dos quadrados das distâncias perpendiculares às
+retas suporte é mínima em $\symbf P_0$ quando
+\begin{equation}
+    \left(\sum_i\symbf N_i\right)\symbf P_0
+    =\sum_i\symbf N_i\symbf C_i.
+    \label{eq:init}
+\end{equation}
+Exigiram-se posto três, condicionamento admissível da matriz da
+Eq.~\eqref{eq:init} e pelo menos um par com abertura angular suficiente.
+Verificou-se também a posição da solução à frente das câmeras, com $\symbf
+d_i^\top(\symbf P_0-\symbf C_i)>0$ e $q_{iz}<0$.
+
+A Eq.~\eqref{eq:init} mede distâncias no espaço-objeto. Para ajustar o vértice
+no espaço em que se realizaram as medidas \citep{Hartley1997}, reuniram-se as
+colunas e linhas observadas nas $n$ fotografias em $\symbf\ell$ e suas
+projeções, na mesma ordem, em $\symbf g(\symbf P)$. Atribuiu-se a cada
+coordenada o desvio padrão nominal de $\sigma_{\rm
+px}=\num{\assumedImageSigmaPx}$~px e admitiram-se erros de média nula e não
+correlacionados. Com os resíduos definidos por observado menos calculado,
+minimizaram-se os quadrados ponderados
+\begin{equation}
+    \begin{aligned}
+        \symbf r&=\symbf\ell-\symbf g(\symbf P),\\
+        \symbf W&=\sigma_{\rm px}^{-2}\symbf I_{2n},\\
+        Q&=\symbf r^\top\symbf W\symbf r.
+    \end{aligned}
+    \label{eq:weight}
+\end{equation}
+
+Em cada iteração de Gauss--Newton, calcularam-se as derivadas de $\symbf g$ em
+relação a $X$, $Y$ e $Z$ por diferenças centrais. Com a matriz jacobiana $\symbf
+J$, a correção satisfaz
+\begin{equation}
+    \min_{\Delta\symbf P}
+    \|\symbf W^{1/2}(\symbf r-\symbf J\Delta\symbf P)\|^2 .
+    \label{eq:step}
+\end{equation}
+Resolveu-se o problema pela decomposição em valores singulares de $\symbf
+A=\symbf W^{1/2}\symbf J$. Quando o passo integral produzia uma projeção
+inadmissível ou aumentava $Q$, reduzia-se o passo sucessivamente à metade. Para
+reconhecer a convergência, exigiram-se simultaneamente uma correção integral
+pequena, a proximidade de um ponto estacionário e a estabilidade relativa de
+$Q$. Esse critério evita aceitar como convergência um deslocamento pequeno
+decorrente apenas da redução do passo.
+
+Na solução ajustada de posto três, a decomposição reduzida $\symbf A=\symbf
+U\symbf S\symbf V^\top$ fornece as aproximações de primeira ordem das matrizes
+de covariância a priori e a posteriori \citep{Forstner2016},
+\begin{equation}
+    \begin{aligned}
+        \symbf\Sigma_P^{\rm prior}&=\symbf V\symbf S^{-2}\symbf V^\top,\\
+        \symbf\Sigma_P^{\rm post}&=(Q/\nu)\symbf\Sigma_P^{\rm prior},
+        \qquad \nu=2n-3 .
+    \end{aligned}
+    \label{eq:cov}
+\end{equation}
+As raízes dos elementos diagonais fornecem $\sigma_X$, $\sigma_Y$ e $\sigma_Z$.
+Calcularam-se $\sigma_H=(\sigma_X^2+\sigma_Y^2)^{1/2}$ e
+$\sigma_{3D}=(\sigma_H^2+\sigma_Z^2)^{1/2}$ para cada solução. Essas precisões
+formais são condicionais à calibração e às orientações adotadas.
+
+A abertura aguda entre dois raios foi calculada por
+\begin{equation}
+    \alpha_{ij}=\operatorname{atan2}
+    \bigl(\|\symbf d_i\times\symbf d_j\|,
+    |\symbf d_i^\top\symbf d_j|\bigr).
+    \label{eq:angle}
+\end{equation}
+Raios quase paralelos permitem grandes variações em profundidade com pequenas
+mudanças nas projeções \citep{DallAsta2015}. Por isso, além da redundância
+$\nu$, examinaram-se as aberturas e a razão entre os valores singulares extremos
+de $\symbf A$. Para avaliar a estabilidade, compararam-se as soluções de um
+mesmo vértice à solução de oito raios, quando disponível, excluindo-se a
+comparação desta consigo mesma.
+
+Em todas as soluções ajustadas válidas, examinaram-se os resíduos por coordenada
+e a raiz do erro quadrático médio (EMQ) de reprojeção, calculado como $(\symbf
+r^\top\symbf r/n)^{1/2}$, em pixels (Seção~\ref{sec:quality}). Sob as hipóteses
+do modelo estocástico, normalidade dos erros e linearização local adequada,
+comparou-se $Q$ aos quantis bilaterais da distribuição $\chi^2_\nu$. A rejeição
+do teste global sinaliza incompatibilidade com essas hipóteses, mas não implica
+necessariamente uma solução geometricamente inválida. Por isso, mantiveram-se
+essas soluções nas análises de discrepância.
+
+\subsection{Reconstrução fotogramétrica tridimensional}
+\label{sec:reconstruction}
+
+Para gerar as ortofotos, selecionaram-se
+\experimentProposedSfmConfigurationCount{} configurações de duas a seis
+fotografias com recobrimento sobre as edificações e diferentes aberturas entre
+os raios. Em parte dessas configurações, a inclusão sucessiva de uma fotografia
+preservou as vistas da configuração anterior. Em outras, variou-se a composição
+mantendo a quantidade de imagens. Reconstruiu-se uma nuvem de pontos para cada
+configuração, de modo que a representação do terreno dependesse das fotografias
+disponíveis naquele recobrimento.
+
+Na reconstrução incremental por \textit{Structure from Motion} (SfM), as
+correspondências entre imagens permitem estimar a estrutura da cena e a
+orientação das câmeras. O ajustamento em bloco por feixes refina esses
+parâmetros à medida que se incorporam novas vistas
+\citep{Westoby2012,Schonberger2016a}. Neste trabalho, as orientações fornecidas
+já estabeleciam a escala e o referencial do bloco. Na reconstrução esparsa,
+restringiu-se, portanto, a estimação às coordenadas tridimensionais das feições
+homólogas. Essa restrição permitiu conservar a mesma geometria de aquisição na
+restituição dos telhados e na reconstrução das superfícies.
+
+Prepararam-se imagens ideais da região de interesse, delimitada pela projeção de
+um volume que abrange as edificações e seu entorno. Para cada pixel ideal,
+localizou-se a posição correspondente na fotografia original pela inversão da
+correção da Eq.~\eqref{eq:brown}. A reamostragem seguiu a interpolação bilinear
+descrita na Seção~\ref{sec:ortho}. Na câmera de projeção central utilizada pelo
+COLMAP, o eixo vertical da imagem cresce para baixo e a profundidade é positiva
+à frente da câmera. A mudança de eixos do referencial fotogramétrico para o
+referencial computacional fornece
+\begin{equation}
+    \begin{aligned}
+        \symbf R_i^{\rm cv}&=\operatorname{diag}(1,-1,-1)\symbf M_i,\\
+        \symbf t_i^{\rm cv}&=-\symbf R_i^{\rm cv}\symbf C_i .
+    \end{aligned}
+    \label{eq:cv}
+\end{equation}
+A distância principal em ambos os eixos é $f/p$. Como a origem digital dessa
+câmera coincide com o canto superior esquerdo do primeiro pixel, somou-se meio
+pixel às coordenadas obtidas pela Eq.~\eqref{eq:pixel}. Do ponto principal
+$(W/2+x_0/p,H/2-y_0/p)$ subtraíram-se os deslocamentos da origem do recorte.
+
+Nas regiões válidas das imagens ideais, o algoritmo SIFT identificou extremos de
+diferenças de gaussianas em sucessivas escalas. A orientação local permitiu
+descrever a distribuição dos gradientes em torno de cada feição por um vetor de
+128 componentes \citep{Lowe2004}. O pareamento entre fotografias considerou a
+distância entre descritores, a razão das distâncias aos dois vizinhos mais
+próximos e a reciprocidade das associações. Após a verificação geométrica
+robusta dos pares, avaliou-se a distância de Sampson em relação à geometria
+epipolar imposta pelas orientações conhecidas. Essa segunda verificação
+restringiu as associações às posições compatíveis com as câmeras do bloco.
+
+Agruparam-se as correspondências de uma mesma feição nas diferentes vistas. A
+triangulação e o refinamento de suas coordenadas consideraram a abertura dos
+raios, a profundidade positiva e os resíduos de reprojeção nas imagens ideais. A
+nuvem esparsa resultante e as câmeras foram transferidas para o OpenMVS,
+conferindo-se a equivalência das projeções. As feições dessa nuvem têm
+identificação automática, distinta da medição dos vértices na
+Seção~\ref{sec:intersection}.
+
+A reconstrução densa por múltiplas vistas (\textit{Multi-View Stereo}, MVS)
+explora a semelhança radiométrica de regiões que representam a mesma superfície
+\citep{Schonberger2016b}. No OpenMVS, o procedimento PatchMatch propagou e
+refinou hipóteses de profundidade e orientação local. Para a matriz de
+parâmetros internos $\symbf K_i$ e o pixel ideal em coordenadas homogêneas
+$\widetilde{\symbf u}$, a profundidade axial $z$ determina
+\begin{equation}
+    \symbf P(z)=\symbf C_i+z(\symbf R_i^{\rm cv})^\top
+    \symbf K_i^{-1}\widetilde{\symbf u}.
+    \label{eq:depth}
+\end{equation}
+A profundidade mede a componente ao longo do eixo óptico e difere da distância
+percorrida sobre um raio oblíquo. A fusão reuniu as estimativas geometricamente
+consistentes entre vistas. Regiões encobertas ou com pouca textura podem, assim,
+ter suporte reduzido mesmo dentro da área de recobrimento.
+
+\subsection{Modelagem digital do terreno}
+\label{sec:terrain}
+
+Uma superfície bem definida na nuvem densa pode corresponder tanto ao terreno
+quanto à cobertura de uma edificação. Para produzir o modelo digital do terreno
+(MDT), separaram-se a remoção de pontos isolados, a identificação de cotas
+anormalmente baixas e a classificação das superfícies acima do solo. Essa
+distinção é particularmente importante sob os telhados, onde as fotografias
+fornecem medidas da cobertura e a representação do terreno depende da
+interpolação entre pontos do entorno.
+
+O filtro estatístico de pontos atípicos (\textit{Statistical Outlier Removal},
+SOR) considerou a distância euclidiana média $\bar d_i$ de cada ponto aos $k$
+vizinhos mais próximos em três dimensões \citep{Rusu2008}. Excluíram-se os
+pontos com $\bar d_i>\mu_d+\alpha\sigma_d$, em que $\mu_d$ e $\sigma_d$ são a
+média e o desvio padrão dessas distâncias médias na nuvem, com divisor igual ao
+número de pontos. O multiplicador $\alpha$ controla a tolerância ao isolamento.
+Essa regra pode remover pontos válidos de regiões esparsas e conservar
+agrupamentos espúrios suficientemente densos.
+
+Um agrupamento de cotas muito baixas pode comprometer a identificação do terreno
+quando se toma o mínimo de cada célula como referência. Para reduzir esse
+efeito, calcularam-se o décimo percentil $Z_{10,g}$ e a mediana $Z_{50,g}$ das
+cotas nas células $g$ com suporte suficiente. Para o conjunto de vizinhas
+válidas $\mathcal V_g$ e os vetores $\symbf a$ que identificam pares
+diametralmente opostos em $\mathcal D_g$, definiram-se
+\begin{equation}
+    \begin{aligned}
+        L_g&=\operatorname{med}_{h\in\mathcal V_g} Z_{10,h},\\
+        B_g&=\min_{\symbf a\in\mathcal D_g}
+        \max(Z_{50,g-\symbf a},Z_{50,g+\symbf a}),\\
+        Z_{{\rm ref},g}&=\min(L_g,B_g).
+    \end{aligned}
+    \label{eq:low}
+\end{equation}
+Um par com cotas baixas em lados opostos pode, assim, reduzir a referência
+local. Exigiram-se suporte mínimo de pontos e de células, vizinhos nos dois
+sentidos de cada eixo e pares opostos válidos. Quando a mediana das medianas
+vizinhas excedeu $L_g$ em mais que a tolerância local, considerou-se ambígua a
+referência. Nas demais células com suporte, rejeitaram-se os pontos cuja cota
+ficou abaixo de $Z_{{\rm ref},g}$ por mais que essa tolerância.
+
+Em seguida, o filtro de mínimos locais (\textit{Extended Local Minimum}, ELM)
+comparou cotas consecutivas em ordem crescente dentro de cada célula
+\citep{Chen2012}. Enquanto a diferença excedia o limiar, marcou-se como ruído o
+ponto inferior. A primeira diferença admissível encerrou a busca. Sobre os
+pontos restantes, aplicou-se o filtro morfológico simples (\textit{Simple
+Morphological Filter}, SMRF) \citep{Pingel2013}. Aberturas morfológicas com
+janelas progressivamente maiores permitem identificar elevações acima da
+superfície de mínimos em função da declividade admitida e da dimensão da janela.
+A superfície provisória de terreno assim obtida orienta a classificação
+altimétrica dos pontos.
+
+Dos pontos classificados como terreno, extraíram-se as medianas de $X$, $Y$ e
+$Z$ separadamente por célula ocupada. A triangulação de Delaunay dessas posições
+em planta formou uma rede irregular de triângulos (TIN). Para uma posição
+$\symbf u$ de coordenadas baricêntricas $\lambda_j$ em um triângulo com vértices
+$(\symbf u_j,Z_j)$, a interpolação linear fornece
+\begin{equation}
+    \begin{aligned}
+        \symbf u&=\sum_{j=1}^3\lambda_j\symbf u_j,\\
+        T(\symbf u)&=\sum_{j=1}^3\lambda_j Z_j,\\
+        &\sum_{j=1}^3\lambda_j=1,\qquad \lambda_j\geq0 .
+    \end{aligned}
+    \label{eq:tin}
+\end{equation}
+Amostrou-se $T$ nos centros de uma grade regular com resolução própria, sem
+extrapolar além do fecho convexo dos pontos agregados. A distância ao vértice da
+triangulação mais próximo, a maior aresta e a área do triângulo caracterizaram o
+suporte da interpolação, sem impor cortes adicionais.
+
+Para avaliar a predição de cotas, distribuíram-se blocos espaciais em grupos. Em
+cada rodada, retiraram-se os pontos de um grupo antes da agregação e
+reconstruiu-se a triangulação com os demais. As medianas dos pontos retidos em
+células fixas de avaliação forneceram os resíduos $\widetilde
+Z_j-T^{(-k)}(\widetilde X_j,\widetilde Y_j)$, em que $k$ identifica o grupo
+retirado. Calculou-se o EMQ reunindo os resíduos válidos de todas as rodadas e
+registrou-se a fração de células com predição. A validação caracteriza a
+capacidade preditiva da interpolação, condicionada à classificação prévia dos
+pontos, e não a exatidão altimétrica do MDT. A proximidade entre pontos de
+blocos contíguos pode manter dependência espacial nas bordas.
+
+\subsection{Geração de ortofotos convencionais}
+\label{sec:ortho}
+
+Na ortorretificação pelo método inverso, cada posição da grade de saída
+determina onde se deve consultar a fotografia \citep{MendoncaJunior2011}. Para
+uma ortofoto de passo $\Delta_o$, com origem no canto superior esquerdo
+$(X_{\min},Y_{\max})$, o centro do pixel de coluna $m$ e linha $n$, contadas a
+partir de zero, situa-se em
+\begin{equation}
+    \begin{aligned}
+        X_m&=X_{\min}+(m+1/2)\Delta_o,\\
+        Y_n&=Y_{\max}-(n+1/2)\Delta_o .
+    \end{aligned}
+    \label{eq:ortho-grid}
+\end{equation}
+Obteve-se a cota dessa posição no MDT matricial. Entre quatro centros vizinhos,
+a superfície consultada passa a ser bilinear e pode diferir da superfície plana
+por triângulo da Eq.~\eqref{eq:tin}.
+
+Sejam $\xi$ e $\eta$ as frações dos intervalos entre centros consecutivos, nos
+sentidos de crescimento das colunas e das linhas. Indicando por $Z_{ab}$ as
+cotas com deslocamentos de coluna $a$ e linha $b$ em relação ao centro superior
+esquerdo, tem-se
+\begin{equation}
+    \begin{aligned}
+        T_b(\xi,\eta)&=(1-\xi)(1-\eta)Z_{00}\\
+        &\quad+\xi(1-\eta)Z_{10}+(1-\xi)\eta Z_{01}\\
+        &\quad+\xi\eta Z_{11}\\
+        &=a_0+a_1\xi+a_2\eta+a_3\xi\eta ,
+    \end{aligned}
+    \label{eq:bilinear}
+\end{equation}
+com $a_0=Z_{00}$, $a_1=Z_{10}-Z_{00}$, $a_2=Z_{01}-Z_{00}$ e
+$a_3=Z_{11}-Z_{10}-Z_{01}+Z_{00}$. A posição $\symbf u=(X,Y)^\top$ da grade de
+saída corresponde, assim, ao ponto de terreno $\symbf P_T=(X,Y,T_b(\symbf
+u))^\top$.
+
+Projetou-se $\symbf P_T$ diretamente na fotografia original por $\symbf g_i$,
+evitando uma segunda reamostragem das imagens ideais preparadas para a
+reconstrução. Para cada banda, substituíram-se as cotas da
+Eq.~\eqref{eq:bilinear} pelas intensidades dos pixels vizinhos e empregaram-se
+as partes fracionárias da coluna e da linha projetadas. Arredondaram-se as
+intensidades na gravação do produto. O espaçamento da grade estabelece a
+distância entre amostras de saída, enquanto o detalhe que se pode distinguir
+depende também da imagem de origem e da geometria de visada.
+
+\begin{figure*}[tb]
+    \centering
+    \includegraphics[width=\linewidth]{figures/F1-orthorectification.pdf}
+    \caption{Formação da ortofoto convencional. (a) O centro do pixel de saída
+    recebe a cota do MDT. A projeção de $\symbf P_T$ fornece a posição ideal
+    $p_i$, convertida em coordenadas da fotografia original para a leitura
+    radiométrica. (b) Entre as duas vistas válidas, a segunda fornece a
+    intensidade por apresentar menor ângulo com a vertical. Esquema sem escala.}
+    \label{fig:ortho-source}
+\end{figure*}
+
+Para compor o mosaico, reuniram-se em $\mathcal V(\symbf u)$ as vistas com
+suporte válido no MDT e na fotografia, dentro do domínio de processamento, com
+profundidade admissível e inversão consistente da distorção. Para cada conjunto
+não vazio, escolheu-se a fotografia $S(\symbf u)$ de menor ângulo com a vertical
+do espaço-objeto (Figura~\ref{fig:ortho-source}),
+\begin{equation}
+    \begin{aligned}
+        \theta_i&=\operatorname{atan2}\bigl(\|\symbf C_{i,XY}-\symbf u\|,\,
+        Z_{0i}-T_b(\symbf u)\bigr),\\
+        S(\symbf u)&=\arg\min_{i\in\mathcal V(\symbf u)}\theta_i .
+    \end{aligned}
+    \label{eq:source}
+\end{equation}
+Em caso de empate, prevaleceu o menor código global da fotografia. Cada pixel
+recebeu a radiometria de uma única vista. Registraram-se sua origem, o ângulo
+selecionado e a quantidade de vistas admissíveis. As arestas compartilhadas por
+pixels válidos de origens distintas delimitam as costuras do mosaico, nas quais
+podem ocorrer descontinuidades na representação dos objetos elevados
+\citep{Zhang2018}.
+
+Uma projeção válida permite consultar a imagem, mas não garante a visibilidade
+do ponto do terreno. Uma cobertura pode, entretanto, ocultar o terreno naquela
+direção. Como o MDT representa o solo, a ortofoto convencional preserva o
+deslocamento aparente das feições elevadas. Para representá-las em sua posição
+planimétrica ortogonal, a geração de ortofotos verdadeiras requer também a
+representação das superfícies elevadas e a análise de sua visibilidade
+\citep{Gharibi2018}.
+
+Na digitalização, procurou-se a borda aparente do telhado correspondente ao
+vértice medido nas fotografias. Para auxiliar sua identificação,
+interceptaram-se os raios das medidas originais confirmadas com $T_b$, conforme
+a Seção~\ref{sec:relief}. Uma proposta era compatível quando a ortoimagem
+individual era válida e a fotografia do raio fornecia o pixel do mosaico naquela
+posição. Após examinar a imagem, o operador podia confirmar a proposta
+principal, escolher uma alternativa, corrigir a posição ou medir o vértice
+manualmente. Registraram-se a origem e a decisão de cada medida, preservando a
+ordem dos vértices.
+
+Em uma amostra de controle, o mesmo operador digitalizou os vértices sem
+visualizar as propostas. Calculou-se a diferença entre a posição manual e a
+definitiva, nessa ordem. A sequência das medições e a exposição anterior à
+assistência foram examinadas por caso. Essa comparação descreve a concordância
+entre medições do operador e não permite isolar o efeito da assistência.
+
+\subsection{Comparação geométrica de contornos}
+\label{sec:outlines}
+
+Para cada configuração, associou-se a posição digitalizada $\symbf O$ à posição
+planimétrica $\symbf I_{XY}$ do mesmo vértice da mesma edificação, obtida por
+interseção. Adotou-se a interseção como referência operacional, conforme o
+enunciado, por recuperar a posição tridimensional da borda, sem pressupor que
+essa estimativa seja isenta de erros. Definiu-se a discrepância planimétrica
+pelo vetor que liga a posição digitalizada à referência e por sua magnitude $D$,
+\begin{equation}
+    \symbf\delta=\symbf I_{XY}-\symbf O,\qquad
+    D=\|\symbf\delta\|.
+    \label{eq:planimetric}
+\end{equation}
+
+Na análise principal (A), manteve-se fixa a solução de oito raios. Desse modo,
+as diferenças entre ortofotos de um mesmo vértice independem de mudanças na
+referência. Para incluir vértices sem medidas nas oito fotografias, a estratégia
+B fixou, para cada um, a solução com todos os raios disponíveis. Na estratégia
+C, a interseção empregou exatamente as fotografias que deram origem à ortofoto.
+Neste último caso, ambos os procedimentos respondem à mudança de configuração.
+Uma referência indisponível em determinada estratégia deixou o par fora daquela
+comparação.
+
+Designando por $\mathcal V_{s,k}$ o conjunto de vértices elegíveis na estratégia
+$s$ e na configuração $k$, definiram-se a amostra comum às configurações e a
+amostra comum estrita,
+\begin{equation}
+    \mathcal C_s=\bigcap_k\mathcal V_{s,k},\qquad
+    \mathcal C_*=\bigcap_s\mathcal C_s .
+    \label{eq:samples}
+\end{equation}
+A primeira permite comparar recobrimentos sobre os mesmos vértices. A segunda
+mantém o pareamento também entre estratégias. Em cada síntese, a unidade de
+comparação é o par configuração--vértice. Assim, o mesmo vértice pode participar
+de vários pares. Como a composição das imagens também varia, as diferenças entre
+grupos com quantidades distintas de fotos não isolam o efeito dessa quantidade.
+
+Atribuiu-se inicialmente o mesmo peso a cada par. Para avaliar a influência dos
+telhados com mais vértices, calculou-se também o EMQ com pesos iguais para as
+$J$ edificações. Nesse caso, obteve-se a raiz da média dos quadrados médios de
+cada edificação, calculados com seus respectivos pares. Examinaram-se ainda a
+mediana das distâncias e a sensibilidade dos indicadores à retirada de uma
+edificação por vez.
+
+As duas representações de cada telhado conservaram a ordem dos vértices. Para a
+aresta de componentes $\Delta X$ e $\Delta Y$, calcularam-se o comprimento em
+planta e o azimute. A partir do semieixo positivo de $Y$, esse ângulo é dado por
+$\operatorname{atan2}(\Delta X,\Delta Y)$. As diferenças de azimute foram
+reduzidas ao intervalo $[-180^\circ,180^\circ)$. Arestas de comprimento nulo não
+definem direção. Para contornos completos e geometricamente válidos,
+calcularam-se o perímetro pela soma dos comprimentos e a área planimétrica do
+polígono. Preservaram-se as lacunas dos contornos incompletos. Para as dimensões
+e os azimutes, calculou-se a diferença entre a medida na ortofoto e a obtida por
+interseção, nessa ordem. Os percentuais de comprimento, perímetro e área tomam
+por denominador a respectiva medida da interseção, quando positiva.
+
+Denotando a área por $\operatorname{A}$, avaliou-se a sobreposição dos polígonos
+$\mathcal P_I$ e $\mathcal P_O$ pela razão entre as áreas da interseção e da
+união \citep{Chen2022},
+\begin{equation}
+    \operatorname{IoU}=
+    \frac{\operatorname{A}(\mathcal P_I\cap\mathcal P_O)}
+    {\operatorname{A}(\mathcal P_I\cup\mathcal P_O)} .
+    \label{eq:iou}
+\end{equation}
+Um deslocamento uniforme pode reduzir essa razão mesmo quando se conservam todas
+as dimensões. Para distinguir o movimento conjunto da variação entre vértices,
+decompôs-se cada discrepância do contorno $j$ em uma translação média e um
+resíduo interno (Figura~\ref{fig:decomposition}),
+\begin{equation}
+    \bar{\symbf\delta}_j=\frac{1}{n_j}\sum_i\symbf\delta_{ij},\qquad
+    \symbf e_{ij}=\symbf\delta_{ij}-\bar{\symbf\delta}_j .
+    \label{eq:translation}
+\end{equation}
+A translação que minimiza a soma dos quadrados das distâncias entre os $n_j$
+pares de vértices alinha suas posições médias. Essas médias podem diferir dos
+centroides de área.
+
+\begin{figure*}[tb]
+    \centering
+    \includegraphics[width=.94\linewidth]
+    {figures/F2-discrepancy-decomposition.pdf}
+    \caption{Decomposição das discrepâncias em um contorno sintético. (a) As
+    setas ligam as posições digitalizadas às respectivas interseções. (b) Após a
+    translação do contorno da ortofoto pelo vetor médio, os segmentos verdes
+    representam as diferenças internas remanescentes. O pontilhado indica a
+    posição original.}
+    \label{fig:decomposition}
+\end{figure*}
+
+Como $\sum_i\symbf e_{ij}=\symbf 0$, o termo cruzado se anula e a soma
+quadrática total satisfaz
+\begin{equation}
+    \begin{aligned}
+        \sum_{j,i}\|\symbf\delta_{ij}\|^2
+        &=\sum_j n_j\|\bar{\symbf\delta}_j\|^2\\
+        &\quad+\sum_{j,i}\|\symbf e_{ij}\|^2 .
+    \end{aligned}
+    \label{eq:shape}
+\end{equation}
+A segunda parcela pode incluir diferenças de orientação e escala, deformações e
+discrepâncias na identificação dos vértices homólogos. Para cada contorno, a
+raiz da média dos quadrados das normas de $\symbf e_{ij}$ fornece o EMQ interno.
+Na síntese, dividiu-se cada soma quadrática pelo total positivo. Com a média
+global $\bar{\symbf\delta}$ ponderada por $n_j$ e $N=\sum_j n_j$, a primeira
+parcela se decompõe em
+\begin{equation}
+    \begin{aligned}
+        \sum_j n_j\|\bar{\symbf\delta}_j\|^2
+        &=N\|\bar{\symbf\delta}\|^2\\
+        &\quad+\sum_j n_j\|\bar{\symbf\delta}_j-\bar{\symbf\delta}\|^2 .
+    \end{aligned}
+    \label{eq:between}
+\end{equation}
+O último termo mede quanto as translações variam entre contornos. Recalculou-se
+a IoU após aplicar a translação a uma cópia de $\mathcal P_O$. Como o critério
+minimiza distâncias entre vértices, a sobreposição pode aumentar ou diminuir.
+
+\subsection{Modelagem geométrica do deslocamento de relevo}
+\label{sec:relief}
+
+Para investigar quanto da discrepância entre os contornos é compatível com a
+perspectiva preservada na ortofoto, estimou-se onde apareceria a imagem do
+vértice ajustado se fosse atribuída ao terreno. A posição digitalizada $\symbf
+O$ identifica, pelo mapa de proveniência, a fotografia contribuinte
+$i_O=S(\symbf O)$. A identificação da fotografia de origem é fundamental para a
+previsão do deslocamento \citep{Methakullachat2004}. Fixada essa fotografia,
+definiu-se o raio pelo centro $\symbf C=\symbf C_{i_O}$ e pelo vértice
+tridimensional $\symbf I$, com direção unitária $\symbf d=(\symbf I-\symbf
+C)/\|\symbf I-\symbf C\|$. Na assistência à digitalização, o raio passa pela
+medida original. Aqui, passa pela reprojeção do vértice ajustado, que pode
+diferir daquela medida pelo resíduo de reprojeção.
+
+Considere-se inicialmente um plano horizontal de cota $Z_g=T_b(\symbf I_{XY})$.
+A separação vertical entre o vértice e esse plano é $h_I=Z^I-Z_g$. A partir de
+$\symbf I$, o deslocamento ao longo do raio até alcançar o plano é $-h_I/d_Z$.
+Para um raio descendente, com $d_Z<0$, a posição aparente $\symbf T_{H,XY}$ e a
+discrepância prevista são, portanto,
+\begin{equation}
+    \begin{aligned}
+        \symbf T_{H,XY}&=\symbf I_{XY}-\frac{h_I}{d_Z}\symbf d_{XY},\\
+        \symbf\delta_H&=\symbf I_{XY}-\symbf T_{H,XY}
+        =\frac{h_I}{d_Z}\symbf d_{XY}.
+    \end{aligned}
+    \label{eq:horizontal}
+\end{equation}
+Para um ângulo $\theta$ com a vertical, $\tan\theta=\|\symbf d_{XY}\|/|d_Z|$. A
+magnitude do deslocamento é $D_H=|h_I|\tan\theta$ \citep{Zhang2018}. Quando o
+telhado está acima do plano, sua representação se afasta da projeção vertical da
+câmera. Pela convenção da Eq.~\eqref{eq:planimetric}, a discrepância aponta no
+sentido oposto.
+
+\begin{figure*}[tb]
+    \centering
+    \includegraphics[width=.92\linewidth]{figures/F3-relief-displacement.pdf}
+    \caption{Posição aparente de um vértice $I$ observado de $C$. (a) O raio
+    alcança o plano horizontal em $T_H$. (b) Na encosta ascendente do exemplo, o
+    mesmo raio intercepta o terreno em $T$ antes de alcançar $T_H$. A magnitude
+    do deslocamento horizontal diminui, embora a direção de visada permaneça
+    fixa. Geometria sintética.}
+    \label{fig:relief-model}
+\end{figure*}
+
+Na presença de declividade, a cota sob o vértice pode diferir daquela em que o
+raio alcança o terreno (Figura~\ref{fig:relief-model}). Para representar essa
+variação, empregou-se a mesma superfície bilinear consultada na
+ortorretificação. A interseção com uma superfície irregular depende de seu
+perfil ao longo do raio \citep{Wang2012}. No MDT, procuraram-se os zeros da
+diferença vertical
+\begin{equation}
+    \begin{aligned}
+        F(t)&=Z_0+td_Z\\
+        &\quad-T_b(X_0+td_X,Y_0+td_Y),\\
+        \symbf T&=\symbf C+t_T\symbf d,\qquad F(t_T)=0 .
+    \end{aligned}
+    \label{eq:terrain-ray}
+\end{equation}
+Com $h_T=Z^I-Z^T$, conserva-se a relação $D_T=|h_T|\tan\theta$, mas agora $h_T$
+depende da interseção encontrada. Para examinar o terreno na posição
+digitalizada, calculou-se também $h_O=Z^I-T_b(\symbf O)$. As três separações são
+assinadas. Uma cota interpolada acima do vértice pode produzir separação
+negativa, o que impede interpretar diretamente essas diferenças como alturas
+conhecidas das edificações.
+
+Para resolver a Eq.~\eqref{eq:terrain-ray}, restringiu-se a busca à extensão
+horizontal entre centros da grade e ao intervalo das cotas válidas do MDT.
+Ordenaram-se os valores de $t$ em que a projeção do raio atravessa as linhas da
+grade. Para uma linha $X=X_k$, a passagem ocorre em $(X_k-X_0)/d_X$ quando
+$d_X\ne0$. O mesmo procedimento se aplica a $Y$. Entre duas passagens
+consecutivas, os coeficientes da Eq.~\eqref{eq:bilinear} permanecem constantes.
+
+Seja $(X_a,Y_a)$ o centro superior esquerdo da célula de interpolação, com
+incrementos orientados $\Delta_X>0$ e $\Delta_Y<0$. Ao longo do raio, as
+coordenadas locais variam linearmente,
+\begin{equation}
+    \begin{aligned}
+        \xi(t)&=(X_0-X_a+td_X)/\Delta_X=\xi_0+\xi_1t,\\
+        \eta(t)&=(Y_0-Y_a+td_Y)/\Delta_Y=\eta_0+\eta_1t .
+    \end{aligned}
+    \label{eq:cell}
+\end{equation}
+O produto $\xi\eta$ introduz um termo de segundo grau. Substituindo a
+Eq.~\eqref{eq:cell} na Eq.~\eqref{eq:bilinear}, obtém-se $F(t)=A_qt^2+B_qt+C_q$,
+com
+\begin{equation}
+    \begin{aligned}
+        A_q&=-a_3\xi_1\eta_1,\\
+        B_q&=d_Z-a_1\xi_1-a_2\eta_1\\
+        &\quad-a_3(\xi_0\eta_1+\xi_1\eta_0),\\
+        C_q&=Z_0-a_0-a_1\xi_0-a_2\eta_0-a_3\xi_0\eta_0 .
+    \end{aligned}
+    \label{eq:quadratic}
+\end{equation}
+Esses coeficientes descrevem apenas o trecho contido na célula. Mesmo quando $F$
+tem o mesmo sinal nos dois extremos, o raio pode tangenciar a superfície ou
+interceptá-la duas vezes (Figura~\ref{fig:roots}).
+
+\begin{figure*}[tb]
+    \centering
+    \includegraphics[width=.96\linewidth]{figures/F4-bilinear-intersection.pdf}
+    \caption{Busca das interseções em uma grade regular. (a) As passagens pelas
+    linhas da grade delimitam os intervalos de busca. (b) Ao longo da diagonal
+    $\xi=\eta=u$ de uma célula sintética, o perfil $u(1-u)$ admite duas
+    interseções, uma tangência ou nenhuma interseção com os níveis indicados. Os
+    níveis ilustram a multiplicidade das raízes.}
+    \label{fig:roots}
+\end{figure*}
+
+Para calcular as raízes em cada intervalo, adotou-se $t=m_k+s_kw$, em que $m_k$
+é o ponto médio, $s_k$ a semiamplitude e $-1\leq w\leq1$. Avaliou-se $F$ em
+$w=-1/2,0,1/2$, obtendo-se $F_-$, $F_0$ e $F_+$. Essas três avaliações
+interiores determinam o polinômio $A_kw^2+B_kw+C_k$ na escala local,
+\begin{equation}
+    \begin{aligned}
+        A_k&=2(F_-+F_+-2F_0),\\
+        B_k&=F_+-F_-,\qquad C_k=F_0 .
+    \end{aligned}
+    \label{eq:local-poly}
+\end{equation}
+O uso de amostras interiores permite verificar o suporte de cada trecho
+separadamente, inclusive quando a célula vizinha contém cotas ausentes.
+Retiveram-se as raízes reais pertencentes ao intervalo, contando a tangência uma
+única vez. Quando o termo quadrático era desprezível, resolveu-se a equação
+linear. Uma diferença constante distinta de zero exclui a interseção, enquanto
+uma diferença identicamente nula caracteriza um trecho coincidente.
+
+Testaram-se também as fronteiras dos intervalos e eliminaram-se raízes
+duplicadas. Para cada candidata com $t>0$ e suporte válido, verificaram-se
+diretamente o resíduo vertical e a coincidência das projeções $\symbf
+g_{i_O}(\symbf T)$ e $\symbf g_{i_O}(\symbf I)$ dentro das tolerâncias
+numéricas. A condição $t>0$ se refere ao centro da câmera e admite interseções
+anteriores ou posteriores ao vértice no sentido de propagação do raio.
+
+A previsão exigiu uma única raiz com cobertura válida na ortoimagem individual e
+origem radiométrica $S(\symbf T_{XY})=i_O$ no mosaico. Registrou-se ambiguidade
+quando havia mais de uma raiz compatível ou um trecho coincidente no sentido
+progressivo. Distinguiram-se a ausência de interseção, a falta de cobertura e a
+incompatibilidade de origem. A distância a $\symbf O$ não participou da escolha.
+Para o plano horizontal, registrou-se a compatibilidade da origem na posição
+prevista sem exigi-la como condição de cálculo. Compararam-se os dois modelos
+apenas nos pares com ambas as previsões disponíveis.
+
+A fração de pares modeláveis corresponde à proporção dos pares elegíveis para os
+quais se obteve previsão válida. Para comparar configurações sob essa condição,
+reaplicou-se a Eq.~\eqref{eq:samples} após restringir os conjuntos aos pares
+modeláveis. Nessa amostra, os vetores observado, previsto e residual satisfazem
+\begin{equation}
+    \begin{aligned}
+        \symbf\delta_{\rm obs}&=\symbf I_{XY}-\symbf O,\\
+        \symbf\delta_{\rm pred}&=\symbf I_{XY}-\symbf T_{XY},\\
+        \symbf\delta_{\rm res}&=\symbf T_{XY}-\symbf O,\\
+        \symbf\delta_{\rm obs}&=\symbf\delta_{\rm pred}+\symbf\delta_{\rm res}.
+    \end{aligned}
+    \label{eq:relief}
+\end{equation}
+Para os mesmos $N$ pares, o quadrado médio da discrepância observada inclui o
+produto entre a previsão e o resíduo,
+\begin{equation}
+    \begin{aligned}
+        \mathrm{MSE}_{\rm obs}
+        &=\mathrm{MSE}_{\rm pred}+\mathrm{MSE}_{\rm res}\\
+        &\quad+\frac{2}{N}\sum_i
+        \symbf\delta_{{\rm pred},i}^{\top}\symbf\delta_{{\rm res},i}.
+    \end{aligned}
+    \label{eq:cross}
+\end{equation}
+Esse termo pode ter qualquer sinal. A redução relativa $100(1-\mathrm{MSE}_{\rm
+res}/\mathrm{MSE}_{\rm obs})$, definida para denominador positivo, expressa a
+mudança de magnitude quadrática após descontar a previsão. Aplicou-se a mesma
+razão aos EMQs para expressar a redução na escala das distâncias. Esses
+percentuais descrevem concordância e não quantificam uma fração causal
+atribuível ao relevo.
+
+Para vetores de magnitude apreciável, calculou-se a diferença angular pelo arco
+cosseno do produto escalar normalizado entre previsão e observação. Projetou-se
+o resíduo na direção prevista e na perpendicular a ela para distinguir
+diferenças longitudinais e transversais. Para uma aresta orientada de $a$ para
+$b$, os vetores que ligam os extremos na interseção e na previsão, $\symbf l^I$
+e $\symbf l^T$, satisfazem
+\begin{equation}
+    \symbf l^T=\symbf l^I-
+    (\symbf\delta_{{\rm pred},b}-\symbf\delta_{{\rm pred},a}) .
+    \label{eq:edge}
+\end{equation}
+Uma translação uniforme preserva a aresta. Sua alteração depende da diferença
+entre os deslocamentos dos extremos. Essa diferença pode ocorrer inclusive por
+mudança de fotografia ao longo da borda. Para contornos previstos completos e
+válidos, repetiram-se as comparações de dimensões e sobreposição da
+Seção~\ref{sec:outlines}.
+
+Quando a proposta $\symbf A$ provém da medida original na fotografia
+contribuinte, o resíduo pode ser escrito como $(\symbf T_{XY}-\symbf A)+(\symbf
+A-\symbf O)$. A primeira diferença incorpora a mudança de direção entre a medida
+original e a reprojeção ajustada. A segunda registra quanto a posição definitiva
+se afastou da proposta. A assistência compartilha, portanto, observações e
+superfície com a previsão. Conservou-se a digitalização original em todas as
+comparações.
+
+\subsection{Avaliação da qualidade posicional}
+\label{sec:quality}
+
+A precisão está associada à dispersão das estimativas. A exatidão (ou acurácia)
+considera tanto essa dispersão quanto seu afastamento sistemático em relação ao
+valor verdadeiro \citep{Monico2009}. Para uma estimativa $\widehat{\symbf P}$ de
+covariância $\symbf\Sigma_P$ e tendência $\symbf b=E[\widehat{\symbf P}]-\symbf
+P^\star$ em relação ao valor verdadeiro $\symbf P^\star$, tem-se
+\begin{equation}
+    E\|\widehat{\symbf P}-\symbf P^\star\|^2
+    =\|\symbf b\|^2+\operatorname{tr}(\symbf\Sigma_P).
+    \label{eq:accuracy}
+\end{equation}
+Assim, pequenas incertezas formais na Eq.~\eqref{eq:cov} podem coexistir com uma
+tendência comum às estimativas. Essa tendência pode se cancelar, total ou
+parcialmente, quando se comparam produtos derivados das mesmas fotografias.
+
+Para resumir um conjunto de $N$ discrepâncias escalares ou vetoriais,
+calcularam-se a média, a média dos quadrados (MSE) e a raiz desta última (EMQ),
+\begin{equation}
+    \begin{aligned}
+        \bar{\symbf\delta}&=\frac{1}{N}\sum_i\symbf\delta_i,\\
+        \mathrm{MSE}&=\frac{1}{N}\sum_i\|\symbf\delta_i\|^2,\\
+        \mathrm{EMQ}&=\sqrt{\mathrm{MSE}} .
+    \end{aligned}
+    \label{eq:mse}
+\end{equation}
+O EMQ conserva a unidade da medida. Na mesma amostra, seu quadrado equivale à
+soma dos quadrados dos EMQs por componente. Com divisor $N$, a dispersão
+quadrática em torno da média é
+$s_N^2=N^{-1}\sum_i\|\symbf\delta_i-\bar{\symbf\delta}\|^2$ e
+$\mathrm{MSE}=\|\bar{\symbf\delta}\|^2+s_N^2$. A média vetorial conserva o
+sentido dos desvios, enquanto a média das magnitudes impede a compensação entre
+sentidos opostos.
+
+Reservaram-se as coordenadas externas dos pontos de verificação exclusivamente à
+avaliação dos produtos \citep{DallAsta2015}. Essas coordenadas não foram
+utilizadas como restrições na estimação realizada neste trabalho. Para a
+interseção, compararam-se as soluções inicial e ajustada sobre os mesmos pontos.
+No MDT, interpolou-se a cota na posição planimétrica fornecida. Na ortofoto,
+essa posição orientou a inspeção da imagem, e o operador identificou e mediu
+visualmente a feição correspondente. Com o sobrescrito $\mathrm{ref}$ para a
+referência externa, as discrepâncias seguiram as convenções
+\begin{equation}
+    \begin{aligned}
+        \symbf\delta^I&=\widehat{\symbf P}^{I}-\symbf P^{\rm ref},\\
+        \delta_Z^T&=Z^{\rm ref}-T_b(X^{\rm ref},Y^{\rm ref}),\\
+        \symbf\delta^O&=\symbf P_{XY}^{\rm ref}-\widehat{\symbf P}^{O}.
+    \end{aligned}
+    \label{eq:checks}
+\end{equation}
+Excluíram-se das estatísticas as posições sem cobertura ou sem medida válida.
+Contabilizaram-se separadamente os pontos físicos e as comparações, pois
+observar o mesmo ponto em diferentes produtos mantém a mesma referência
+espacial. A incerteza das coordenadas fornecidas e sua independência em relação
+à determinação das orientações exteriores não estão integralmente documentadas.
+A verificação externa restringe-se, assim, às componentes avaliadas nos pontos
+de terreno. A amostra não permite estabelecer a exatidão dos vértices dos
+telhados nem generalizar os indicadores a todo o bloco.

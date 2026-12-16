@@ -1,0 +1,763 @@
+\section{Resultados}
+\label{sec:results}
+
+\subsection{Geometria do bloco e disponibilidade das observações}
+\label{sec:res-bloco}
+
+A geometria do bloco fotogramétrico condiciona tanto a determinação das
+coordenadas dos vértices por interseção quanto a reconstrução das superfícies
+utilizadas na ortorretificação. Nas \photoCount{} fotografias do bloco,
+a correção das coordenadas de imagem foi dominada pela parcela radial da
+distorção da lente. Na malha de \distortionGridCols{} por
+\distortionGridRows{} posições do sensor, os máximos dos módulos das parcelas
+radial e descentrada foram \num[round-mode=places,round-precision=1]{\sampledRadialDistortionMaxPx}
+e \num[round-mode=places,round-precision=1]{\sampledDecenteringDistortionMaxPx}~px.
+O módulo da correção conjunta atingiu
+\num[round-mode=places,round-precision=1]{\sampledTotalDistortionMaxPx}~px
+(Eq.~\eqref{eq:brown}). Esses máximos foram calculados com os parâmetros de calibração
+fornecidos e excedem o desvio padrão nominal de
+\num{\assumedImageSigmaPx}~px adotado para as medidas de imagem. O ciclo de
+correção e inversão recuperou as posições da malha com diferença máxima de
+\decimalPT{\maxDistortionInverseCycleErrorPx}~px, o que indica a consistência
+numérica dessas operações, mas não verifica a calibração da câmera. Nas
+\expandedObservationTotal{} observações de pontos de terreno, a projeção com
+a rotação direta da Eq.~\eqref{eq:col} apresentou EMQ bidimensional de
+\num{\expandedRmseDirectPx}~px, com \num{\expandedRmseColPx}~px em coluna e
+\num{\expandedRmseRowPx}~px em linha.
+
+No plano local $Z=\overlapReferencePlaneM$~m, a área comum às oito
+fotografias foi de \grouped{\overlapCommonAreaSqm}~m$^2$. A interseção das
+áreas cobertas nos \overlapTriagePlaneCount{} planos de triagem e a aplicação
+da margem interna de \overlapMarginM{}~m delimitaram
+\grouped{\overlapTriageAreaSqm}~m$^2$ para a seleção das edificações
+(Figura~\ref{fig:dominio}). Essa delimitação representa o recobrimento
+geométrico sobre planos horizontais e não incorpora possíveis oclusões.
+A inspeção das fotografias confirmou a presença dos cinco telhados nas oito
+vistas. Dos \experimentActiveVertexCount{} vértices, porém, apenas
+\experimentCommonSampleVertexCount{} tiveram medidas confirmadas em todas elas.
+O operador confirmou \experimentConfirmedObservationCount{} das
+\experimentPlannedObservationCount{} posições previstas. As
+\experimentPendingObservationCount{} medidas ausentes pertencem a E02 e E05.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[height=.29\textheight]{figures/05-image-footprints.pdf}\hspace{.035\linewidth}%
+    \includegraphics[height=.29\textheight]{figures/06-building-candidates.pdf}
+    \caption{Recobrimento e seleção das edificações no sistema local (m).
+    À esquerda, os polígonos delimitam as fotografias no plano
+    $Z=\overlapReferencePlaneM$~m, a área sombreada é comum às oito vistas e
+    as cruzes situam os pontos de verificação. À direita, a ampliação mostra
+    os cinco telhados dentro do limite de triagem.}
+    \label{fig:dominio}
+\end{figure*}
+
+Para examinar a influência da geometria e da redundância sobre as interseções,
+consideraram-se as \experimentConfigurationCount{} combinações de duas a oito
+fotografias. Dentre elas, as configurações C01--C08,
+de duas a seis fotografias, também deram origem às ortofotos
+(Tabela~\ref{tab:cfg}). Em uma sequência, C01, C03, C05, C07 e C08
+incorporam uma vista a cada passo. A outra reúne C02, C04 e C06.
+C09 e C10 estendem a primeira sequência a sete e oito raios apenas para a
+interseção.
+
+\begin{table*}[tbp]
+    \caption{Configurações usadas nos dois procedimentos. Para cada conjunto
+    de $n$ fotografias, a área comum refere-se ao plano $Z=\overlapReferencePlaneM$~m.
+    $R_{\min}$ é o menor recobrimento entre pares, expresso em porcentagem
+    da menor área do par. $B_{\max}$ é a maior base horizontal.
+    A abertura é a mediana, nos \experimentCommonSampleVertexCount{} vértices
+    comuns, do maior ângulo agudo entre raios por vértice. A última coluna
+    informa quantos vértices têm medida em todas as vistas da configuração.}
+    \label{tab:cfg}
+    \centering\small
+    \sisetup{round-mode=places,round-precision=0}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrr@{}}
+    \toprule
+    Config. & $n$ & Fotografias & Área (m$^2$) & $R_{\min}$ (\%) &
+    $B_{\max}$ (m) & Abertura ($^\circ$) & Vértices \\
+    \midrule
+C01 & \experimentConfigurationOnePhotographCount{} & \experimentConfigurationOneImages{} &
+    \grouped{\experimentConfigurationOneCommonAreaSquareMeters} & \num[round-precision=1]{73.3} & \num[round-precision=1]{110.0} &
+    \num[round-precision=1]{\experimentConfigurationOneRepresentativeAcuteAngleDeg} & \experimentConfigurationOneAvailableVertexCount{} \\
+C02 & \experimentConfigurationTwoPhotographCount{} & \experimentConfigurationTwoImages{} &
+    \grouped{\experimentConfigurationTwoCommonAreaSquareMeters} & \num[round-precision=1]{49.8} & \num[round-precision=1]{315.5} &
+    \num[round-precision=1]{\experimentConfigurationTwoRepresentativeAcuteAngleDeg} & \experimentConfigurationTwoAvailableVertexCount{} \\
+C03 & \experimentConfigurationThreePhotographCount{} & \experimentConfigurationThreeImages{} &
+    \grouped{\experimentConfigurationThreeCommonAreaSquareMeters} & \num[round-precision=1]{66.5} & \num[round-precision=1]{203.1} &
+    \num[round-precision=1]{\experimentConfigurationThreeRepresentativeAcuteAngleDeg} & \experimentConfigurationThreeAvailableVertexCount{} \\
+C04 & \experimentConfigurationFourPhotographCount{} & \experimentConfigurationFourImages{} &
+    \grouped{\experimentConfigurationFourCommonAreaSquareMeters} & \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
+    \num[round-precision=1]{\experimentConfigurationFourRepresentativeAcuteAngleDeg} & \experimentConfigurationFourAvailableVertexCount{} \\
+C05 & \experimentConfigurationFivePhotographCount{} & \experimentConfigurationFiveImages{} &
+    \grouped{\experimentConfigurationFiveCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+    \num[round-precision=1]{\experimentConfigurationFiveRepresentativeAcuteAngleDeg} & \experimentConfigurationFiveAvailableVertexCount{} \\
+C06 & \experimentConfigurationSixPhotographCount{} & \experimentConfigurationSixImages{} &
+    \grouped{\experimentConfigurationSixCommonAreaSquareMeters} & \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
+    \num[round-precision=1]{\experimentConfigurationSixRepresentativeAcuteAngleDeg} & \experimentConfigurationSixAvailableVertexCount{} \\
+C07 & \experimentConfigurationSevenPhotographCount{} & \experimentConfigurationSevenImages{} &
+    \grouped{\experimentConfigurationSevenCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+    \num[round-precision=1]{\experimentConfigurationSevenRepresentativeAcuteAngleDeg} & \experimentConfigurationSevenAvailableVertexCount{} \\
+C08 & \experimentConfigurationEightPhotographCount{} & \experimentConfigurationEightImages{} &
+    \grouped{\experimentConfigurationEightCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+    \num[round-precision=1]{\experimentConfigurationEightRepresentativeAcuteAngleDeg} & \experimentConfigurationEightAvailableVertexCount{} \\
+    \bottomrule
+    \end{tabular*}
+\end{table*}
+
+O contraste entre os dois pares iniciais ilustra que maior recobrimento não
+implica necessariamente uma geometria mais favorável à interseção. C01
+apresentou área comum maior que C02, mas menor base horizontal e menor
+abertura angular. Para os mesmos vértices, avaliados antes do
+ajuste sobre um plano de cota hipotética, a mediana prevista de $\sigma_Z$
+foi de \num[round-mode=places,round-precision=3]{\experimentConfigurationOnePredictedMedianSigmaZM}~m
+em C01 e de \num[round-mode=places,round-precision=3]{\experimentConfigurationTwoPredictedMedianSigmaZM}~m
+em C02. A menor incerteza vertical prevista em C02 é compatível com a maior separação
+das direções de visada, propriedade da geometria de interseção também
+examinada por \citet{DallAsta2015}.
+
+\subsection{Precisão formal, resíduos e estabilidade das interseções}
+\label{sec:res-intersecoes}
+
+Das \grouped{\reconstructionPlannedIntersectionCount} interseções previstas
+para os \experimentActiveVertexCount{} vértices,
+\experimentMissingObservationIntersectionCount{} ficaram sem pelo menos uma
+das medidas exigidas pela combinação. As
+\grouped{\reconstructionValidIntersectionCount} restantes passaram pela
+triagem geométrica e convergiram no ajustamento. A solução de oito raios
+forneceu a referência fixa para \reconstructionValidEightRayReferenceCount{}
+vértices. Para os outros \reconstructionValidComplementaryReferenceCount{},
+foi possível obter uma referência complementar com todas as medidas disponíveis.
+
+As combinações de duas fotografias apresentaram a maior variação de abertura
+e de condicionamento (Figura~\ref{fig:geom}). Na amostra ampliada, que admite
+os vértices disponíveis em cada combinação, a mediana da maior abertura aguda
+entre raios passou de \num{28.06}$^\circ$ com dois raios para
+\num{43.67}$^\circ$ com oito. A mediana do número de condição da matriz da
+Eq.~\eqref{eq:init} diminuiu de \num{17.02} para \num{9.07}.
+Esse indicador descreve a geometria da solução inicial. As precisões formais
+do ponto ajustado provêm da jacobiana ponderada da Eq.~\eqref{eq:cov}.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.86\linewidth]{figures/07c-intersection-geometry.pdf}
+    \caption{Maior abertura aguda entre raios por vértice (esquerda) e número
+    de condição do sistema inicial (direita, escala logarítmica), por
+    quantidade de fotografias. A amostra comum mantém os
+    \experimentCommonSampleVertexCount{} vértices medidos nas oito vistas.
+    A ampliada reúne os vértices disponíveis em cada combinação.}
+    \label{fig:geom}
+\end{figure*}
+
+Nos grupos com maior número de raios, foram menores as medianas das
+incertezas horizontais a priori e a posteriori (Tabela~\ref{tab:aj}).
+A componente vertical permaneceu mais sensível à geometria. Sua mediana
+a priori passou de \num{0.075}~m com dois raios para
+\num[round-mode=places,round-precision=3]{\analysisPriorVerticalSigmaEight}~m
+com oito (Figura~\ref{fig:prec}). Nos grupos de cinco a oito raios, as medianas das aberturas diferiram pouco,
+embora as incertezas tenham continuado a diminuir. Esse comportamento é
+compatível com o acréscimo de observações redundantes em geometrias semelhantes \citep{Fraser2005}. As precisões são condicionais à
+calibração e às orientações exteriores fixas, com variância nula para estas
+últimas e desvio padrão nominal de \num{\assumedImageSigmaPx}~px por
+coordenada de imagem.
+
+\begin{table}[tbp]
+    \caption{Ajustamentos na amostra ampliada por número de raios $n$.
+    As contagens indicam os ajustes previstos, válidos e rejeitados pelo
+    teste global entre os válidos. As demais colunas são medianas por ajuste
+    do EMQ bidimensional de reprojeção $E$ (px) e das precisões horizontais
+    a priori e a posteriori (m).}
+    \label{tab:aj}
+    \centering\small\setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+    \toprule
+    $n$ & Prev. & Vál. & Rej. & $E$ & $\sigma_H^{\rm prior}$ & $\sigma_H^{\rm post}$ \\
+    \midrule
+2 & \num{1176} & \num{1138} & \num{442} & \num{0.58} &
+    \num{0.035} & \num{0.063} \\
+3 & \num{2352} & \num{2249} & \num{1358} & \num{1.05} &
+    \num{0.025} & \num{0.056} \\
+4 & \num{2940} & \num{2785} & \num{1944} & \num{1.23} &
+    \num{0.021} & \num{0.047} \\
+5 & \num{2352} & \num{2212} & \num{1667} & \num{1.34} &
+    \num{0.019} & \num{0.042} \\
+6 & \num{1176} & \num{1100} & \num{861} & \num{1.39} &
+    \num{0.017} & \num{0.039} \\
+7 & \num{336} & \num{313} & \num{256} & \num{1.43} &
+    \num{0.016} & \num{0.037} \\
+8 & \experimentActiveVertexCount{} & \analysisEightRayReferencesTests{} & \num{33} & \num[round-mode=places,round-precision=2]{\reconstructionEightRayReferenceMedianRmseTwoDimensionalPx} &
+    \num[round-mode=places,round-precision=3]{\analysisPriorHorizontalSigmaEight} & \num[round-mode=places,round-precision=3]{\analysisPosteriorHorizontalSigmaEight} \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+A redução das incertezas formais foi acompanhada por um aumento da mediana
+do EMQ de reprojeção. Em todos os grupos, a mediana de $\sigma_H$ a posteriori
+excedeu a correspondente a priori. A interpretação dos resíduos deve considerar
+que, com $n$ raios, o ajuste dispõe de $\nu=2n-3$ graus de liberdade. Com duas
+fotografias, há apenas um grau de liberdade, de modo que resíduos pequenos não
+implicam necessariamente coordenadas mais precisas. No teste bilateral de $Q$
+ao nível de significância de 5\%, houve
+\grouped{\reconstructionGlobalTestRejectedCount} rejeições em
+\grouped{\reconstructionGlobalTestCount} ajustes
+(\num[round-mode=places,round-precision=1]{\analysisExtendedRejectedPercent}\%).
+Entre as \analysisEightRayReferencesTests{} soluções de oito raios, 33 foram
+rejeitadas e a mediana de $Q/\nu$ foi
+\num[round-mode=places,round-precision=2]{\analysisEightRayReferencesMedianVarianceFactor}.
+O maior resíduo individual nessas soluções,
+\num[round-mode=places,round-precision=2]{\reconstructionEightRayReferenceMaxObservationResidualPx}~px,
+ocorreu em V05 da E02 na fotografia I\_357. As decisões do teste indicam a compatibilidade dos resíduos com as hipóteses
+estatísticas do ajustamento, incluindo o desvio padrão nominal da
+Eq.~\eqref{eq:weight}. A rejeição não implica, por si só, a invalidade
+geométrica da solução. Por isso, todos os ajustes geometricamente válidos
+permaneceram nas comparações.
+
+A estabilidade interna foi avaliada nos mesmos
+\experimentCommonSampleVertexCount{} vértices com referência de oito raios.
+Entre dois e sete raios, o EMQ das discrepâncias em planta caiu de
+\num[round-mode=places,round-precision=3]{\analysisInternalRmseHorizontalTwo}
+para \num[round-mode=places,round-precision=3]{\analysisInternalRmseHorizontalSeven}~m
+e o tridimensional, de
+\num[round-mode=places,round-precision=3]{\analysisInternalRmseSpatialTwo}
+para \num[round-mode=places,round-precision=3]{\analysisInternalRmseSpatialSeven}~m.
+Os grupos de dois e sete raios reúnem, respectivamente, \num{1092} e
+\num{312} soluções. Cada interseção de sete raios reutiliza sete das oito
+medidas da referência, o que favorece a concordância entre as coordenadas.
+A própria solução de oito raios foi excluída desse cotejo. A redução dos
+EMQs indica, portanto, maior concordância com a referência compartilhada,
+e não uma verificação independente da exatidão.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.87\linewidth]{figures/12c-intersecoes.pdf}\\[2pt]
+    \includegraphics[width=.76\linewidth]{figures/07e-global-test-summary.pdf}
+    \caption{Na parte superior, medianas das precisões formais na amostra
+    ampliada (cm, à esquerda) e EMQs das discrepâncias internas em relação à
+    solução de oito raios nos vértices comuns (m, à direita). Na parte
+    inferior, decisões do teste bilateral por número de raios, com a
+    quantidade de ajustes de cada amostra indicada sob as barras.
+    Predominaram as rejeições pelo limite superior de $Q$.}
+    \label{fig:prec}
+\end{figure*}
+
+\subsection{Nuvens de pontos, modelos do terreno e ortofotos}
+\label{sec:res-superficies}
+
+As orientações das câmeras empregadas nas interseções também foram mantidas
+fixas nas \sfmExperimentsCompleted{} configurações de reconstrução esparsa e
+densa (Tabela~\ref{tab:superficies}). As feições da nuvem esparsa foram
+identificadas automaticamente a partir dos recortes das fotografias corrigidos
+das distorções. Na reconstrução densa, a fusão exigiu suporte de pelo menos
+\sfmExperimentsMinimumViews{} vistas. Entre as configurações de duas
+fotografias, C02 produziu menos pontos densos que C01. C08, com seis fotografias,
+produziu a maior nuvem. O número de fotografias disponíveis, contudo, não
+equivale ao número de vistas que sustentam cada ponto. Apenas
+\num[round-mode=places,round-precision=1]{\sfmExperimentsCEightSixViewsPercent}\%
+dos pontos densos de C08 tiveram suporte nas seis vistas, e
+\num[round-mode=places,round-precision=1]{\sfmExperimentsCEightTwoViewsPercent}\%
+tiveram suporte em duas. Na região das edificações, as lacunas de C01
+diminuíram em extensão nas nuvens de C06 e C08, sobretudo no setor norte
+(Figura~\ref{fig:superficies}).
+
+\begin{table*}[tbp]
+    \caption{Produção das nuvens, cobertura dos MDTs e composição das
+    ortofotos. As três contagens de pontos referem-se à nuvem integral.
+    A cobertura do MDT e o número de fotografias que forneceram pixels
+    referem-se à região de triagem. Na validação cruzada espacial (CV),
+    $N$ conta as células de avaliação com predição nos blocos retidos e o
+    EMQ compara as cotas preditas às medianas das células.}
+    \label{tab:superficies}
+    \centering\small
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Pontos} & \multicolumn{3}{c}{MDT} & Ortofoto \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-8}
+    Config. & Esparsos & Densos & Após SOR & Cobertura (\%) & $N$ em CV &
+    EMQ em $Z$ (m) & Fontes \\
+    \midrule
+C01 & \grouped{\sfmExperimentsCOneSparsePoints} & \grouped{\sfmExperimentsCOneDensePoints}
+    & \grouped{\sfmFilteringCOneKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationOneCoveragePercent}
+    & \num{12730} & \num[round-mode=places,round-precision=3]{\mdtConfigurationOneCrossValidationRMSEMetres} & \orthoConfigurationOneContributingPhotos{} \\
+C02 & \grouped{\sfmExperimentsCTwoSparsePoints} & \grouped{\sfmExperimentsCTwoDensePoints}
+    & \grouped{\sfmFilteringCTwoKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationTwoCoveragePercent}
+    & \num{11764} & \num[round-mode=places,round-precision=3]{\mdtConfigurationTwoCrossValidationRMSEMetres} & \orthoConfigurationTwoContributingPhotos{} \\
+C03 & \grouped{\sfmExperimentsCThreeSparsePoints} & \grouped{\sfmExperimentsCThreeDensePoints}
+    & \grouped{\sfmFilteringCThreeKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationThreeCoveragePercent}
+    & \num{15187} & \num[round-mode=places,round-precision=3]{\mdtConfigurationThreeCrossValidationRMSEMetres} & \orthoConfigurationThreeContributingPhotos{} \\
+C04 & \grouped{\sfmExperimentsCFourSparsePoints} & \grouped{\sfmExperimentsCFourDensePoints}
+    & \grouped{\sfmFilteringCFourKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationFourCoveragePercent}
+    & \num{14959} & \num[round-mode=places,round-precision=3]{\mdtConfigurationFourCrossValidationRMSEMetres} & \orthoConfigurationFourContributingPhotos{} \\
+C05 & \grouped{\sfmExperimentsCFiveSparsePoints} & \grouped{\sfmExperimentsCFiveDensePoints}
+    & \grouped{\sfmFilteringCFiveKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationFiveCoveragePercent}
+    & \num{15115} & \num[round-mode=places,round-precision=3]{\mdtConfigurationFiveCrossValidationRMSEMetres} & \orthoConfigurationFiveContributingPhotos{} \\
+C06 & \grouped{\sfmExperimentsCSixSparsePoints} & \grouped{\sfmExperimentsCSixDensePoints}
+    & \grouped{\sfmFilteringCSixKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationSixCoveragePercent}
+    & \num{17315} & \num[round-mode=places,round-precision=3]{\mdtConfigurationSixCrossValidationRMSEMetres} & \orthoConfigurationSixContributingPhotos{} \\
+C07 & \grouped{\sfmExperimentsCSevenSparsePoints} & \grouped{\sfmExperimentsCSevenDensePoints}
+    & \grouped{\sfmFilteringCSevenKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationSevenCoveragePercent}
+    & \num{15244} & \num[round-mode=places,round-precision=3]{\mdtConfigurationSevenCrossValidationRMSEMetres} & \orthoConfigurationSevenContributingPhotos{} \\
+C08 & \grouped{\sfmExperimentsCEightSparsePoints} & \grouped{\sfmExperimentsCEightDensePoints}
+    & \grouped{\sfmFilteringCEightKept} & \num[round-mode=places,round-precision=3]{\mdtConfigurationEightCoveragePercent}
+    & \num{17308} & \num[round-mode=places,round-precision=3]{\mdtConfigurationEightCrossValidationRMSEMetres} & \orthoConfigurationEightContributingPhotos{} \\
+    \bottomrule
+    \end{tabular*}
+\end{table*}
+
+O filtro SOR, com \sfmFilteringKNeighbors{} vizinhos e limiar de
+\sfmFilteringMultiplier{} desvios padrão acima da média das distâncias médias
+à vizinhança,
+removeu no máximo
+\num[round-mode=places,round-precision=2]{\sfmFilteringCTwoRemovedPercent}\%
+dos pontos de uma nuvem. Como esse filtro identifica pontos isolados, a nuvem retida ainda continha
+superfícies elevadas, incluindo as coberturas das edificações. Após a triagem
+das cotas baixas e a classificação por
+ELM e SMRF, C02 apresentou a menor fração da área de triagem com células
+contendo pontos de terreno, \num{\groundClassificationMinGroundAreaPercent}\%.
+Quando se considera apenas a área das células com algum ponto observado,
+a fração em C02 corresponde a \num{42.45}\%. Esta última proporção, e não
+a fração relativa à área total de triagem, é comparável ao limiar operacional
+de 40\% adotado na avaliação do suporte da classificação.
+
+Nos ensaios de C01, C02 e C08, a agregação das cotas em células de
+\num{\mdtAggregationMetres}~m produziu superfícies menos rugosas que a
+agregação em células de \num{0.50}~m, com resultados semelhantes na validação
+cruzada. Adotou-se, assim, a primeira escala de agregação, mantendo-se o passo de
+\num[round-mode=places,round-precision=2]{\mdtResolutionMetres}~m na grade
+final. A interpolação cobriu pelo menos
+\num{\mdtConfigurationTwoCoveragePercent}\% da região de triagem, inclusive
+em trechos sem observações diretas do solo. Em C01, que cobriu toda a região,
+o percentil 95 da maior aresta dos triângulos de suporte atingiu
+\num[round-mode=places,round-precision=2]{\mdtConfigurationOneEdgePNinetyFiveMetres}~m.
+Os mapas de diferenças em relação ao MDT de C08 mostram que as variações de
+cota não são uniformes na região (Figura~\ref{fig:superficies}). A cobertura
+quase integral dos MDTs não implica, portanto, suporte homogêneo da interpolação.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[viewport=0 261 207 512,clip,width=.23\linewidth]{figures/08g-nuvens-planta.pdf}\hfill
+    \includegraphics[viewport=210 0 417 252,clip,width=.23\linewidth]{figures/08g-nuvens-planta.pdf}\hfill
+    \includegraphics[viewport=631 0 838 252,clip,width=.23\linewidth]{figures/08g-nuvens-planta.pdf}\hfill
+    \includegraphics[viewport=867 78 934 445,clip,height=.258\linewidth]{figures/08g-nuvens-planta.pdf}\\[4pt]
+    \includegraphics[viewport=0 253 206 501,clip,width=.23\linewidth]{figures/09c-diferencas.pdf}\hspace{.05\linewidth}%
+    \includegraphics[viewport=206 0 412 255,clip,width=.23\linewidth]{figures/09c-diferencas.pdf}\hspace{.05\linewidth}%
+    \includegraphics[viewport=841 45 920 476,clip,height=.27\linewidth]{figures/09c-diferencas.pdf}
+    \caption{Na linha superior, distribuição em planta de subamostras gráficas
+    de \num{50000} pontos densos por configuração, coloridos pela cota local
+    em escala comum entre os percentis 5 e 95. Na linha inferior, diferenças
+    de cota dos MDTs de C01 e C06 em relação a C08, nos pixels válidos em
+    ambos os modelos. Vermelho indica cota mais alta que a de C08 e azul,
+    mais baixa. A escala de cor satura em $\pm\num{4.90}$~m. Os eixos
+    representam as coordenadas locais em metros.}
+    \label{fig:superficies}
+\end{figure*}
+
+O menor EMQ da validação cruzada em $Z$ ocorreu em C06 e o maior, em C02
+(Tabela~\ref{tab:superficies}). A comparação avalia a predição das cotas classificadas como terreno em
+blocos excluídos da interpolação, e não a exatidão das cotas em relação a
+uma superfície externa de referência. Sob os telhados, onde não há
+observações diretas do solo, a cota atribuída ao terreno depende dos pontos
+do entorno e da classificação adotada.
+
+As ortofotos convencionais amostraram esses MDTs em uma grade planimétrica
+de \num{\orthoResolutionMetres}~m. Nas configurações com três ou mais
+fotografias, apenas parte das vistas usadas na reconstrução forneceu
+radiometria à região de triagem. Em C05 e C06, por exemplo, contribuíram
+três das quatro fotografias em cada mosaico. Ambas as configurações
+receberam pixels de I\_357 e I\_575. A terceira fonte foi I\_264 em C05 e
+I\_358 em C06. As duas configurações diferem, portanto, tanto nas superfícies de terreno
+interpoladas quanto na composição radiométrica dos mosaicos
+(Eq.~\eqref{eq:source}). Essas diferenças são relevantes para a posição
+aparente das bordas dos telhados nas ortofotos.
+
+\subsection{Posição, dimensões e forma dos contornos}
+\label{sec:res-contornos}
+
+Nas oito ortofotos, a digitalização produziu \digitizationValidContours{}
+contornos válidos, com \digitizationDigitizedVertices{} posições de vértices.
+O operador confirmou a proposta principal em \digitizationConfirmedProposals{}
+posições e mediu manualmente as outras \digitizationManuallyDigitized{}.
+A comparação principal (estratégia A) reuniu os
+\planimetricEightRaysCommonConfigurationsVertices{} vértices para os quais a
+interseção de oito raios forneceu a mesma referência em todas as
+configurações. Para cada um deles, compararam-se com essa referência tanto
+a posição digitalizada quanto a interseção obtida apenas com as fotografias
+da configuração (Tabela~\ref{tab:res}).
+
+\begin{table}[tbp]
+    \caption{EMQ planimétrico (m) dos dois procedimentos em relação à
+    referência fixa de oito raios. Cada linha compara os mesmos
+    \planimetricEightRaysCommonConfigurationsVertices{} vértices.
+    A interseção da configuração reutiliza parte das observações da
+    referência.}
+    \label{tab:res}
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Configuração & Interseção & Digitalização \\
+    \midrule
+C01 & \num{0.361} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationOnePerPairRmseXyMetres} \\
+C02 & \num{0.179} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationTwoPerPairRmseXyMetres} \\
+C03 & \num{0.263} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationThreePerPairRmseXyMetres} \\
+C04 & \num{0.184} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationFourPerPairRmseXyMetres} \\
+C05 & \num{0.044} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationFivePerPairRmseXyMetres} \\
+C06 & \num{0.207} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationSixPerPairRmseXyMetres} \\
+C07 & \num{0.039} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationSevenPerPairRmseXyMetres} \\
+C08 & \num{0.045} & \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsConfigurationEightPerPairRmseXyMetres} \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+Em relação à solução de oito raios, a interseção experimental apresentou
+menor EMQ que a digitalização nas oito configurações. Essa comparação deve
+considerar que as interseções experimentais reutilizam observações da própria
+referência. O mínimo ocorreu em C07 para a interseção e em C05 para a
+ortofoto. Ao passar de C05 a C07, a inclusão de I\_265 reduziu o EMQ da
+interseção e aumentou o da digitalização. Dos 39 vértices digitalizados, 16
+ficaram mais próximos da referência e 23 se afastaram. De C07 a C08 o sentido
+da variação dos dois EMQs se inverteu. As discrepâncias também diferiram entre configurações com o mesmo número
+de fotografias. Na troca de I\_264 por I\_358 entre C05 e C06,
+o EMQ da digitalização aumentou e 25 dos 39 vértices se afastaram da referência,
+embora C06 tivesse menor EMQ na validação cruzada do MDT.
+A Figura~\ref{fig:bordas} mostra a distribuição das distâncias individuais
+e o deslocamento do contorno da E03 nesses dois mosaicos.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.79\linewidth]{figures/12a-distribuicoes.pdf}\\[4pt]
+    \includegraphics[viewport=0 0 178 190,clip,height=.18\textheight]{figures/12a-e03-contornos.pdf}%
+    \hspace{.045\linewidth}%
+    \includegraphics[viewport=194 0 348 190,clip,height=.18\textheight]{figures/12a-e03-contornos.pdf}
+    \caption{Acima, distribuição de $D=\|\symbf I_{XY}-\symbf O\|$ em
+    metros nos \planimetricEightRaysCommonConfigurationsVertices{} vértices
+    de cada configuração (A). Os losangos marcam os EMQs. Abaixo, recortes da
+    E03 na mesma escala em C05 e C06, com a referência de todos os raios
+    disponíveis por vértice (B). O traço verde indica a interseção, o ocre
+    indica a borda digitalizada e os segmentos ligam a posição digitalizada
+    à referência.}
+    \label{fig:bordas}
+\end{figure*}
+
+Nos \planimetricEightRaysCommonConfigurationsPairs{} pares
+configuração--vértice de A, os EMQs foram de
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseXMetres}~m em $X$ e
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseYMetres}~m em $Y$.
+O EMQ planimétrico foi de
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseXyMetres}~m,
+com distância mediana de
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairMedianDistanceMetres}~m.
+Quando se atribuiu o mesmo peso a cada edificação, o EMQ planimétrico passou para
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsEqualBuildingRmseXyMetres}~m.
+A diferença entre as ponderações reflete tanto a quantidade de vértices
+quanto a magnitude das discrepâncias de cada edificação. A E03 contribuiu
+com quatro vértices por configuração e apresentou EMQ de
+\num[round-mode=places,round-precision=2]{\planimetricEightRaysCommonConfigurationsBuildingThreePerPairRmseXyMetres}~m.
+Na E05, cujos 15 vértices completos tiveram maior peso no resultado por par,
+esse valor foi de
+\num[round-mode=places,round-precision=2]{\planimetricEightRaysCommonConfigurationsBuildingFivePerPairRmseXyMetres}~m.
+
+A referência fixa com todos os raios disponíveis por vértice (B) ampliou o
+suporte a \planimetricAvailableRaysCommonConfigurationsPairs{} pares, todos
+comuns às configurações. Com a interseção das mesmas fotografias da ortofoto
+(C), houve \planimetricSamePhotosAvailablePairs{} pares disponíveis, dos quais
+\planimetricSamePhotosCommonConfigurationsPairs{} corresponderam aos mesmos
+\planimetricSamePhotosCommonConfigurationsVertices{} vértices nas oito
+configurações. Os EMQs nas respectivas amostras comuns foram de
+\num{1.566}~m em B e \num{1.556}~m em C. No conjunto estritamente
+emparelhado da Eq.~\eqref{eq:samples}, com
+\planimetricEightRaysStrictStrategiesPairs{} pares, A e B coincidiram por
+construção e o EMQ de C foi de
+\num[round-mode=places,round-precision=3]{\planimetricSamePhotosStrictStrategiesPerPairRmseXyMetres}~m.
+
+A decomposição das discrepâncias planimétricas indica que as translações
+médias dos contornos predominaram sobre as diferenças internas de forma. Nos
+\planimetricAvailableRaysCompleteHomologousContours{} contornos completos de
+B, as translações médias por contorno responderam por
+\num[round-mode=places,round-precision=2]{\synthesisAvailableRaysContourShiftMsePercent}\%
+da soma quadrática da Eq.~\eqref{eq:shape}. Considerando a soma quadrática total, \num{17.19}\% corresponderam ao
+deslocamento médio de todo o conjunto e \num{66.43}\% à variação das
+translações entre contornos
+(Eq.~\eqref{eq:between}). Em C05, a translação respondeu por apenas
+\num{51.8}\% da soma quadrática da configuração
+(Figura~\ref{fig:iou}). Ao alinhar os vértices pela translação de cada
+contorno, a IoU aumentou nos 40 casos e a mediana passou de
+\num[round-mode=places,round-precision=3]{\planimetricAvailableRaysCompleteContoursMedianIouFraction}
+para \num[round-mode=places,round-precision=3]{\planimetricAvailableRaysCompleteContoursMedianTranslatedIouFraction}.
+O EMQ das diferenças internas, agregado após a translação, foi de
+\num[round-mode=places,round-precision=3]{\synthesisAvailableRaysContourShapePooledRmseMetres}~m.
+O aumento da IoU indica maior concordância de forma após o alinhamento,
+sem implicar melhoria da exatidão posicional dos contornos originais.
+
+\begin{figure*}[tbp]
+    \centering
+    \begin{minipage}[c]{.38\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/12a-sobreposicao.pdf}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{.60\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/12c-decomposicao.pdf}
+    \end{minipage}
+    \caption{Posição e forma dos contornos em B. À esquerda, cada ponto
+    corresponde a uma edificação em uma configuração. Acima da diagonal, a
+    sobreposição com a interseção aumentou após a translação. À direita,
+    parcelas da soma das discrepâncias quadráticas atribuídas à translação de
+    cada contorno e às diferenças internas entre seus vértices, com
+    \planimetricAvailableRaysCommonConfigurationsVertices{} pares por
+    configuração e \planimetricAvailableRaysCommonConfigurationsPairs{} no conjunto.}
+    \label{fig:iou}
+\end{figure*}
+
+As diferenças dimensionais persistiram após o alinhamento, pois uma
+translação conserva a área e o perímetro. Tomando a dimensão na ortofoto
+menos a dimensão na interseção, em porcentagem desta última, as diferenças
+medianas foram de
+\num[round-mode=places,round-precision=2]{\planimetricAvailableRaysCompleteContoursMedianAreaDifferencePercent}\%
+para a área e de
+\num[round-mode=places,round-precision=2]{\planimetricAvailableRaysCompleteContoursMedianPerimeterDifferencePercent}\%
+para o perímetro. Ao tomar o módulo da diferença antes da mediana, os
+valores alcançaram \num{3.03}\% e \num{1.19}\%, respectivamente. A E01
+apresentou a maior diferença de área em módulo, com redução de
+\num{19.08}\% em C06.
+
+\subsection{Concordância com o deslocamento de relevo previsto}
+\label{sec:res-relevo}
+
+O predomínio das translações na comparação dos contornos motiva o exame do
+deslocamento de relevo nas ortofotos convencionais. A previsão desse
+deslocamento depende da fotografia que fornece a imagem da borda no mosaico
+\citep{Methakullachat2004}. Dos
+\planimetricEightRaysCommonConfigurationsPairs{} pares da análise principal,
+\reliefEightRaysCommonConfigurationsModeledPairs{} admitiram uma interseção
+única do raio do vértice ajustado com o MDT bilinear, à frente da câmera,
+com cobertura válida e com a mesma origem radiométrica na posição prevista e
+na digitalizada. Nos oito casos restantes, a origem do pixel na posição
+prevista era outra. Essa restrição afetou sobretudo as posições medidas
+manualmente (Tabela~\ref{tab:modelagem}).
+
+\begin{table}[tbp]
+    \caption{Disponibilidade da previsão no MDT bilinear. $P$ conta os pares
+    configuração--vértice da amostra indicada e $N$ os que admitiram
+    previsão. As três primeiras linhas usam os vértices comuns às oito
+    configurações de cada estratégia. As linhas seguintes são subconjuntos
+    de A; a linha ``previsão nas oito'' restringe previamente a amostra aos
+    vértices modeláveis em todas as configurações.}
+    \label{tab:modelagem}
+    \centering\small\setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Amostra & $P$ & $N$ & $N/P$ (\%) \\
+    \midrule
+    A, comum & \planimetricEightRaysCommonConfigurationsPairs{} &
+        \reliefEightRaysCommonConfigurationsModeledPairs{} &
+        \num[round-mode=places,round-precision=1]{\reliefEightRaysCommonConfigurationsModeledPercent} \\
+    B, comum & \planimetricAvailableRaysCommonConfigurationsPairs{} &
+        \reliefAvailableRaysCommonConfigurationsModeledPairs{} &
+        \num[round-mode=places,round-precision=1]{\reliefAvailableRaysCommonConfigurationsModeledPercent} \\
+    C, comum & \planimetricSamePhotosCommonConfigurationsPairs{} &
+        \reliefSamePhotosCommonConfigurationsModeledPairs{} &
+        \num[round-mode=places,round-precision=1]{\reliefSamePhotosCommonConfigurationsModeledPercent} \\
+    \midrule
+    A, previsão nas oito & \reliefEightRaysModeledCommonConfigurationsModeledPairs{} &
+        \reliefEightRaysModeledCommonConfigurationsModeledPairs{} &
+        \reliefEightRaysModeledCommonConfigurationsModeledPercent{} \\
+    A, proposta confirmada & \synthesisEightRaysCommonConfirmedProposalsPairs{} &
+        \synthesisEightRaysCommonConfirmedProposalsModeledPairs{} & 100 \\
+    A, medida manual & \synthesisEightRaysCommonManualDigitizationsPairs{} &
+        \synthesisEightRaysCommonManualDigitizationsModeledPairs{} & \num{27.3} \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+Nos \reliefEightRaysCommonConfigurationsModeledPairs{} pares modeláveis de A,
+os EMQs horizontais dos vetores observado e previsto foram, respectivamente,
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearObservedRmseMetres}
+e \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearPredictedRmseMetres}~m.
+A diferença angular mediana entre os dois vetores foi de
+\num[round-mode=places,round-precision=2]{\reliefEightRaysCommonConfigurationsBilinearDirectionMedianDegrees}$^\circ$.
+Descontada a previsão, o vetor residual
+$\symbf T_{XY}-\symbf O$ teve EMQ de
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m
+(Figura~\ref{fig:rel}). A redução de
+\num[round-mode=places,round-precision=2]{\reliefEightRaysCommonConfigurationsBilinearMseGainPercent}\%
+no MSE observado mede a concordância quadrática nesse conjunto. A
+Eq.~\eqref{eq:cross} inclui um termo cruzado de
+$\num{\reliefEightRaysCommonConfigurationsBilinearQuadraticCrossSquareMetres}$~m$^2$,
+de modo que os quadrados médios da previsão e do resíduo não constituem
+parcelas aditivas independentes do observado.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.85\linewidth]{figures/12b-emqs.pdf}
+    \caption{EMQs horizontais dos vetores observado, previsto pelo MDT
+    bilinear e residual da Eq.~\eqref{eq:relief}, em metros. As três barras
+    de cada configuração usam os mesmos pares modeláveis da estratégia A.
+    Os denominadores, indicados no eixo horizontal, variam entre configurações.}
+    \label{fig:rel}
+\end{figure*}
+
+Nos mesmos pares modeláveis, a previsão baseada no plano horizontal local
+(Eq.~\eqref{eq:horizontal}) apresentou EMQ residual de
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsPairedHorizontalResidualRmseMetres}~m.
+O MDT bilinear produziu menor magnitude residual em \num{233} pares, enquanto
+o plano horizontal produziu menor magnitude em \num{71}. O menor EMQ do modelo bilinear não implica, portanto,
+menores resíduos em todos os pares.
+Ao exigir que cada vértice tivesse previsão nas oito configurações, a
+comparação ficou restrita a \reliefEightRaysModeledCommonConfigurationsModeledPairs{}
+pares e o EMQ residual do MDT bilinear passou a
+\num[round-mode=places,round-precision=3]{\reliefEightRaysModeledCommonConfigurationsBilinearResidualRmseMetres}~m.
+
+A origem das medidas ajuda a interpretar essa concordância. Nos
+\synthesisEightRaysCommonConfirmedProposalsModeledPairs{} pares com proposta
+confirmada, a posição digitalizada coincide com a proposta obtida do raio da
+observação original. A previsão utiliza o raio da reprojeção do vértice
+ajustado na mesma fotografia e a mesma superfície de terreno. Nesse grupo,
+a magnitude da diferença entre reprojeção e medida original, em pixels, e a
+magnitude do resíduo na ortofoto, em metros, apresentaram correlação de
+Pearson de \num{0.997} (Figura~\ref{fig:assistencia}). O compartilhamento das medidas, da orientação e do MDT condiciona essa
+relação. Todas as propostas confirmadas admitiram previsão, ao passo que
+apenas \synthesisEightRaysCommonManualDigitizationsModeledPairs{} das
+\synthesisEightRaysCommonManualDigitizationsPairs{} posições manuais foram
+modeláveis. A concordância do modelo descreve, portanto, sobretudo as
+posições obtidas com assistência, e não constitui uma validação independente
+do deslocamento de relevo.
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/12b-observacoes-originais.pdf}
+    \caption{Discrepância de reprojeção na fotografia contribuinte e
+    resíduo da previsão na ortofoto (A). Os círculos representam propostas
+    confirmadas e os triângulos, medidas manuais modeláveis. O eixo
+    horizontal é linear até 1~px e logarítmico acima desse valor.}
+    \label{fig:assistencia}
+\end{figure}
+
+A E02 concentrou
+\num[round-mode=places,round-precision=1]{\synthesisEightRaysCommonBuildingTwoResidualSquaresPercent}\%
+da soma dos quadrados residuais em A. Com sua retirada exploratória, o EMQ
+das discrepâncias observadas aumentou para
+\num[round-mode=places,round-precision=3]{\synthesisEightRaysCommonWithoutBuildingTwoRmseXyMetres}~m
+nos 232 pares planimétricos restantes, e o EMQ residual caiu para
+\num[round-mode=places,round-precision=3]{\synthesisEightRaysCommonWithoutBuildingTwoResidualRmseMetres}~m
+nos 224 pares modeláveis. A influência da E02 sobre o resíduo da previsão foi, portanto,
+distinta de sua influência sobre a distância entre as bordas. A exclusão da edificação
+serve como diagnóstico de sensibilidade, sem substituir a avaliação que
+inclui os cinco telhados.
+
+Na E04, o EMQ residual foi de
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBuildingFourBilinearResidualRmseMetres}~m
+em 48 pares. Ainda assim, em C01, C03, C05 e C06 a cota mediana do MDT no
+interior do contorno excedeu em cerca de 4~m a do entorno
+(Figura~\ref{fig:e04}). Se o MDT retiver uma superfície próxima à cobertura, a separação vertical
+entre o vértice e a superfície de retificação diminui. O pequeno resíduo
+horizontal caracteriza a concordância entre a posição aparente da borda na
+ortofoto e a previsão baseada no MDT efetivamente utilizado. Isso não
+demonstra que o modelo represente corretamente o terreno sob o telhado,
+cuja cota permanece sem verificação externa.
+
+As mudanças de fotografia ao longo das bordas também estiveram associadas
+a casos de disponibilidade parcial das previsões. Em B, \reliefAvailableRaysCrossedSeamEdges{} arestas
+cruzaram costuras, com 28 transições de origem radiométrica. Apenas
+\reliefAvailableRaysCrossedSeamModeledEdges{} dessas arestas admitiram
+previsão nos dois extremos. Na E01, dos quatro vértices, houve previsão para
+três em C03, dois em C05 e três em C06 (Figura~\ref{fig:e04}).
+Nesses casos, o deslocamento diferencial da Eq.~\eqref{eq:edge} pode ser
+comparado apenas nos segmentos cujos dois extremos têm previsão.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.65\linewidth]{figures/12b-e04.pdf}\\[3pt]
+    \includegraphics[width=.79\linewidth]{figures/12b-e01-costuras.pdf}
+    \caption{Diagnósticos de superfície e de costura com a referência B. Na
+    E04, as séries mostram, de cima para baixo, as medianas das separações
+    verticais $h_I$, $h_T$ e $h_O$, a diferença entre as cotas medianas do
+    MDT no interior e no entorno do telhado e os EMQs horizontais observado,
+    previsto e residual. As faixas ocres assinalam alertas de superfície
+    elevada. Na E04, A e B usam os mesmos vértices e raios. Nos recortes
+    da E01, a linha magenta marca a costura e o tracejado verde mostra as
+    arestas com previsão nos dois extremos.}
+    \label{fig:e04}
+\end{figure*}
+
+\subsection{Controle da digitalização e verificação em terreno}
+\label{sec:res-verificacao}
+
+Nas \digitizationControlValidPairs{} comparações entre a medida manual
+de controle e a posição definitiva, a distância mediana foi de
+\num[round-mode=places,round-precision=3]{\digitizationControlMedianMetres}~m
+e o EMQ horizontal, de
+\num[round-mode=places,round-precision=3]{\digitizationControlRmseXyMetres}~m.
+A maior discrepância ocorreu em V06 da E02 no mosaico C08. Sua magnitude,
+\num[round-mode=places,round-precision=3]{\digitizationControlMaxMetres}~m,
+respondeu por
+\num[round-mode=places,round-precision=1]{\synthesisControlFirstReviewedMsePercent}\%
+da soma de quadrados. Em uma análise de sensibilidade, o EMQ caiu para
+\num[round-mode=places,round-precision=3]{\synthesisControlWithoutFirstReviewedRmseXyMetres}~m
+nos \synthesisControlWithoutFirstReviewedPairs{} pares restantes. Com a
+retirada adicional de V01 da E04 em C05, o EMQ caiu para
+\num[round-mode=places,round-precision=3]{\synthesisControlWithoutBothReviewedRmseXyMetres}~m
+em \synthesisControlWithoutBothReviewedPairs{} pares. As medianas das três
+amostras permaneceram entre \num{0.086} e \num{0.089}~m. As retiradas
+mostram a influência desses dois casos sobre o EMQ do conjunto integral.
+
+O mesmo operador realizou as medidas manuais e definitivas. Os registros
+situam o primeiro controle antes ou no momento da primeira assistência, sem
+exposição prévia declarada nos casos avaliados. O ensaio caracteriza a
+concordância entre as medidas desse operador nas condições registradas,
+não a exatidão externa da digitalização nem a repetibilidade entre operadores.
+
+A verificação externa usou os pontos de terreno reservados à avaliação.
+Em P33, P35 e P36, a interseção ajustada apresentou EMQs de aproximadamente
+\num[round-mode=places,round-precision=3]{\checkPointValidationRmseHorizontalM}~m
+em planta e
+\num[round-mode=places,round-precision=3]{\checkPointValidationRmseZM}~m
+em cota (Tabela~\ref{tab:verificacao}). Os EMQs externos da solução inicial
+e da ajustada coincidiram ao milímetro, em planta, em cota e em três
+dimensões. Nos produtos regionais, apenas P33 ficou dentro do domínio dos
+MDTs e das ortofotos. Os oito MDTs e as oito ortofotos foram verificados nessa mesma localização.
+
+\begin{table}[tbp]
+    \caption{EMQs na verificação externa em terreno. $N$ conta as
+    avaliações válidas e os travessões indicam componentes indisponíveis.
+    Na interseção, calculou-se estimativa menos referência. No MDT e na
+    ortofoto, subtraiu-se da referência a cota interpolada ou a posição
+    digitalizada, respectivamente (Eq.~\eqref{eq:checks}).}
+    \label{tab:verificacao}
+    \centering\small\setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Produto & Pontos & $N$ &
+    $XY$ (m) & $Z$ (m) & $XYZ$ (m) \\
+    \midrule
+    Interseção & P33, P35, P36 & \checkPointValidationValidCount{} &
+        \num[round-mode=places,round-precision=3]{\checkPointValidationRmseHorizontalM} &
+        \num[round-mode=places,round-precision=3]{\checkPointValidationRmseZM} &
+        \num[round-mode=places,round-precision=3]{\checkPointValidationRmseSpatialM} \\
+    MDT & P33 & \synthesisExternalOrthophotoRepeatedMeasurements{} &
+        --- & \num[round-mode=places,round-precision=3]{\synthesisExternalMdtPooledRmseZMetres} & --- \\
+    Ortofoto & P33 & \synthesisExternalOrthophotoRepeatedMeasurements{} &
+        \num[round-mode=places,round-precision=3]{\synthesisExternalOrthophotoPooledRmseXyMetres} & --- & --- \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+Em P33, a discrepância altimétrica do MDT foi negativa em C01 e positiva
+nas demais configurações. Nas ortofotos, a distância em planta à
+referência variou de
+\num[round-mode=places,round-precision=3]{\synthesisExternalOrthophotoMinXyMetres}
+a \num[round-mode=places,round-precision=3]{\synthesisExternalOrthophotoMaxXyMetres}~m
+(Figura~\ref{fig:verificacao}). As oito avaliações de cada produto
+descrevem a variação entre configurações para um único ponto. Além da restrição amostral, a incerteza das coordenadas de verificação e sua
+independência em relação à determinação das orientações exteriores não estão
+integralmente documentadas. Os indicadores externos se restringem, assim, às
+feições de terreno verificadas e às componentes observadas. A avaliação da
+exatidão das bordas dos telhados exigiria coordenadas externas para essas
+feições.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=.95\linewidth]{figures/12c-verificacao.pdf}
+    \caption{Discrepâncias de verificação em centímetros. À esquerda,
+    componentes assinadas em $X$, $Y$ e $Z$ da interseção ajustada nos três
+    pontos de terreno. Ao centro, discrepância assinada em $Z$ dos MDTs
+    em P33. À direita, magnitude planimétrica da discrepância em P33 nas
+    ortofotos. As oito configurações dos dois últimos painéis compartilham
+    a mesma posição de referência.}
+    \label{fig:verificacao}
+\end{figure*}

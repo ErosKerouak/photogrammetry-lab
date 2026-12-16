@@ -1,40 +1,37 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
 \input{information}
-\usepackage[brazil]{article-style} % english or brazil
+\usepackage[brazil]{article-style}
 \input{variables_all}
-% Fill information.tex, abstract.tex and content.tex with the project's text.
-% Optional settings (uncomment after providing the corresponding material):
-% \renewcommand{\ArticleType}{Artigo de pesquisa}
 % \renewcommand{\SecondAbstract}{abstract-en}
-% \renewcommand{\SecondKeywords}{photogrammetry, roof outlines}
-% \renewcommand{\PlainAbstract}{abstract-plain}
-% \renewcommand{\PdfAuthors}{Full author names in plain text}
-% The supplied CompGeoLab content is a specimen. Use a neutral, labelled proof
-% until the original placeholder title has been replaced by the author.
-\ifdefstring{\Title}{A long title for the paper which will go on the front page}{%
-  \usepackage{lipsum}
-  \def\edProof{1}
-  \renewcommand{\Title}{Editorial layout proof}
-  \renewcommand{\TitleShort}{Editorial layout proof}
-  \renewcommand{\ArticleType}{Template specimen}
-  \renewcommand{\Authors}{CompGeoLab template sample text}
-  \renewcommand{\AuthorShort}{Template specimen}
-  \renewcommand{\Year}{Layout proof}
-  \renewcommand{\Affiliations}{}
-  \renewcommand{\AuthorORCIDs}{}
-  \renewcommand{\Corresponding}{}
-  \renewcommand{\Keywords}{}
-  \csdef{ed@lang}{english}
-}{} 
+\sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4,group-digits=integer}
+% Normalize the grouped integers exported as 1{,}234 before typesetting.
+\ExplSyntaxOn
+\NewDocumentCommand{\grouped}{m}{
+ \group_begin:
+ \tl_set:Nx \l_tmpa_tl {#1}
+ \regex_replace_all:nnN { [^0-9.] } {} \l_tmpa_tl
+ \exp_args:NV \num \l_tmpa_tl
+ \group_end:
+}
+\NewDocumentCommand{\decimalPT}{m}{
+ \group_begin:
+ \tl_set:No \l_tmpa_tl {#1}
+ \regex_replace_all:nnN { \. } { \cB\{ , \cE\} } \l_tmpa_tl
+ \tl_use:N \l_tmpa_tl
+ \group_end:
+}
+\ExplSyntaxOff
+\renewcommand{\bibfont}{\small\raggedright}
+
+
+
 \begin{document}
 \ArticleOpening
-\ifdefined\edProof
-  % The stock body contains three illustrative repository/archive URLs.
-  % Render neutral labels instead of live, nonexistent archive links.
-  \begingroup\renewcommand{\url}[1]{\textit{[example link]}}\input{content}\endgroup
-\else
-  \input{content}
-\fi
+\input{01-introduction}
+\input{02-methods}
+\input{03-results}
+\input{04-discussion}
+\input{05-conclusions}
 \bibliographystyle{apalike-doi}
 \bibliography{references}
 \end{document}
