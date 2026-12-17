@@ -305,9 +305,9 @@ def _regional_domain(src):
     return region, domain
 
 
-def _map(ax, title, domain):
+def _map(ax, title, domain, *, missing_color="#dedede"):
     west, south, east, north = domain
-    ax.set(title=title, xlim=(west, east), ylim=(south, north), aspect="equal", facecolor="#dedede")
+    ax.set(title=title, xlim=(west, east), ylim=(south, north), aspect="equal", facecolor=missing_color)
     ax.xaxis.set_major_locator(MaxNLocator(3))
     ax.yaxis.set_major_locator(MaxNLocator(4))
     ax.tick_params(length=2, pad=1.5)
@@ -319,11 +319,10 @@ def _triage_outline(ax, region, *, color="#2f3334", halo="white"):
                             path_effects=[patheffects.withStroke(linewidth=1.05, foreground=halo)])
 
 
-def _map_key(fig, *extras):
+def _map_key(fig, missing_color):
     handles = [
         Line2D([], [], color="#2f3334", lw=.65, ls="--", label="Limite da triagem"),
-        Patch(facecolor="#dedede", edgecolor="#a9a9a9", label="Sem cobertura"),
-        *extras,
+        Patch(facecolor=missing_color, edgecolor="#a9a9a9", label="Sem cobertura"),
     ]
     fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False)
 
@@ -333,6 +332,7 @@ def regional(src, product):
     fig = _figure(104)
     axes = fig.subplots(2, 4, sharex=True, sharey=True)
     is_terrain = product == "mdt"
+    missing_color = "#ffffff" if is_terrain else "#dedede"
     normalization = None
     if is_terrain:
         tiles = [_read_raster(src, name, product, domain) for name in CONFIGS]
@@ -348,18 +348,19 @@ def regional(src, product):
         resolutions[name] = list(resolution)
         art = ax.imshow(pixels, extent=extent, interpolation="nearest",
                         cmap="cividis", norm=normalization)
-        _map(ax, name, domain)
+        _map(ax, name, domain, missing_color=missing_color)
         _triage_outline(ax, region)
         ax.label_outer(remove_inner_ticks=True)
     if is_terrain:
         _decimal(fig.colorbar(art, ax=axes, shrink=.8, label="Cota local (m)").ax)
     fig.supxlabel("X local (m)")
     fig.supylabel("Y local (m)")
-    _map_key(fig)
+    _map_key(fig, missing_color)
     return fig, dict(configuracoes=list(CONFIGS), dominio_xy_m=list(domain), passo_nativo_m=.5 if is_terrain else .05,
                      passo_representacao_m=resolutions,
                      reamostragem="grade nativa" if is_terrain else "vizinho mais próximo na prévia",
-                     limites_cota_m=[lower, upper] if is_terrain else None, mascara="banda valid")
+                     limites_cota_m=[lower, upper] if is_terrain else None, mascara="banda valid",
+                     cor_sem_cobertura=missing_color)
 
 
 # This batch is the byte-identical source of the 08G figure in the manuscript.
@@ -630,13 +631,15 @@ def e04(src):
         _title(ax, i, title)
         ax.set_ylabel("m")
     for ax in (axes[0], axes[2]):
-        ax.legend(frameon=False, loc="upper center", ncols=3)
+        ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1.02),
+                  borderaxespad=0, ncols=3, columnspacing=.9, handlelength=1.4, handletextpad=.45)
         ax.margins(y=.32)
     axes[2].set(xlabel="Configuração", xticks=x, xticklabels=CONFIGS)
     fig.suptitle("Diagnóstico da superfície sob a E04", fontweight="bold")
     fig.legend(handles=[Patch(facecolor="#f3e3c4", label="Alerta de superfície elevada")],
                loc="outside lower center", frameon=False)
-    return fig, dict(edificacao="E04", alertas=list(data.index[flags]), estrategia_emq="B", unidade="m")
+    return fig, dict(edificacao="E04", alertas=list(data.index[flags]), estrategia_emq="B", unidade="m",
+                     legendas_series="acima dos eixos")
 
 
 def verification(src):

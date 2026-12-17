@@ -12,14 +12,28 @@ dos módulos das parcelas radial e descentrada foram
 e \num[round-mode=places,round-precision=1]{\sampledDecenteringDistortionMaxPx}~px.
 O módulo da correção conjunta atingiu
 \num[round-mode=places,round-precision=1]{\sampledTotalDistortionMaxPx}~px
-(Eq.~\eqref{eq:brown}). Esses máximos foram calculados com os parâmetros de
-calibração fornecidos e excedem o desvio padrão nominal de
+(Eq.~\eqref{eq:brown}). A distribuição dessas correções no sensor
+(Figura~\ref{fig:res-distorcoes}) foi calculada com os parâmetros fornecidos
+(Tabela~\ref{tab:data-calibracao}). Os máximos excedem o desvio padrão nominal de
 \num{\assumedImageSigmaPx}~px adotado para as medidas de imagem.
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/13-results-distortion-fields.pdf}
+    \caption{Magnitudes, em pixels, das correções da lente na malha do
+    sensor. Os painéis mostram as componentes radial (a), descentrada (b)
+    e conjunta (c). As coordenadas são dadas em milímetros a partir do centro
+    da matriz, com $y$ crescente para cima. A cruz indica o ponto principal.
+    As componentes radial e conjunta usam a mesma escala cromática. A
+    componente descentrada tem escala própria.}
+    \label{fig:res-distorcoes}
+\end{figure*}
 
 O ciclo de correção e inversão recuperou as posições da malha com diferença
 máxima de \decimalPT{\maxDistortionInverseCycleErrorPx}~px. Essa diferença
 caracteriza a consistência numérica das duas operações sob a calibração
-fornecida. Nas \expandedObservationTotal{} observações dos pontos de terreno
+fornecida. A verificação independente dos parâmetros exigiria evidência
+além desse ciclo. Nas \expandedObservationTotal{} observações dos pontos de terreno
 (Tabela~\ref{tab:data-verificadores}), a projeção com a rotação direta da
 Eq.~\eqref{eq:col} apresentou EMQ bidimensional de
 \num{\expandedRmseDirectPx}~px, com \num{\expandedRmseColPx}~px em coluna e
@@ -63,12 +77,12 @@ do ponto ajustado provêm da jacobiana ponderada da Eq.~\eqref{eq:cov}.
 
 \begin{figure*}[tbp]
     \centering
-    \includegraphics[width=.91\linewidth]{figures/07c-intersection-geometry.pdf}
-    \caption{Maior abertura aguda entre raios por vértice (esquerda) e número
-    de condição do sistema inicial (direita, escala logarítmica), por
-    quantidade de fotografias. A amostra comum mantém os
-    \experimentCommonSampleVertexCount{} vértices medidos nas oito vistas.
-    A ampliada reúne os vértices disponíveis em cada combinação.}
+    \includegraphics[width=\textwidth]{figures/13-results-intersection-geometry.pdf}
+    \caption{Maior abertura aguda entre raios por vértice (a) e número
+    de condição do sistema inicial em escala logarítmica (b), por número de
+    fotografias. A amostra comum mantém os \experimentCommonSampleVertexCount{}
+    vértices medidos nas oito vistas. A ampliada reúne os vértices disponíveis
+    em cada combinação.}
     \label{fig:geom}
 \end{figure*}
 
@@ -145,14 +159,14 @@ cotejo.
 
 \begin{figure*}[tbp]
     \centering
-    \includegraphics[width=.90\linewidth]{figures/12c-intersecoes.pdf}\\[2pt]
-    \includegraphics[width=.89\linewidth]{figures/07e-global-test-summary.pdf}
-    \caption{Na parte superior, medianas das precisões formais na amostra
-    ampliada (cm, à esquerda) e EMQs das discrepâncias internas em relação à
-    solução de oito raios nos vértices comuns (m, à direita). Na parte
-    inferior, decisões do teste bilateral por número de raios, com a
-    quantidade de ajustes de cada amostra indicada sob as barras.
-    Predominaram as rejeições pelo limite superior de $Q$.}
+    \includegraphics[width=\textwidth]{figures/13-results-intersection-quality.pdf}
+    \caption{Medianas das precisões formais horizontais a priori e a posteriori
+    e verticais a priori na amostra ampliada, em centímetros (a).
+    EMQs das discrepâncias internas em relação à solução de oito raios
+    nos vértices comuns, em metros (b). Os painéis (c) e (d) mostram
+    as decisões do teste bilateral nas amostras comum e ampliada. O
+    denominador de cada barra é o número de ajustes válidos indicado
+    abaixo do número de raios.}
     \label{fig:prec}
 \end{figure*}
 
@@ -161,20 +175,15 @@ cotejo.
 
 \begin{figure*}[tbp]
     \centering
-    \includegraphics[viewport=0 256 207 511,clip,width=.26\linewidth]{figures/08g-nuvens-planta.pdf}\hspace{.025\linewidth}%
-    \includegraphics[viewport=210 4 417 259,clip,width=.26\linewidth]{figures/08g-nuvens-planta.pdf}\hspace{.025\linewidth}%
-    \includegraphics[viewport=631 4 838 259,clip,width=.26\linewidth]{figures/08g-nuvens-planta.pdf}\hspace{.025\linewidth}%
-    \includegraphics[viewport=867 78 934 445,clip,height=.295\linewidth]{figures/08g-nuvens-planta.pdf}\\[4pt]
-    \includegraphics[viewport=0 254 206 499,clip,width=.26\linewidth]{figures/09c-diferencas.pdf}\hspace{.025\linewidth}%
-    \includegraphics[viewport=206 8 412 253,clip,width=.26\linewidth]{figures/09c-diferencas.pdf}\hspace{.025\linewidth}%
-    \includegraphics[viewport=841 45 920 476,clip,height=.295\linewidth]{figures/09c-diferencas.pdf}
-    \caption{Na linha superior, distribuição em planta de subamostras gráficas
-    de \num{50000} pontos densos por configuração, coloridos pela cota local
-    em escala comum entre os percentis 5 e 95. Na linha inferior, diferenças
-    de cota dos MDTs de C01 e C06 em relação a C08, nos pixels válidos em
-    ambos os modelos. Vermelho indica cota mais alta que a de C08 e azul,
-    mais baixa. A escala de cor satura em $\pm\num{4.90}$~m. Os eixos
-    representam as coordenadas locais em metros.}
+    \includegraphics[width=\textwidth]{figures/13-results-point-clouds-and-terrain-differences.pdf}
+    \caption{Distribuição em planta de subamostras gráficas de \num{50000}
+    pontos densos por configuração em C01, C06 e C08 (a--c).
+    As cotas usam escala comum entre os percentis 5 e 95. Os painéis
+    (d) e (e) mostram C01 e C06 menos C08 nos pixels válidos de ambos
+    os MDTs de cada par. Vermelho indica cota mais alta que a de C08 e azul,
+    mais baixa. A escala satura em $\pm\num{4.90}$~m. Os contornos dos
+    telhados provêm da interseção fotogramétrica. Os eixos mostram
+    coordenadas cartesianas locais em metros.}
     \label{fig:superficies}
 \end{figure*}
 
@@ -238,6 +247,31 @@ tiveram suporte em duas. Na região das edificações, as lacunas de C01
 diminuíram em extensão nas nuvens de C06 e C08, sobretudo no setor norte
 (Figura~\ref{fig:superficies}).
 
+% Antecipar os painéis de duas colunas para mantê-los junto à descrição das superfícies.
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/13-results-terrain-models.pdf}
+    \caption{MDTs de C01 a C08 na grade de \num{\mdtResolutionMetres}~m.
+    Os painéis usam o mesmo enquadramento e a mesma escala no sistema
+    cartesiano local, em metros. A barra de cores cobre o intervalo
+    das cotas válidas dos oito modelos nesse enquadramento, sem saturação.
+    O tracejado delimita a triagem. As áreas brancas indicam ausência de cobertura.}
+    \label{fig:res-mdts}
+\end{figure*}
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/13-results-orthophotos.pdf}
+    \caption{Ortofotos convencionais de C01 a C08, produzidas com
+    os respectivos MDTs e exibidas no mesmo enquadramento e na mesma escala
+    da Figura~\ref{fig:res-mdts}, em coordenadas cartesianas locais.
+    Os mosaicos têm espaçamento original de \num{\orthoResolutionMetres}~m.
+    Para exibição, a grade foi amostrada por vizinho mais próximo em um
+    passo de cerca de \num{0.21}~m.
+    O tracejado delimita a triagem e o cinza indica ausência de cobertura.}
+    \label{fig:res-ortofotos}
+\end{figure*}
+
 O filtro SOR adotou \sfmFilteringKNeighbors{} vizinhos e um limiar de
 \sfmFilteringMultiplier{} desvios padrão acima da média das distâncias
 médias à vizinhança (Seção~\ref{sec:terrain}). A remoção máxima foi de
@@ -247,9 +281,8 @@ superfícies elevadas, incluindo as coberturas das edificações. Após a triage
 das cotas baixas e a classificação por
 ELM e SMRF, C02 apresentou a menor fração da área de triagem com células
 contendo pontos de terreno, \num{\groundClassificationMinGroundAreaPercent}\%.
-Considerando como denominador a área das células com pelo menos um ponto
-observado, a fração em C02 foi de \num{42.45}\%, acima do limiar operacional
-de 40\% para esse denominador.
+A fração em C02 foi de \num{42.45}\% da área das células com pontos
+observados, acima do limiar operacional de 40\% para esse denominador.
 
 Nos ensaios de C01, C02 e C08, a agregação das cotas em células de
 \num{\mdtAggregationMetres}~m produziu superfícies menos rugosas que a
@@ -261,18 +294,25 @@ final. A interpolação cobriu pelo menos
 em trechos sem observações diretas do solo. Em C01, que cobriu toda a região,
 o percentil 95 da maior aresta dos triângulos de suporte atingiu
 \num[round-mode=places,round-precision=2]{\mdtConfigurationOneEdgePNinetyFiveMetres}~m.
-Os mapas de diferenças em relação ao MDT de C08 mostram que as variações de
-cota não são uniformes na região (Figura~\ref{fig:superficies}). A cobertura
-quase integral dos MDTs não implica, portanto, suporte homogêneo da interpolação.
+Na maior parte da região de triagem, os oito MDTs têm cobertura contínua
+(Figura~\ref{fig:res-mdts}). As configurações compartilham fotografias do
+bloco. Em relação a C08, a referência operacional da comparação, as
+diferenças de cota variam pela região (Figura~\ref{fig:superficies}).
+A cobertura quase integral dos MDTs não implica, portanto, suporte
+homogêneo da interpolação.
 
 Na validação cruzada em $Z$, C06 apresentou o menor EMQ e C02, o maior
 (Tabela~\ref{tab:superficies}). Esses EMQs referem-se à predição das cotas
-classificadas como terreno nos blocos retidos para avaliação. Sob os telhados,
-a cota atribuída ao terreno depende da classificação e da interpolação dos
-pontos do entorno.
+classificadas como terreno nos blocos retidos para avaliação. Uma verificação
+independente da exatidão altimétrica exigiria cotas de referência obtidas
+separadamente. Sob os telhados, a cota atribuída ao terreno depende da
+classificação e da interpolação dos pontos do entorno.
 
 As ortofotos convencionais amostraram esses MDTs em uma grade planimétrica
-de \num{\orthoResolutionMetres}~m. Nas configurações com três ou mais
+de \num{\orthoResolutionMetres}~m. Os mosaicos cobrem a região de triagem
+no mesmo enquadramento das superfícies que os originaram
+(Figuras~\ref{fig:res-mdts} e~\ref{fig:res-ortofotos}).
+Nas configurações com três ou mais
 fotografias, apenas parte das vistas usadas na reconstrução forneceu
 radiometria à região de triagem. Em C05 e C06, por exemplo, contribuíram
 três das quatro fotografias em cada mosaico. Ambas as configurações
@@ -287,17 +327,14 @@ aparente das bordas dos telhados nas ortofotos.
 
 \begin{figure*}[tbp]
     \centering
-    \includegraphics[width=.79\linewidth]{figures/12a-distribuicoes.pdf}\\[4pt]
-    \includegraphics[viewport=0 0 178 188,clip,height=.19\textheight]{figures/12a-e03-contornos.pdf}%
-    \hspace{.045\linewidth}%
-    \includegraphics[viewport=194 0 348 188,clip,height=.19\textheight]{figures/12a-e03-contornos.pdf}
-    \caption{Acima, distribuição de $D=\|\symbf I_{XY}-\symbf O\|$ em
+    \includegraphics[width=\textwidth]{figures/13-results-planimetric-discrepancies.pdf}
+    \caption{Em (a), distribuição de $D=\|\symbf I_{XY}-\symbf O\|$ em
     metros nos \planimetricEightRaysCommonConfigurationsVertices{} vértices
-    de cada configuração (A). Os losangos marcam os EMQs. Abaixo, recortes da
-    E03 na mesma escala em C05 e C06, com a referência de todos os raios
-    disponíveis por vértice (B). O traço turquesa indica a interseção, o ocre
-    indica a borda digitalizada e os segmentos ligam a posição digitalizada
-    à referência.}
+    por configuração em A, com losangos para os EMQs. Os recortes da
+    E03 em C05 (b) e C06 (c) usam a mesma escala e a referência de todos
+    os raios disponíveis por vértice (B). O traço turquesa indica a
+    interseção e o ocre, a borda digitalizada. Os vetores partem da
+    posição digitalizada em direção à referência.}
     \label{fig:bordas}
 \end{figure*}
 
@@ -347,8 +384,9 @@ da variação dos dois EMQs se inverteu. As discrepâncias também diferiram ent
 de fotografias. Na troca de I\_264 por I\_358 entre C05 e C06,
 o EMQ da digitalização aumentou e 25 dos 39 vértices se afastaram da referência,
 embora C06 tivesse menor EMQ na validação cruzada do MDT.
-A Figura~\ref{fig:bordas} mostra a distribuição das distâncias individuais
-e o deslocamento do contorno da E03 nesses dois mosaicos.
+As distâncias individuais em A estão no painel (a) da
+Figura~\ref{fig:bordas}. Os recortes da E03 em C05 e C06 mostram
+o contraste entre as bordas nesses mosaicos usando a referência B.
 
 Nos \planimetricEightRaysCommonConfigurationsPairs{} pares
 configuração--vértice de A, os EMQs foram de
@@ -401,17 +439,13 @@ O EMQ das diferenças internas, agregado após a translação, foi de
 
 \begin{figure*}[tbp]
     \centering
-    \begin{minipage}[c]{.38\linewidth}\centering
-    \includegraphics[width=\linewidth]{figures/12a-sobreposicao.pdf}
-    \end{minipage}\hfill
-    \begin{minipage}[c]{.60\linewidth}\centering
-    \includegraphics[width=\linewidth]{figures/12c-decomposicao.pdf}
-    \end{minipage}
-    \caption{Posição e forma dos contornos em B. À esquerda, cada ponto
-    corresponde a uma edificação em uma configuração. Acima da diagonal, a
-    sobreposição com a interseção aumentou após a translação. À direita,
-    parcelas da soma das discrepâncias quadráticas atribuídas à translação de
-    cada contorno e às diferenças internas entre seus vértices, com
+    \includegraphics[width=\textwidth]{figures/13-results-contour-translation-and-iou.pdf}
+    \caption{Sobreposição e decomposição das discrepâncias na estratégia B.
+    Em (a), cada símbolo identifica a edificação e cada ponto corresponde a um
+    contorno em uma configuração. Acima da diagonal de igualdade, a IoU com a
+    interseção aumentou após a remoção da translação média do contorno. Em (b),
+    as barras mostram as parcelas da soma quadrática associadas a essas
+    translações e à dispersão interna dos vértices, com
     \planimetricAvailableRaysCommonConfigurationsVertices{} pares por
     configuração e \planimetricAvailableRaysCommonConfigurationsPairs{} no conjunto.}
     \label{fig:iou}
@@ -444,23 +478,28 @@ apresentou a maior diferença de área em módulo, com redução de
 
 \begin{figure*}[tp]
     \centering
-    \includegraphics[width=.68\linewidth]{figures/12b-observacoes-originais.pdf}
-    \caption{Discrepância de reprojeção na fotografia contribuinte e
-    resíduo da previsão na ortofoto (A). Os círculos representam propostas
-    confirmadas e os triângulos, medidas manuais modeláveis. O eixo
-    horizontal é linear até 1~px e logarítmico acima desse valor.}
+    \includegraphics[width=130mm]{figures/13-results-reprojection-and-relief-residual.pdf}
+    \caption{Magnitude da discrepância de reprojeção na fotografia contribuinte
+    (px) e do resíduo da previsão na ortofoto (m), na estratégia A.
+    Os círculos representam as
+    \synthesisEightRaysCommonConfirmedProposalsModeledPairs{} propostas
+    confirmadas e os triângulos, as
+    \synthesisEightRaysCommonManualDigitizationsModeledPairs{} medidas manuais
+    modeláveis. A faixa sombreada marca o trecho linear do eixo horizontal,
+    até 1~px. Acima desse valor, a escala é logarítmica.}
     \label{fig:assistencia}
 \end{figure*}
 
 \begin{figure*}[tp]
     \centering
-    \includegraphics[width=.73\linewidth]{figures/12b-e04.pdf}
-    \caption{Diagnóstico da superfície na E04. De cima para baixo, as séries
-    mostram as medianas das separações verticais $h_I$, $h_T$ e $h_O$, a
-    diferença entre as cotas medianas do MDT no interior e no entorno do
-    telhado e os EMQs horizontais observado, previsto e residual. As faixas
-    ocres assinalam alertas de superfície elevada. A e B usam os mesmos
-    vértices e raios na E04.}
+    \includegraphics[width=140mm]{figures/13-results-e04-terrain-diagnostic.pdf}
+    \caption{Diagnóstico da superfície sob a E04, em metros. Em (a), medianas
+    das separações verticais entre o vértice e o MDT na posição de referência
+    ($h_I$), prevista ($h_T$) e digitalizada ($h_O$). Em (b), diferença entre as
+    cotas medianas do MDT no interior do contorno e no entorno. Em (c), EMQs
+    horizontais observado, previsto e residual na estratégia B. A e B usam os
+    mesmos vértices e raios na E04. As faixas ocres assinalam os alertas de
+    superfície elevada em C01, C03, C05 e C06.}
     \label{fig:e04}
 \end{figure*}
 
@@ -559,13 +598,13 @@ Pearson de \num{0.997} (Figura~\ref{fig:assistencia}). Entre as
 % Antecipar a figura de duas colunas para mantê-la junto à verificação.
 \begin{figure*}[tp]
     \centering
-    \includegraphics[width=.95\linewidth]{figures/12c-verificacao.pdf}
-    \caption{Discrepâncias de verificação em centímetros. À esquerda,
-    componentes assinadas em $X$, $Y$ e $Z$ da interseção ajustada nos três
-    pontos de terreno. Ao centro, discrepância assinada em $Z$ dos MDTs
-    em P33. À direita, magnitude planimétrica da discrepância em P33 nas
-    ortofotos. As oito configurações dos dois últimos painéis compartilham
-    a mesma posição de referência.}
+    \includegraphics[width=\textwidth]{figures/13-results-external-position-check.pdf}
+    \caption{Discrepâncias da verificação externa, em centímetros.
+    Em (a), componentes assinadas $X$, $Y$ e $Z$ da interseção ajustada
+    menos a referência em P33, P35 e P36. Em (b), cota de referência menos
+    a do MDT em P33. Em (c), magnitude planimétrica da discrepância da
+    ortofoto em P33. Os painéis (b) e (c) repetem a avaliação na mesma
+    localização física para oito configurações.}
     \label{fig:verificacao}
 \end{figure*}
 
