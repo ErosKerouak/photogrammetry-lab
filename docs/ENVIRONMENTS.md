@@ -17,7 +17,7 @@ python -m pip install -e . --no-deps
 python -c 'import photogrammetry_lab as p; print(p.__file__)'
 ```
 
-Crie apenas os ambientes necessários para as etapas que pretende executar. A inspeção de CSV e GeoPackage usa leitores comuns, e a compilação da prova requer Make e Tectonic. Para os notebooks e testes, use o ambiente principal. A exportação de 11C, 12A e 12B usa `ogr2ogr` disponível em `PATH` e verificável com `ogr2ogr --version`. A instalação auditada fornece o binário em `libgdal-core` 3.13.3.
+Crie apenas os ambientes necessários para as etapas que pretende executar. A inspeção de CSV e GeoPackage usa leitores comuns. A compilação editorial usa Tectonic diretamente ou pelo alvo `make article`. Para os notebooks e testes, use o ambiente principal. A exportação de 11C, 12A e 12B usa `ogr2ogr` disponível em `PATH` e verificável com `ogr2ogr --version`. A instalação auditada fornece o binário em `libgdal-core` 3.13.3.
 
 O histórico de Conda registra a criação de `pdal-test` com `python=3.12 pdal python-pdal numpy` em `conda-forge`. O YAML declara `libpdal`, o componente Conda instalado que traz a pilha para o CLI, e `python-pdal`, a interface Python. O binário `pdal` veio de `libpdal-core`. A receita principal é uma especificação de ambiente e admite versões transitivas dentro das restrições declaradas. Use os inventários 08A e os manifestos de cada etapa para associar versões ao processamento. Na máquina auditada, o ambiente principal usava Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, Pandas 3.1.2, Matplotlib 3.11.2, OpenCV 5.0.0, Rasterio 1.5.2, Shapely 2.2.0 e Tectonic 0.17.0.
 

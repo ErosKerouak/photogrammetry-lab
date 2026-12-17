@@ -4,10 +4,10 @@ Comece na raiz de `photogrammetry-lab/`. Escolha o nível de acordo com os produ
 
 ## Nível 1 — Consultar os resultados
 
-- Consulte as tabelas rastreadas de 03–07F em `data/results/`. O [guia de resultados](data/results/README.md) localiza as interseções, a síntese 12C, os relatórios e as tabelas de sensibilidade.
+- Consulte as tabelas versionadas de 03–07F em `data/results/` e os registros dos ajustamentos em [`data/processed/07_intersecao_fotogrametrica/`](data/processed/07_intersecao_fotogrametrica/). Os arquivos 07D incluem o [inventário](data/processed/07_intersecao_fotogrametrica/07d_execution_inventory.csv) e as [soluções por vértice](data/processed/07_intersecao_fotogrametrica/07d_vertex_solutions.csv), com os estados dos casos previstos. Para os ajustes válidos, consulte os [resíduos](data/processed/07_intersecao_fotogrametrica/07d_observation_residuals.csv), as [covariâncias a priori e a posteriori](data/processed/07_intersecao_fotogrametrica/07d_coordinate_covariance.csv) e os [testes globais](data/processed/07_intersecao_fotogrametrica/07d_stochastic_tests.csv) pela chave `building_id`, `vertex_id` e `configuration_id`. A etapa 07E reúne as [métricas por configuração](data/processed/07_intersecao_fotogrametrica/07e_configuration_precision_metrics.csv).
 - Com o acervo restaurado, consulte a configuração `C01` a `C08` no catálogo. Use `validate` para verificar a consistência da seleção, os atalhos e os manifestos. Em uma distribuição destinada apenas à leitura, abra diretamente os CSVs e GeoPackages físicos fornecidos.
 - No QGIS, abra `digitalizacao_ortofotos.gpkg`, `comparacao_metodos.gpkg` ou `deslocamento_relevo.gpkg` pelos nomes indicados no [catálogo](data/results/README.md). Use o referencial cartesiano local em metros e mantenha as camadas na mesma base local.
-- Localize a publicação vigente da síntese e seu `relatorio.md` pelo [guia de diagnósticos](diagnostics/README.md#síntese-e-publicação-12c). As figuras publicadas para a redação ficam em `paper/figures/`.
+- A síntese 12C e os produtos 08–12C pertencem ao acervo local. O [guia de resultados](data/results/README.md) localiza os arquivos e o [guia de diagnósticos](diagnostics/README.md#síntese-e-publicação-12c) identifica o relatório e os registros da execução. A matriz de atendimento 12C registra a situação do manuscrito à época da execução, anterior à redação final.
 
 ```bash
 python -m photogrammetry_lab.catalogo_produtos inspect --experiment C01
@@ -16,17 +16,17 @@ python -m photogrammetry_lab.catalogo_produtos validate
 
 ## Nível 2 — Compilar o artigo
 
-Ative `photogrammetry` ou disponibilize `make` e `tectonic` em `PATH`. A primeira execução do Tectonic pode precisar do bundle TeX. Use o `paper/variables_all.tex` correspondente à revisão do manuscrito. Se ele estiver ausente, o Makefile pode gerá-lo com o conjunto completo de fragmentos. A prova atual usa o consolidado e tem zero figuras ativas. O [guia LaTeX](paper/README.md) indica os arquivos da prova e o procedimento para levantar as dependências após a redação.
+O manuscrito oficial parte de `paper/article.tex`. Ele carrega `00-abstract.tex` e `00-abstract-en.tex` para a abertura bilíngue, as fontes `01-introduction.tex` a `08-data_availability.tex` e o consolidado versionado `variables_all.tex`. Restaure os PDFs das 19 figuras incluídas em `paper/figures/`. A compilação usa Tectonic e seu bundle TeX. Consulte o [inventário de fontes e dependências](paper/README.md).
 
 ```bash
-make article
+tectonic -X compile paper/article.tex
 ```
 
-O alvo gera `paper/article.pdf`. Leia os avisos do compilador e confirme referências, citações, macros e figuras. Para registrar os insumos efetivamente lidos, use os comandos de verificação do [guia LaTeX](paper/README.md#compilação). Com os insumos editoriais restaurados e a publicação em estado estável, essa compilação prescinde de notebooks, produtos geométricos e ambientes auxiliares.
+A saída é `paper/article.pdf`. Com as fontes, as figuras e o bundle disponíveis, esse passo é exclusivamente editorial. Os notebooks, os dados de entrada e os ambientes científicos são necessários à reprodução dos produtos, conforme as etapas abaixo. Use o [guia LaTeX](paper/README.md#compilação) para registrar as dependências e conferir a saída.
 
 ## Nível 3 — Reproduzir o processamento científico
 
-1. **Ambientes e dados.** Instale o pacote editável no ambiente principal e crie os auxiliares que correspondem às etapas desejadas. Restaure entradas autorizadas em `data/raw/`, registros humanos, manifestos de origem e produtos com seus caminhos físicos. Para a 12C, use a cópia exata do [enunciado em `docs/`](docs/trabalho_pratico_aquisicao_2026.md). Siga a [configuração dos ambientes](docs/ENVIRONMENTS.md) e o [guia de dados](data/README.md).
+1. **Ambientes e dados.** A reprodução integral requer as fotografias e os parâmetros fornecidos, os registros manuais e as versões dos programas usadas em cada etapa. Instale o pacote editável no ambiente principal e prepare os auxiliares de PyCOLMAP, OpenMVS e PDAL conforme o ponto de partida. Restaure entradas autorizadas em `data/raw/`, registros humanos, manifestos de origem e produtos com seus caminhos físicos. Para a 12C, use a cópia exata do [enunciado em `docs/`](docs/trabalho_pratico_aquisicao_2026.md). Siga a [configuração dos ambientes](docs/ENVIRONMENTS.md) e o [guia de dados](data/README.md).
 2. **Escolha do ponto de partida.** Para reproduzir análises a partir das observações consolidadas, preserve 06/07F e 10B/11B e restaure as dependências do ponto de partida. Para reconstruir desde os dados originais, confira 00–05, restaure ou adquira as observações 06 e siga as dependências de 07 a 12C. A aquisição desde o início requer as sessões manuais e as aprovações listadas no [fluxo](docs/WORKFLOW.md).
 3. **Verificação e reutilização.** Compare as versões dos manifestos com as dependências da etapa. Prefira os modos de consulta ou planejamento oferecidos pelos notebooks. Onde houver `RERUN`, mantenha `False` para reusar uma execução verificável. Após restaurar os produtos, execute `refresh` para reconstruir a vista derivada do catálogo e `validate` para conferi-la. `refresh` escreve atalhos e arquivos de inventário.
 4. **Execução.** Abra o JupyterLab ou use o VS Code com o kernel `photogrammetry`. Execute o [fluxo por dependência](docs/WORKFLOW.md), revendo a célula de configuração antes de disparar cada modo de produção. Os cadernos 06, 08 e 09 sem letra são índices. Os modos interativos e os portões de aprovação requerem o pesquisador.
@@ -54,11 +54,11 @@ Para gerar Dados, habilite `GERAR_DADOS` e selecione o mapa e os recortes com `G
 
 Para Resultados, restaure os rastros da calibração 01, a triagem 05, as tabelas 07C–E e 12A–C e os rasters e máscaras vigentes de 09C e 10, com seus manifestos e catálogo. A figura de nuvens também requer o manifesto e as tabelas do lote 08G que originou a figura do artigo e as três subamostras `preview.npy` verificadas por seus `stage.json`. A execução depende desses produtos locais. As demais figuras são geradas quando suas próprias entradas estão disponíveis.
 
-O comando a seguir executa o notebook em um kernel limpo a partir da raiz do repositório.
+Depois de definir os grupos e identificadores, o comando a seguir executa o notebook em um kernel limpo a partir da raiz do repositório.
 
 ```bash
 conda activate photogrammetry
 jupyter nbconvert --to notebook --execute --output-dir="$(mktemp -d)" code/13-figuras_artigo.ipynb
 ```
 
-Os pares `13-data-photogrammetric-block`, `13-data-selected-roofs` e `13-results-*` são exportados em PDF e PNG. Com `PUBLICAR = True`, as figuras também são copiadas para `paper/figures/`. A distribuição dos recortes e mosaicos segue as condições de uso dos dados. [Manifestos e recibos](data/results/README.md#figuras-do-artigo), [condições de uso](data/README.md#origem-e-redistribuição).
+Os pares `13-data-photogrammetric-block`, `13-data-selected-roofs` e `13-results-*` são exportados em PDF e PNG. Com `PUBLICAR = True`, as figuras também são copiadas para `paper/figures/`. O artigo usa esses arquivos e também figuras conceituais e produtos gráficos anteriores. Para reproduzir a compilação, restaure o conjunto indicado pelas inclusões das fontes e pelos recibos correspondentes. A distribuição dos recortes e mosaicos segue as condições de uso dos dados. [Manifestos e recibos](data/results/README.md#figuras-do-artigo) · [Condições de uso](data/README.md#origem-e-redistribuição).

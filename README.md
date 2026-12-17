@@ -55,7 +55,7 @@ O Git contém código, notebooks, configurações e parte dos dados e resultados
 
 ## Artigo e licenças
 
-O processamento científico encerrou-se na etapa 12C. A etapa 13 abrange a redação, a seleção editorial e a entrega. O título acima identifica o projeto enquanto o manuscrito ainda usa os metadados da prova de diagramação.
+O processamento científico encerrou-se na etapa 12C. A etapa 13 preparou figuras para o manuscrito *Interseção Fotogramétrica e Ortofotos Convencionais na Restituição de Bordas de Telhados*. A entrada oficial é `paper/article.tex`. O [guia do artigo](paper/README.md) identifica as fontes, a abertura bilíngue e os insumos locais das 19 figuras.
 
 O projeto declara MIT para o código Python e registra CC BY 4.0 como licença prevista para materiais autorais do artigo. A publicação de dados fornecidos, imagens e produtos que os incorporam depende da confirmação do escopo de redistribuição. Consulte as [licenças e a origem dos materiais](data/README.md#origem-e-redistribuição).
 

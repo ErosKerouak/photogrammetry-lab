@@ -29,11 +29,13 @@ O módulo da correção conjunta atingiu
     \label{fig:res-distorcoes}
 \end{figure*}
 
-O ciclo de correção e inversão recuperou as posições da malha com diferença
-máxima de \decimalPT{\maxDistortionInverseCycleErrorPx}~px. Essa diferença
+Nas cinco posições de teste, o resíduo máximo do ciclo de correção e inversão
+foi de \mbox{\decimalPT{\maxDistortionInverseCycleErrorPx}~px}. Esse valor
 caracteriza a consistência numérica das duas operações sob a calibração
 fornecida. A verificação independente dos parâmetros exigiria evidência
-além desse ciclo. Nas \expandedObservationTotal{} observações dos pontos de terreno
+além desse ciclo.
+
+Nas \expandedObservationTotal{} observações dos pontos de terreno
 (Tabela~\ref{tab:data-verificadores}), a projeção com a rotação direta da
 Eq.~\eqref{eq:col} apresentou EMQ bidimensional de
 \num{\expandedRmseDirectPx}~px, com \num{\expandedRmseColPx}~px em coluna e
@@ -433,7 +435,7 @@ para \num[round-mode=places,round-precision=3]{\planimetricAvailableRaysComplete
 O EMQ das diferenças internas, agregado após a translação, foi de
 \num[round-mode=places,round-precision=3]{\synthesisAvailableRaysContourShapePooledRmseMetres}~m.
 
-\begin{figure*}[tbp]
+\begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/13-results-contour-translation-and-iou.pdf}
     \caption{Sobreposição e decomposição das discrepâncias na estratégia B.
@@ -461,53 +463,6 @@ apresentou a maior diferença de área em módulo, com redução de
 
 \subsection{Concordância com o deslocamento de relevo previsto}
 \label{sec:res-relevo}
-
-\begin{figure*}[tbp]
-    \centering
-    \includegraphics[width=.85\linewidth]{figures/12b-emqs.pdf}
-    \caption{EMQs horizontais dos vetores observado, previsto pelo MDT
-    bilinear e residual da Eq.~\eqref{eq:relief}, em metros. As três barras
-    de cada configuração usam os mesmos pares modeláveis da estratégia A.
-    Os denominadores, indicados no eixo horizontal, variam entre configurações.}
-    \label{fig:rel}
-\end{figure*}
-
-\begin{figure*}[tp]
-    \centering
-    \includegraphics[width=130mm]{figures/13-results-reprojection-and-relief-residual.pdf}
-    \caption{Magnitude da discrepância de reprojeção na fotografia contribuinte
-    (px) e do resíduo da previsão na ortofoto (m), na estratégia A.
-    Os círculos representam as
-    \synthesisEightRaysCommonConfirmedProposalsModeledPairs{} propostas
-    confirmadas e os triângulos, as
-    \synthesisEightRaysCommonManualDigitizationsModeledPairs{} medidas manuais
-    modeláveis. A faixa sombreada marca o trecho linear do eixo horizontal,
-    até 1~px. Acima desse valor, a escala é logarítmica.}
-    \label{fig:assistencia}
-\end{figure*}
-
-\begin{figure*}[tp]
-    \centering
-    \includegraphics[width=140mm]{figures/13-results-e04-terrain-diagnostic.pdf}
-    \caption{Diagnóstico da superfície sob a E04, em metros. Em (a), medianas
-    das separações verticais entre o vértice e o MDT na posição de referência
-    ($h_I$), prevista ($h_T$) e digitalizada ($h_O$). Em (b), diferença entre as
-    cotas medianas do MDT no interior do contorno e no entorno. Em (c), EMQs
-    horizontais observado, previsto e residual na estratégia B. A e B usam os
-    mesmos vértices e raios na E04. As faixas ocres assinalam os alertas de
-    superfície elevada em C01, C03, C05 e C06.}
-    \label{fig:e04}
-\end{figure*}
-
-\begin{figure*}[tp]
-    \centering
-    \includegraphics[width=.92\linewidth]{figures/12b-e01-costuras.pdf}
-    \caption{Contornos da E01 nas ortofotos de C03, C05 e C06, na estratégia B.
-    O traço azul-claro indica a interseção, o ocre indica a borda digitalizada
-    e a linha magenta marca a costura. Os segmentos tracejados em verde indicam
-    as arestas com previsão nos dois extremos.}
-    \label{fig:costuras}
-\end{figure*}
 
 O predomínio das translações na comparação dos contornos motiva o exame do
 deslocamento de relevo nas ortofotos convencionais. A previsão desse
@@ -570,6 +525,16 @@ em relação ao MSE observado expressa a mudança na escala quadrática
 nesse conjunto. O termo cruzado da Eq.~\eqref{eq:cross} foi de
 \num{\reliefEightRaysCommonConfigurationsBilinearQuadraticCrossSquareMetres}~m$^2$.
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=.85\linewidth]{figures/12b-emqs.pdf}
+    \caption{EMQs horizontais dos vetores observado, previsto pelo MDT
+    bilinear e residual da Eq.~\eqref{eq:relief}, em metros. As três barras
+    de cada configuração usam os mesmos pares modeláveis da estratégia A.
+    Os denominadores, indicados no eixo horizontal, variam entre configurações.}
+    \label{fig:rel}
+\end{figure*}
+
 Nos mesmos pares modeláveis, a previsão baseada no plano horizontal local
 (Eq.~\eqref{eq:horizontal}) apresentou EMQ residual de
 \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsPairedHorizontalResidualRmseMetres}~m.
@@ -591,17 +556,18 @@ Pearson de \num{0.997} (Figura~\ref{fig:assistencia}). Entre as
 \synthesisEightRaysCommonManualDigitizationsPairs{} posições manuais,
 \synthesisEightRaysCommonManualDigitizationsModeledPairs{} admitiram previsão.
 
-% Antecipar a figura de duas colunas para mantê-la junto à verificação.
-\begin{figure*}[tp]
+\begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figures/13-results-external-position-check.pdf}
-    \caption{Discrepâncias da verificação externa, em centímetros.
-    Em (a), componentes assinadas $X$, $Y$ e $Z$ da interseção ajustada
-    menos a referência em P33, P35 e P36. Em (b), cota de referência menos
-    a do MDT em P33. Em (c), magnitude planimétrica da discrepância da
-    ortofoto em P33. Os painéis (b) e (c) repetem a avaliação na mesma
-    localização física para oito configurações.}
-    \label{fig:verificacao}
+    \includegraphics[width=130mm]{figures/13-results-reprojection-and-relief-residual.pdf}
+    \caption{Magnitude da discrepância de reprojeção na fotografia contribuinte
+    (px) e do resíduo da previsão na ortofoto (m), na estratégia A.
+    Os círculos representam as
+    \synthesisEightRaysCommonConfirmedProposalsModeledPairs{} propostas
+    confirmadas e os triângulos, as
+    \synthesisEightRaysCommonManualDigitizationsModeledPairs{} medidas manuais
+    modeláveis. A faixa sombreada marca o trecho linear do eixo horizontal,
+    até 1~px. Acima desse valor, a escala é logarítmica.}
+    \label{fig:assistencia}
 \end{figure*}
 
 A E02 concentrou
@@ -623,6 +589,19 @@ interior do contorno excedeu em cerca de 4~m a do entorno
 (Figura~\ref{fig:e04}). A cota do terreno sob o telhado permaneceu sem
 verificação externa.
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=140mm]{figures/13-results-e04-terrain-diagnostic.pdf}
+    \caption{Diagnóstico da superfície sob a E04, em metros. Em (a), medianas
+    das separações verticais entre o vértice e o MDT na posição de referência
+    ($h_I$), prevista ($h_T$) e digitalizada ($h_O$). Em (b), diferença entre as
+    cotas medianas do MDT no interior do contorno e no entorno. Em (c), EMQs
+    horizontais observado, previsto e residual na estratégia B. A e B usam os
+    mesmos vértices e raios na E04. As faixas ocres assinalam os alertas de
+    superfície elevada em C01, C03, C05 e C06.}
+    \label{fig:e04}
+\end{figure*}
+
 As mudanças de fotografia ao longo das bordas também estiveram associadas
 a casos de disponibilidade parcial das previsões. Em B, \reliefAvailableRaysCrossedSeamEdges{} arestas
 cruzaram costuras, com 28 transições de origem radiométrica. Apenas
@@ -632,8 +611,30 @@ três em C03, dois em C05 e três em C06 (Figura~\ref{fig:costuras}).
 Nesses casos, o deslocamento diferencial da Eq.~\eqref{eq:edge} pode ser
 comparado apenas nos segmentos cujos dois extremos têm previsão.
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=.92\linewidth]{figures/12b-e01-costuras.pdf}
+    \caption{Contornos da E01 nas ortofotos de C03, C05 e C06, na estratégia B.
+    O traço azul-claro indica a interseção, o ocre indica a borda digitalizada
+    e a linha magenta marca a costura. Os segmentos tracejados em verde indicam
+    as arestas com previsão nos dois extremos.}
+    \label{fig:costuras}
+\end{figure*}
+
 \subsection{Controle da digitalização e verificação em terreno}
 \label{sec:res-verificacao}
+
+\begin{figure*}[tp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/13-results-external-position-check.pdf}
+    \caption{Discrepâncias da verificação externa, em centímetros.
+    Em (a), componentes assinadas $X$, $Y$ e $Z$ da interseção ajustada
+    menos a referência em P33, P35 e P36. Em (b), cota de referência menos
+    a do MDT em P33. Em (c), magnitude planimétrica da discrepância da
+    ortofoto em P33. Os painéis (b) e (c) repetem a avaliação na mesma
+    localização física para oito configurações.}
+    \label{fig:verificacao}
+\end{figure*}
 
 Nas \digitizationControlValidPairs{} comparações entre a medida manual
 de controle e a posição definitiva, a distância mediana foi de

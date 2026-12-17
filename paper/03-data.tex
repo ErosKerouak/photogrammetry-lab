@@ -106,19 +106,6 @@ E01 e E03 têm contornos quadrangulares. E02 e E05 apresentam mais
 mudanças de direção, e E04 tem uma cobertura alongada com vegetação
 junto a uma das bordas (Figura~\ref{fig:data-telhados}).
 
-\begin{figure*}[tbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/13-data-selected-roofs.pdf}
-    \caption{Edificações selecionadas na fotografia aérea original I\_357,
-    em projeção perspectiva. (a) Localização das cinco edificações na
-    imagem. (b--f) Ampliações de E01 a E05, na mesma ordem. As linhas
-    delineiam os contornos selecionados, e os marcadores indicam os
-    vértices ativos. As ampliações individuais têm a mesma escala em pixels
-    da fotografia, dentro do arredondamento dos recortes. As barras indicam
-    distâncias nessa unidade.}
-    \label{fig:data-telhados}
-\end{figure*}
-
 Para os \experimentActiveVertexCount{} vértices ativos, previu-se um
 par de coordenadas $(c,r)$ por vértice e fotografia. Das
 \experimentPlannedObservationCount{} posições previstas,
@@ -158,25 +145,7 @@ reúnem vistas em que foram medidos.
     \end{tabular*}
 \end{table}
 
-\subsection{Configurações experimentais e pontos de verificação}
-\label{sec:data-delineamento}
-
-O delineamento da interseção reuniu os subconjuntos de duas a oito
-fotografias do bloco, num total de \experimentConfigurationCount{}
-combinações. Entre elas, as configurações C01--C08, de duas a seis
-fotografias, também foram usadas na reconstrução das superfícies e
-na produção das ortofotos (Tabela~\ref{tab:cfg}).
-
-A série iniciada em C01 passa por C03, C05, C07 e C08 e se estende a
-C09 e C10, usadas exclusivamente na interseção. A série iniciada em
-C02 passa por C04 e C06. A cada passo, acrescenta-se uma fotografia
-às do conjunto anterior. Os pares C01/C02, C03/C04 e C05/C06 permitem
-comparar composições com o mesmo número de imagens. C01, por
-exemplo, tem maior área comum e menor abertura representativa
-que C02. Assim, mesmo com a quantidade de vistas fixa, os contrastes podem
-envolver mudanças tanto de recobrimento quanto de geometria.
-
-\begin{table*}[tbp]
+\begin{table*}[!tbp]
     \caption{Composição, geometria e disponibilidade das configurações
     selecionadas. C01--C08 são compartilhadas pelos dois procedimentos.
     A área comum refere-se às pegadas no plano
@@ -265,6 +234,37 @@ envolver mudanças tanto de recobrimento quanto de geometria.
     \end{tabularx}
 \end{table*}
 
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/13-data-selected-roofs.pdf}
+    \caption{Edificações selecionadas na fotografia aérea original I\_357,
+    em projeção perspectiva. (a) Localização das cinco edificações na
+    imagem. (b--f) Ampliações de E01 a E05, na mesma ordem. As linhas
+    delineiam os contornos selecionados, e os marcadores indicam os
+    vértices ativos. As ampliações individuais têm a mesma escala em pixels
+    da fotografia, dentro do arredondamento dos recortes. As barras indicam
+    distâncias nessa unidade.}
+    \label{fig:data-telhados}
+\end{figure*}
+
+\subsection{Configurações experimentais e pontos de verificação}
+\label{sec:data-delineamento}
+
+O delineamento da interseção reuniu os subconjuntos de duas a oito
+fotografias do bloco, num total de \experimentConfigurationCount{}
+combinações. Entre elas, as configurações C01--C08, de duas a seis
+fotografias, também foram usadas na reconstrução das superfícies e
+na produção das ortofotos (Tabela~\ref{tab:cfg}).
+
+A série iniciada em C01 passa por C03, C05, C07 e C08 e se estende a
+C09 e C10, usadas exclusivamente na interseção. A série iniciada em
+C02 passa por C04 e C06. A cada passo, acrescenta-se uma fotografia
+às do conjunto anterior. Os pares C01/C02, C03/C04 e C05/C06 permitem
+comparar composições com o mesmo número de imagens. C01, por
+exemplo, tem maior área comum e menor abertura representativa
+que C02. Assim, mesmo com a quantidade de vistas fixa, os contrastes podem
+envolver mudanças tanto de recobrimento quanto de geometria.
+
 As coordenadas fornecidas de P33, P35 e P36 foram reservadas à
 avaliação posicional, sem impor restrições nos ajustamentos deste
 trabalho (Seção~\ref{sec:quality}). Os \checkPointCount{} pontos de
@@ -276,7 +276,7 @@ disponível é insuficiente para estabelecer a incerteza das
 coordenadas fornecidas e sua independência em relação à determinação
 original das orientações exteriores.
 
-\begin{table}[tbp]
+\begin{table}[!htb]
     \caption{Coordenadas fornecidas dos pontos de verificação no sistema
     cartesiano local e número de fotografias com medidas registradas.}
     \label{tab:data-verificadores}

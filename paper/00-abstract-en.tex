@@ -3,10 +3,11 @@ the viewing geometry and the rectification surface. This study compared roof
 outline extraction by photogrammetric intersection and digitization from
 conventional orthophotos across different image configurations within a single
 aerial photogrammetric block. With camera orientation parameters held fixed,
-we adjusted intersections using two to eight rays for \experimentBuildingCount{}
-urban buildings and generated \sfmExperimentsCompleted{} orthophoto mosaics.
-Each mosaic used a configuration of two to six photographs and a digital
-terrain model (DTM) derived from those images. Although median formal uncertainties
+we estimated roof vertex coordinates for \experimentBuildingCount{} urban
+buildings from two to eight rays by least-squares adjustment of image
+observations. We generated \sfmExperimentsCompleted{} orthophoto mosaics
+for configurations of two to six photographs, each with a digital terrain
+model (DTM) derived from its input images. Although median formal uncertainties
 decreased in groups with more rays, the global statistical test rejected
 \num[output-decimal-marker={.},round-mode=places,round-precision=1]{\analysisExtendedRejectedPercent}\%
 of valid adjustments. Across \planimetricEightRaysCommonConfigurationsPairs{}
@@ -24,7 +25,7 @@ of the sum of squared discrepancies. Differences within outlines and in
 their dimensions persisted after alignment. For the
 \reliefEightRaysCommonConfigurationsModeledPairs{} pairs that could be
 modeled using the eight-ray reference, predicting relief displacement by
-intersecting the rays with the bilinear DTM yielded a residual RMSE of
+intersecting the rays with the bilinearly interpolated DTM surface yielded a residual RMSE of
 \num[output-decimal-marker={.},round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m.
 This agreement depends on the observations and rectification surface
 shared with assisted digitization. External verification was limited to
