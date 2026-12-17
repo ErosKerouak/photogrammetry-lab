@@ -13,12 +13,12 @@ de câmera na determinação dos raios e na projeção dos pontos do espaço-obj
 nas fotografias originais.
 
 As coordenadas do espaço-objeto pertencem a um sistema cartesiano local, em
-metros. O bloco de \photoCount{} fotografias aéreas foi adquirido com uma
-câmera Phase One de sensor CCD. As imagens têm $W=\grouped{\sensorWidthPx}$
-colunas, $H=\grouped{\sensorHeightPx}$ linhas e passo de pixel
-$p=\num{\sensorPixelSizeMm}$~mm. A coluna $c$ cresce para a direita e a linha
+metros. Sejam $W$ e $H$ os números de colunas e de linhas da imagem,
+respectivamente, e $p$ o passo físico do pixel em milímetros
+(Seção~\ref{sec:data-bloco}). A coluna $c$ cresce para a direita e a linha
 $r$ para baixo, a partir do centro do primeiro pixel, com índices iniciados em
-zero. A posição observada, em milímetros em relação ao centro da matriz, é dada por
+zero. A Eq.~\eqref{eq:pixel} dá a posição observada, em milímetros a partir
+do centro da matriz.
 \begin{equation}
     \begin{aligned}
         x_d &= p[c-(W-1)/2],\\
@@ -42,10 +42,9 @@ calibração empregada, as componentes resultantes são
     \end{aligned}
     \label{eq:brown}
 \end{equation}
-Embora o enunciado indique mm$^{-2}$ para $P_1$ e $P_2$, a consistência
-dimensional da Eq.~\eqref{eq:brown} requer mm$^{-1}$, pois esses coeficientes
-multiplicam termos em mm$^2$. Preservaram-se os valores numéricos fornecidos,
-sem reinterpretar as incertezas da calibração.
+Na Eq.~\eqref{eq:brown}, os coeficientes $P_1$ e $P_2$ têm unidade de
+mm$^{-1}$, pois multiplicam termos em mm$^2$. Os valores adotados constam
+da Tabela~\ref{tab:data-calibracao}.
 
 Avaliou-se a distorção $\symbf\Delta$ na posição observada $\symbf
 x_d=(x_d,y_d)^\top$. A posição ideal é, portanto, $\symbf x=\symbf
@@ -57,8 +56,9 @@ $\symbf x_d^{(k+1)}=\symbf x+\symbf\Delta(\symbf x_d^{(k)})$ até a convergênci
 Na fotografia $i$, a orientação exterior transforma para o referencial da câmera
 o vetor que liga o centro de perspectiva $\symbf C_i$ ao ponto $\symbf P$.
 Denotam-se por $(X_{0i},Y_{0i},Z_{0i})$ as coordenadas do centro e por $(X,Y,Z)$
-as do ponto. Para a distância principal calibrada $f=\num{\cameraFocalLengthMm}$~mm,
-a condição de colinearidade entre esses pontos e a imagem ideal
+as do ponto. A distância principal calibrada $f$, em milímetros, é medida do
+centro de perspectiva ao plano da imagem ideal (Tabela~\ref{tab:data-calibracao}).
+A condição de colinearidade entre esses pontos e a imagem ideal
 \citep{Andrade2003,Forstner2016} fornece, com a sequência de rotações
 prescrita no enunciado,
 \begin{equation}
@@ -93,20 +93,21 @@ Uma medida isolada deixa indeterminada a distância $t$ ao centro de perspectiva
 \subsection{Interseção fotogramétrica}
 \label{sec:intersection}
 
-A seleção das \experimentBuildingCount{} edificações partiu da região comum às
-\photoCount{} fotografias aéreas do bloco. Para delimitar essa região,
-projetaram-se os limites das imagens em planos de diferentes cotas e aplicou-se
-uma margem interna à área de recobrimento. A inspeção das fotografias permitiu
-distinguir uma borda visível de outra que, embora situada dentro da imagem,
-estivesse encoberta. Em uma fotografia de referência, o operador identificou os
-vértices na ordem em que percorrem cada contorno. A projeção sobre um plano de
-cota aproximada auxiliou a busca das posições homólogas nas demais vistas.
+A área de busca das edificações foi delimitada a partir do recobrimento
+geométrico. Projetaram-se os limites das imagens em planos de diferentes cotas,
+intersectaram-se as regiões comuns e aplicou-se uma margem interna ao domínio
+resultante (Figura~\ref{fig:dominio}). A inspeção das fotografias distinguiu as
+bordas visíveis das encobertas dentro das pegadas. Na fotografia de referência,
+o operador identificou os vértices na ordem em que percorrem cada contorno
+(Seção~\ref{sec:data-amostra} e Figura~\ref{fig:data-telhados}). A projeção sobre
+um plano de cota aproximada auxiliou a busca das posições homólogas nas demais
+vistas.
 
 As posições propostas passaram por revisão visual. Somente as medidas
-confirmadas ou corrigidas pelo operador compuseram as interseções de dois a oito
-raios. Cada combinação exigiu a identificação do vértice em todas as fotografias
-que a integravam. Assim, a ausência de uma medida impediu o cálculo nas
-combinações que a exigiam, mas permitiu conservar o vértice nas demais.
+confirmadas ou corrigidas pelo operador compuseram as interseções. Cada
+combinação exigiu a identificação do vértice em todas as fotografias que a
+integravam. Assim, a ausência de uma medida restringiu o cálculo às combinações
+com medidas confirmadas para o vértice (Tabela~\ref{tab:data-observacoes}).
 Mantiveram-se fixos os parâmetros de orientação interior e exterior. Em
 particular, atribuíram-se variâncias nulas aos parâmetros de orientação
 exterior, conforme o enunciado.
@@ -201,14 +202,10 @@ convergentes que satisfizeram os critérios geométricos.
 \subsection{Reconstrução fotogramétrica tridimensional}
 \label{sec:reconstruction}
 
-Para gerar as ortofotos, selecionaram-se
-\experimentProposedSfmConfigurationCount{} configurações de duas a seis
-fotografias com recobrimento sobre as edificações e diferentes aberturas entre
-os raios. Em parte dessas configurações, a inclusão sucessiva de uma fotografia
-preservou as vistas da configuração anterior. Em outras, variou-se a composição
-mantendo a quantidade de imagens. Reconstruiu-se uma nuvem de pontos para cada
-configuração, de modo que a representação do terreno dependesse das fotografias
-disponíveis naquele recobrimento.
+Para cada configuração compartilhada pelos dois procedimentos
+(Tabela~\ref{tab:cfg}), reconstruiu-se uma nuvem de pontos a partir das
+fotografias que a integravam. A nuvem deu origem ao MDT usado na geração da
+ortofoto da configuração.
 
 Na reconstrução incremental por \textit{Structure from Motion} (SfM), as
 correspondências entre imagens permitem estimar a estrutura da cena e a
@@ -811,10 +808,10 @@ $\mathrm{MSE}=\|\bar{\symbf\delta}\|^2+s_N^2$. A média vetorial conserva o
 sentido dos desvios, enquanto a média das magnitudes impede a compensação entre
 sentidos opostos.
 
-Reservaram-se as coordenadas externas dos pontos de verificação exclusivamente à
-avaliação dos produtos \citep{DallAsta2015}. Essas coordenadas não foram
-utilizadas como restrições na estimação realizada neste trabalho. Para a
-interseção, compararam-se as soluções inicial e ajustada sobre os mesmos pontos.
+As coordenadas fornecidas dos pontos de verificação
+(Tabela~\ref{tab:data-verificadores}) foram reservadas à avaliação dos produtos
+\citep{DallAsta2015}. Para a interseção, compararam-se as soluções inicial e
+ajustada sobre os mesmos pontos.
 No MDT, interpolou-se a cota na posição planimétrica fornecida. Na ortofoto,
 essa posição orientou a inspeção da imagem, e o operador identificou e mediu
 visualmente a feição correspondente. Com o sobrescrito $\mathrm{ref}$ para a
@@ -830,8 +827,8 @@ referência externa, as discrepâncias seguiram as convenções
 Excluíram-se das estatísticas as posições sem cobertura ou sem medida válida.
 Contabilizaram-se separadamente os pontos físicos e as comparações, pois
 observar o mesmo ponto em diferentes produtos mantém a mesma referência
-espacial. A incerteza das coordenadas fornecidas e sua independência em relação
-à determinação das orientações exteriores não estão integralmente documentadas.
+espacial. A documentação sobre a incerteza das coordenadas e sua independência
+em relação à determinação original das orientações exteriores é incompleta.
 A verificação externa restringe-se, assim, às componentes avaliadas nos pontos
 de terreno. A amostra não permite estabelecer a exatidão dos vértices dos
 telhados nem generalizar os indicadores a todo o bloco.

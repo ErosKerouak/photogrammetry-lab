@@ -30,8 +30,9 @@ ARTICLE_STAGES = {
     "12a": "12_comparacao/planimetric",
     "12b": "12_comparacao/relief",
     "12c": "12_comparacao/synthesis",
+    "13": "13_figuras_artigo",
 }
-TECHNICAL_PUBLICATIONS = {"08b", "08c", "08d", "08e"}
+TECHNICAL_PUBLICATIONS = {"08b", "08c", "08d", "08e", "13"}
 APPROVED = {"approved", "approved_with_limitations"}
 
 
@@ -177,8 +178,8 @@ class ArticlePublisher:
         with locked_update(self.paths, self.journal):
             pass
 
-    def publish(self, candidate, *, approval_check, retire=()):
-        """Revalidate the stage's eligibility and promote a complete article bundle."""
+    def publish(self, candidate, *, approval_check, retire=(), figures_only=False):
+        """Promote a verified bundle, optionally limiting the transaction to figures."""
         paths = self.paths
         with locked_update(paths, self.journal) as update:
             approval = approval_check()
@@ -191,9 +192,16 @@ class ArticlePublisher:
             omitted = previous["files"].keys() - candidate.files.keys() if previous else set()
             if not omitted <= set(retire):
                 raise ValueError("A publicação candidata omite arquivos da publicação vigente.")
+            if figures_only and any(
+                Path(name).parent != Path("figures") for name in candidate.files.keys() | omitted
+            ):
+                raise ValueError("O modo de publicação de figuras aceita apenas arquivos em figures/.")
             snippets = {}
             existing = {}
-            for directory in (paths.paper_figures, paths.paper_variables):
+            directories = (paths.paper_figures,)
+            if not figures_only:
+                directories += (paths.paper_variables,)
+            for directory in directories:
                 paths.path(directory)
                 if directory.is_symlink():
                     raise ValueError(f"O artigo requer um diretório físico: {directory}")
@@ -233,14 +241,15 @@ class ArticlePublisher:
                             raise ValueError(f"O nome de macro publicado mudou: {name}")
                         snippets[staged.name] = proposed
                     changes[target] = staged
-                if paths.paper_variables_all.is_symlink():
-                    raise ValueError("O artigo requer um consolidado de macros físico.")
-                if snippets:
-                    aggregate = work / "variables_all.tex"
-                    aggregate.write_text(consolidated_tex(snippets), encoding="utf-8")
-                    changes[paths.paper_variables_all] = aggregate
-                elif any(Path(name).parent == Path("variables") for name in omitted):
-                    changes[paths.paper_variables_all] = None
+                if not figures_only:
+                    if paths.paper_variables_all.is_symlink():
+                        raise ValueError("O artigo requer um consolidado de macros físico.")
+                    if snippets:
+                        aggregate = work / "variables_all.tex"
+                        aggregate.write_text(consolidated_tex(snippets), encoding="utf-8")
+                        changes[paths.paper_variables_all] = aggregate
+                    elif any(Path(name).parent == Path("variables") for name in omitted):
+                        changes[paths.paper_variables_all] = None
                 receipt = work / "published.json"
                 receipt.write_text(json_text(self._record(candidate) | {"approval": approval}), encoding="utf-8")
                 changes[self._area(candidate.stage, candidate.slot) / "published.json"] = receipt

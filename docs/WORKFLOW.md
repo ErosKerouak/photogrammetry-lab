@@ -15,6 +15,8 @@ flowchart LR
     cmp --> relevo["12B · Relevo"]
     mdt --> relevo
     relevo --> sint["12C · Síntese"]
+    geo --> figuras["13 · Figuras de Dados"]
+    obs --> figuras
 ```
 
 As verificações com pontos reservados de 07B, 09C e 10B alimentam a síntese em paralelo. Os ensaios da 07A, os pilotos de 08 e 09, a revisão auxiliar de sementes e os diagnósticos de sensibilidade têm seus próprios produtos. Sua função na recuperação depende das aprovações e dos manifestos. Por exemplo, a produção 08G adotou o piloto C01 da 08F. As versões de 06 e 07C–E podem ser revistas após 07F, com rodadas anteriores preservadas.
@@ -90,6 +92,14 @@ As verificações com pontos reservados de 07B, 09C e 10B alimentam a síntese e
 | [12A · Comparar os métodos](../code/12a-comparacao_planimetrica.ipynb) | 07B–E, 10B e 11C | `comparacao_planimetrica`, `metricas_comparacao` | Parear vértices e arestas, calcular discrepâncias e comparar forma. Inventários, estatísticas, IoU, decomposição e GeoPackage | Verificar a publicação | 12B, 12C |
 | [12B · Modelar o deslocamento](../code/12b-analise_deslocamento_relevo.ipynb) | 12A, 06/07, 09C, 10 e 11C | `deslocamento_relevo`, `metricas_relevo`, `intersecao_raio_mdt` | Prever a posição no MDT condicionada à origem do mosaico e avaliar o residual. Previsões, disponibilidade, análise vetorial e GeoPackage | Verificar a publicação | 12C |
 | [12C · Integrar e verificar as evidências](../code/12c-sintese_resultados.ipynb) | 07–12B, produtos e aprovações vigentes | `sintese_resultados`, `auditoria_sintese`, `diagnosticos_sintese` | Auditar amostras, agregar resultados, testar sensibilidades e registrar requisitos. Síntese, relatório, matriz, inventário editorial, figuras e macros | Conferir prontidão, relatório e publicação | 13 |
+
+## Figuras para o artigo
+
+| Etapa e notebook | Entradas | Módulos principais | Operação e produtos | Intervenção | Uso seguinte |
+|---|---|---|---|---|---|
+| [13 · Produzir figuras científicas para o artigo](../code/13-figuras_artigo.ipynb) | POEs 00, polígonos 05, seleção 06, verificadores fornecidos e JPEG I_357 para os recortes | `figuras_artigo`, `notebook_display`, `publicacao` | Compor o mapa do bloco e os recortes com os vértices ativos. Exportar PDF, PNG e manifesto, com publicação opcional em `paper/figures/` | Execução automática e conferência visual | Seção Dados |
+
+Para a seção Dados, a etapa 13 parte diretamente de 00, 05 e 06. Dimensões, resolução, rótulos, prévias e publicação são configuráveis no notebook.
 
 ## Retomada dos modos de produção
 

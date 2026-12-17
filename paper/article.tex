@@ -1,6 +1,7 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
 \input{information}
 \usepackage[brazil]{article-style}
+\usepackage{placeins}
 \renewcommand{\MainAbstract}{00-abstract}
 \input{variables_all}
 \sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4,group-digits=integer}
@@ -29,11 +30,13 @@
 \ArticleOpening
 \input{01-introduction}
 \input{02-methods}
-\input{03-results}
-\input{04-discussion}
-\input{05-conclusions}
-\input{06-acknowledgements}
-\input{07-data_availability}
+\input{03-data}
+\input{04-results}
+\FloatBarrier
+\input{05-discussion}
+\input{06-conclusions}
+\input{07-acknowledgements}
+\input{08-data_availability}
 \bibliographystyle{apalike-doi}
 \bibliography{references}
 \end{document}

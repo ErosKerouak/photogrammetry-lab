@@ -1,127 +1,49 @@
 \section{Resultados}
 \label{sec:results}
 
-\subsection{Geometria do bloco e disponibilidade das observações}
+\subsection{Correções de imagem e verificação da projeção}
 \label{sec:res-bloco}
 
-A geometria do bloco fotogramétrico condiciona tanto a determinação das
-coordenadas dos vértices por interseção quanto a reconstrução das superfícies
-utilizadas na ortorretificação. Nas \photoCount{} fotografias do bloco,
-a correção das coordenadas de imagem foi dominada pela parcela radial da
-distorção da lente. Na malha de \distortionGridCols{} por
-\distortionGridRows{} posições do sensor, os máximos dos módulos das parcelas
-radial e descentrada foram \num[round-mode=places,round-precision=1]{\sampledRadialDistortionMaxPx}
+A parcela radial da distorção da lente dominou a correção das coordenadas de
+imagem nas fotografias do bloco (Seção~\ref{sec:data}). Na malha de
+\distortionGridCols{} por \distortionGridRows{} posições do sensor, os máximos
+dos módulos das parcelas radial e descentrada foram
+\num[round-mode=places,round-precision=1]{\sampledRadialDistortionMaxPx}
 e \num[round-mode=places,round-precision=1]{\sampledDecenteringDistortionMaxPx}~px.
 O módulo da correção conjunta atingiu
 \num[round-mode=places,round-precision=1]{\sampledTotalDistortionMaxPx}~px
-(Eq.~\eqref{eq:brown}). Esses máximos foram calculados com os parâmetros de calibração
-fornecidos e excedem o desvio padrão nominal de
-\num{\assumedImageSigmaPx}~px adotado para as medidas de imagem. O ciclo de
-correção e inversão recuperou as posições da malha com diferença máxima de
-\decimalPT{\maxDistortionInverseCycleErrorPx}~px, o que indica a consistência
-numérica dessas operações, mas não verifica a calibração da câmera. Nas
-\expandedObservationTotal{} observações de pontos de terreno, a projeção com
-a rotação direta da Eq.~\eqref{eq:col} apresentou EMQ bidimensional de
+(Eq.~\eqref{eq:brown}). Esses máximos foram calculados com os parâmetros de
+calibração fornecidos e excedem o desvio padrão nominal de
+\num{\assumedImageSigmaPx}~px adotado para as medidas de imagem.
+
+O ciclo de correção e inversão recuperou as posições da malha com diferença
+máxima de \decimalPT{\maxDistortionInverseCycleErrorPx}~px. Essa diferença
+caracteriza a consistência numérica das duas operações sob a calibração
+fornecida. Nas \expandedObservationTotal{} observações dos pontos de terreno
+(Tabela~\ref{tab:data-verificadores}), a projeção com a rotação direta da
+Eq.~\eqref{eq:col} apresentou EMQ bidimensional de
 \num{\expandedRmseDirectPx}~px, com \num{\expandedRmseColPx}~px em coluna e
 \num{\expandedRmseRowPx}~px em linha.
-
-No plano local $Z=\overlapReferencePlaneM$~m, a área comum às oito
-fotografias foi de \grouped{\overlapCommonAreaSqm}~m$^2$. A interseção das
-áreas cobertas nos \overlapTriagePlaneCount{} planos de triagem e a aplicação
-da margem interna de \overlapMarginM{}~m delimitaram
-\grouped{\overlapTriageAreaSqm}~m$^2$ para a seleção das edificações
-(Figura~\ref{fig:dominio}). Essa delimitação representa o recobrimento
-geométrico sobre planos horizontais e não incorpora possíveis oclusões.
-A inspeção das fotografias confirmou a presença dos cinco telhados nas oito
-vistas. Dos \experimentActiveVertexCount{} vértices, porém, apenas
-\experimentCommonSampleVertexCount{} tiveram medidas confirmadas em todas elas.
-O operador confirmou \experimentConfirmedObservationCount{} das
-\experimentPlannedObservationCount{} posições previstas. As
-\experimentPendingObservationCount{} medidas ausentes pertencem a E02 e E05.
-
-\begin{figure*}[tbp]
-    \centering
-    \includegraphics[trim=0 0 0 21bp,clip,height=.32\textheight]
-    {figures/05-image-footprints.pdf}\hspace{.04\linewidth}%
-    \includegraphics[trim=0 0 0 18bp,clip,height=.32\textheight]
-    {figures/06-building-candidates.pdf}
-    \caption{Recobrimento e seleção das edificações no sistema local (m).
-    À esquerda, os polígonos delimitam as fotografias no plano
-    $Z=\overlapReferencePlaneM$~m, a área sombreada é comum às oito vistas e
-    as cruzes situam os pontos de verificação. À direita, os marcadores
-    localizam as cinco edificações dentro do limite de triagem.}
-    \label{fig:dominio}
-\end{figure*}
-
-Para examinar a influência da geometria e da redundância sobre as interseções,
-consideraram-se as \experimentConfigurationCount{} combinações de duas a oito
-fotografias. Dentre elas, as configurações C01--C08,
-de duas a seis fotografias, também deram origem às ortofotos
-(Tabela~\ref{tab:cfg}). Em uma sequência, C01, C03, C05, C07 e C08
-incorporam uma vista a cada passo. A outra reúne C02, C04 e C06.
-C09 e C10 estendem a primeira sequência a sete e oito raios apenas para a
-interseção.
-
-\begin{table*}[tbp]
-    \caption{Configurações usadas nos dois procedimentos. Para cada conjunto
-    de $n$ fotografias, a área comum refere-se ao plano $Z=\overlapReferencePlaneM$~m.
-    $R_{\min}$ é o menor recobrimento entre pares, expresso em porcentagem
-    da menor área do par. $B_{\max}$ é a maior base horizontal.
-    A abertura é a mediana, nos \experimentCommonSampleVertexCount{} vértices
-    comuns, do maior ângulo agudo entre raios por vértice. A última coluna
-    conta os vértices medidos em todas as vistas de cada configuração.}
-    \label{tab:cfg}
-    \centering\small
-    \sisetup{round-mode=places,round-precision=0}
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrr@{}}
-    \toprule
-    Config. & $n$ & Fotografias & Área (m$^2$) & $R_{\min}$ (\%) &
-    $B_{\max}$ (m) & Abertura ($^\circ$) & Vértices \\
-    \midrule
-C01 & \experimentConfigurationOnePhotographCount{} & \experimentConfigurationOneImages{} &
-    \grouped{\experimentConfigurationOneCommonAreaSquareMeters} & \num[round-precision=1]{73.3} & \num[round-precision=1]{110.0} &
-    \num[round-precision=1]{\experimentConfigurationOneRepresentativeAcuteAngleDeg} & \experimentConfigurationOneAvailableVertexCount{} \\
-C02 & \experimentConfigurationTwoPhotographCount{} & \experimentConfigurationTwoImages{} &
-    \grouped{\experimentConfigurationTwoCommonAreaSquareMeters} & \num[round-precision=1]{49.8} & \num[round-precision=1]{315.5} &
-    \num[round-precision=1]{\experimentConfigurationTwoRepresentativeAcuteAngleDeg} & \experimentConfigurationTwoAvailableVertexCount{} \\
-C03 & \experimentConfigurationThreePhotographCount{} & \experimentConfigurationThreeImages{} &
-    \grouped{\experimentConfigurationThreeCommonAreaSquareMeters} & \num[round-precision=1]{66.5} & \num[round-precision=1]{203.1} &
-    \num[round-precision=1]{\experimentConfigurationThreeRepresentativeAcuteAngleDeg} & \experimentConfigurationThreeAvailableVertexCount{} \\
-C04 & \experimentConfigurationFourPhotographCount{} & \experimentConfigurationFourImages{} &
-    \grouped{\experimentConfigurationFourCommonAreaSquareMeters} & \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
-    \num[round-precision=1]{\experimentConfigurationFourRepresentativeAcuteAngleDeg} & \experimentConfigurationFourAvailableVertexCount{} \\
-C05 & \experimentConfigurationFivePhotographCount{} & \experimentConfigurationFiveImages{} &
-    \grouped{\experimentConfigurationFiveCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
-    \num[round-precision=1]{\experimentConfigurationFiveRepresentativeAcuteAngleDeg} & \experimentConfigurationFiveAvailableVertexCount{} \\
-C06 & \experimentConfigurationSixPhotographCount{} & \experimentConfigurationSixImages{} &
-    \grouped{\experimentConfigurationSixCommonAreaSquareMeters} & \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
-    \num[round-precision=1]{\experimentConfigurationSixRepresentativeAcuteAngleDeg} & \experimentConfigurationSixAvailableVertexCount{} \\
-C07 & \experimentConfigurationSevenPhotographCount{} & \experimentConfigurationSevenImages{} &
-    \grouped{\experimentConfigurationSevenCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
-    \num[round-precision=1]{\experimentConfigurationSevenRepresentativeAcuteAngleDeg} & \experimentConfigurationSevenAvailableVertexCount{} \\
-C08 & \experimentConfigurationEightPhotographCount{} & \experimentConfigurationEightImages{} &
-    \grouped{\experimentConfigurationEightCommonAreaSquareMeters} & \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
-    \num[round-precision=1]{\experimentConfigurationEightRepresentativeAcuteAngleDeg} & \experimentConfigurationEightAvailableVertexCount{} \\
-    \bottomrule
-    \end{tabular*}
-\end{table*}
-
-O contraste entre os dois pares iniciais ilustra que maior recobrimento não
-implica necessariamente uma geometria mais favorável à interseção. C01
-apresentou área comum maior que C02, mas menor base horizontal e menor
-abertura angular. Para os mesmos vértices, avaliados antes do
-ajuste sobre um plano de cota hipotética, a mediana prevista de $\sigma_Z$
-foi de \num[round-mode=places,round-precision=3]{\experimentConfigurationOnePredictedMedianSigmaZM}~m
-em C01 e de \num[round-mode=places,round-precision=3]{\experimentConfigurationTwoPredictedMedianSigmaZM}~m
-em C02. A menor incerteza vertical prevista em C02 é compatível com a maior separação
-das direções de visada, propriedade da geometria de interseção também
-examinada por \citet{DallAsta2015}.
 
 \subsection{Precisão formal, resíduos e estabilidade das interseções}
 \label{sec:res-intersecoes}
 
+O contraste geométrico entre C01 e C02 (Tabela~\ref{tab:cfg}) se reflete
+na precisão formal prevista antes do ajuste. Sob o modelo estocástico da
+Eq.~\eqref{eq:weight}, avaliou-se $\sigma_Z$ nos mesmos
+\experimentCommonSampleVertexCount{} vértices. As posições aproximadas
+vieram da interseção dos raios da fotografia de referência com o plano
+hipotético de cota $Z=10$~m. A mediana prevista foi de
+\num[round-mode=places,round-precision=3]{\experimentConfigurationOnePredictedMedianSigmaZM}~m
+em C01 e de
+\num[round-mode=places,round-precision=3]{\experimentConfigurationTwoPredictedMedianSigmaZM}~m
+em C02. A menor incerteza vertical prevista em C02 é compatível com a maior
+separação das direções de visada, propriedade da geometria de interseção
+também examinada por \citet{DallAsta2015}.
+
 Das \grouped{\reconstructionPlannedIntersectionCount} interseções previstas
-para os \experimentActiveVertexCount{} vértices,
+para os \experimentActiveVertexCount{} vértices nas combinações apresentadas
+na Seção~\ref{sec:data-delineamento},
 \experimentMissingObservationIntersectionCount{} ficaram sem pelo menos uma
 das medidas exigidas pela combinação. As
 \grouped{\reconstructionValidIntersectionCount} restantes passaram pela
@@ -390,7 +312,7 @@ configurações. Para cada um deles, compararam-se com essa referência tanto
 a posição digitalizada quanto a interseção obtida apenas com as fotografias
 da configuração (Tabela~\ref{tab:res}).
 
-\begin{table}[tbp]
+\begin{table}[!htb]
     \caption{EMQ planimétrico (m) dos dois procedimentos em relação à
     referência fixa de oito raios. Cada linha compara os mesmos
     \planimetricEightRaysCommonConfigurationsVertices{} vértices.
@@ -702,16 +624,17 @@ exposição prévia declarada às propostas nos casos avaliados. O ensaio
 caracteriza a concordância entre as medidas desse operador nas condições
 registradas.
 
-A verificação externa usou os pontos de terreno reservados à avaliação.
-Em P33, P35 e P36, a interseção ajustada apresentou EMQs de aproximadamente
+A verificação externa por interseção abrangeu os três pontos físicos
+da Tabela~\ref{tab:data-verificadores}. A interseção ajustada apresentou
+EMQs de aproximadamente
 \num[round-mode=places,round-precision=3]{\checkPointValidationRmseHorizontalM}~m
 em planta e
 \num[round-mode=places,round-precision=3]{\checkPointValidationRmseZM}~m
 em cota (Tabela~\ref{tab:verificacao}). Os EMQs externos da solução inicial
 e da ajustada coincidiram ao milímetro, em planta, em cota e em três
-dimensões. Nos produtos regionais, apenas P33 ficou dentro do domínio dos
-MDTs e das ortofotos. As oito avaliações de cada produto regional foram
-realizadas nessa mesma localização.
+dimensões. As oito avaliações dos MDTs em cota e as oito das ortofotos em
+planta foram realizadas em P33, o único ponto no domínio dos produtos
+regionais.
 
 \begin{table}[tbp]
     \caption{EMQs na verificação externa em terreno. $N$ conta as
@@ -743,5 +666,7 @@ nas demais configurações. Nas ortofotos, a distância em planta à
 referência variou de
 \num[round-mode=places,round-precision=3]{\synthesisExternalOrthophotoMinXyMetres}
 a \num[round-mode=places,round-precision=3]{\synthesisExternalOrthophotoMaxXyMetres}~m
-(Figura~\ref{fig:verificacao}). Esses indicadores descrevem as discrepâncias
-nas feições de terreno verificadas e nas componentes observadas.
+(Figura~\ref{fig:verificacao}). A verificação externa abrangeu apenas as
+feições de terreno verificadas e as componentes observadas. Para os vértices
+elevados dos telhados, a comparação empregou a referência operacional definida
+na Seção~\ref{sec:outlines}.

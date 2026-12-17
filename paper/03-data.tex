@@ -1,0 +1,306 @@
+\section{Dados}
+\label{sec:data}
+
+\subsection{Bloco fotogramétrico e calibração}
+\label{sec:data-bloco}
+
+O conjunto de dados foi fornecido na disciplina de Aquisição de Dados
+Espaciais (CGEO7004), do Programa de Pós-Graduação em Ciências Geodésicas
+da Universidade Federal do Paraná. O bloco reúne \photoCount{}
+fotografias digitais adquiridas em plataforma aérea convencional,
+acompanhadas dos parâmetros de orientação interior e exterior e das
+coordenadas de pontos de verificação. A câmera Phase One, com sensor
+CCD, registrou imagens de \grouped{\sensorWidthPx} colunas por
+\grouped{\sensorHeightPx} linhas. As dimensões físicas nominais do
+sensor são de
+\num[round-mode=places,round-precision=2]{\sensorNominalWidthMm}
+por \num[round-mode=places,round-precision=2]{\sensorNominalHeightMm}~mm.
+A transformação das coordenadas de imagem usa as dimensões da matriz
+e o passo fornecido de \num{\sensorPixelSizeMm}~mm por pixel
+(\num{4.6}~\si{\micro\metre}), conforme a Eq.~\eqref{eq:pixel}.
+
+A Tabela~\ref{tab:data-calibracao} reúne a distância principal calibrada,
+as coordenadas do ponto principal e os coeficientes da lente usados
+nas Eqs.~\eqref{eq:brown} e~\eqref{eq:col}. O enunciado indica
+$\mathrm{mm}^{-2}$ para $P_1$ e $P_2$. Mantiveram-se os valores
+numéricos fornecidos, expressos em $\mathrm{mm}^{-1}$ na tabela pela
+dimensão exigida pelos termos quadráticos do modelo. Os parâmetros
+permaneceram fixos no processamento. As incertezas informadas, algumas
+com inconsistências de unidade, ficaram fora da propagação no ajuste.
+
+\begin{table}[htbp]
+    \caption{Parâmetros de orientação interior adotados no modelo da câmera.}
+    \label{tab:data-calibracao}
+    \centering\small
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrl@{}}
+        \toprule
+        Parâmetro & Valor adotado & Unidade \\
+        \midrule
+        $f$   & \num{\cameraFocalLengthMm} & mm \\
+        $x_0$ & \num{\cameraPrincipalXMm} & mm \\
+        $y_0$ & \num{\cameraPrincipalYMm} & mm \\
+        $K_1$ & \cameraKOne & $\mathrm{mm}^{-2}$ \\
+        $K_2$ & \cameraKTwo & $\mathrm{mm}^{-4}$ \\
+        $K_3$ & \cameraKThree & $\mathrm{mm}^{-6}$ \\
+        $P_1$ & \cameraPOne & $\mathrm{mm}^{-1}$ \\
+        $P_2$ & \cameraPTwo & $\mathrm{mm}^{-1}$ \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+As orientações exteriores fornecem os centros de perspectiva no
+sistema cartesiano local, em metros, e os ângulos de atitude em
+radianos. A documentação disponível deixa indeterminadas a localização
+geográfica e a vinculação geodésica desse sistema.
+O painel (a) da Figura~\ref{fig:dominio} mostra dois
+alinhamentos de centros aproximadamente paralelos ao eixo $X$ e
+um agrupamento lateral. As bases horizontais variam de cerca de
+\num{110} a
+\num[round-mode=places,round-precision=0]{\eopMaxHorizontalBaselineM}~m,
+e as cotas dos centros, de
+\num[round-mode=places,round-precision=2]{\eopLocalZMinM} a
+\num[round-mode=places,round-precision=2]{\eopLocalZMaxM}~m.
+
+A separação vertical entre os centros e o plano horizontal de cota
+$Z_r=\overlapReferencePlaneM$~m varia de \num{578.45} a \num{590.22}~m.
+A distância de amostragem no terreno (GSD), estimada para esse plano
+pela aproximação nadiral $\operatorname{GSD}_i \simeq (Z_{0i}-Z_r)p/f$,
+varia de \num{5.32} a \num{5.43}~cm por pixel. Considerando a cota média
+dos centros de perspectiva, obtém-se um GSD aproximado de \num{5.38}~cm
+por pixel. A altura efetiva sobre o terreno depende da cota da superfície
+em cada posição.
+O detalhe discernível depende também da imagem e da visada, e os
+produtos derivados têm espaçamentos de grade próprios.
+
+A área comum às oito pegadas em $Z=\overlapReferencePlaneM$~m é de
+\grouped{\overlapCommonAreaSqm}~m$^2$, o equivalente a
+\num{\overlapCommonFractionPct}\% da união das pegadas.
+Para selecionar as edificações, intersectaram-se as regiões comuns
+nos planos de cotas \num{0}, \num{3}, \num{10} e \num{20}~m.
+O recuo de \num{\overlapMarginM}~m a partir do limite dessa
+interseção reduziu a área de busca das edificações a
+\grouped{\overlapTriageAreaSqm}~m$^2$ (Figura~\ref{fig:dominio},
+painel~b).
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/13-data-photogrammetric-block.pdf}
+    \caption{Geometria do bloco e seleção das edificações em coordenadas
+    cartesianas locais (m). (a) Pegadas das oito fotografias e sua
+    interseção no plano $Z=\overlapReferencePlaneM$~m, com os centros de
+    perspectiva em planta e os pontos de verificação P33, P35 e P36.
+    O quadro tracejado indica a extensão de (b). (b) Região final de
+    triagem após a aplicação da margem interna. Os losangos indicam as
+    posições aproximadas das cinco edificações, projetadas da fotografia
+    I\_357 para o plano de inspeção $Z=\selectionAssumedZM$~m.}
+    \label{fig:dominio}
+\end{figure*}
+
+\subsection{Edificações e observações fotogramétricas}
+\label{sec:data-amostra}
+
+A inspeção das fotografias confirmou a visibilidade das
+\experimentBuildingCount{} edificações selecionadas, E01 a E05, nas
+oito vistas. Na I\_357, usada para identificar e ordenar os vértices,
+E01 e E03 têm contornos quadrangulares. E02 e E05 apresentam mais
+mudanças de direção, e E04 tem uma cobertura alongada com vegetação
+junto a uma das bordas (Figura~\ref{fig:data-telhados}).
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/13-data-selected-roofs.pdf}
+    \caption{Edificações selecionadas na fotografia aérea original I\_357,
+    em projeção perspectiva. (a) Localização das cinco edificações na
+    imagem. (b--f) Ampliações de E01 a E05, na mesma ordem. As linhas
+    delineiam os contornos selecionados, e os marcadores indicam os
+    vértices ativos. As ampliações individuais têm a mesma escala em pixels
+    da fotografia, dentro do arredondamento dos recortes. As barras indicam
+    distâncias nessa unidade.}
+    \label{fig:data-telhados}
+\end{figure*}
+
+Para os \experimentActiveVertexCount{} vértices ativos, previu-se um
+par de coordenadas $(c,r)$ por vértice e fotografia. Das
+\experimentPlannedObservationCount{} posições previstas,
+\experimentConfirmedObservationCount{} tinham medidas confirmadas
+após a revisão descrita na Seção~\ref{sec:intersection}. As
+\experimentPendingObservationCount{} posições sem confirmação
+concentram-se em E02 e E05 (Tabela~\ref{tab:data-observacoes}).
+Assim, \experimentCommonSampleVertexCount{} vértices têm medidas nas
+oito fotografias. Os demais só estão disponíveis nas combinações que
+reúnem vistas em que foram medidos.
+
+\begin{table}[htbp]
+    \caption{Vértices ativos e disponibilidade de medidas por edificação.
+    Cada posição corresponde a um par vértice--fotografia.}
+    \label{tab:data-observacoes}
+    \centering\small\setlength{\tabcolsep}{2.5pt}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{Vértices}
+        & \multicolumn{3}{c}{Posições nas fotografias} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-6}
+        Edif. & Ativos & \shortstack{Com oito\\medidas}
+            & Previstas & Confirmadas & Ausentes \\
+        \midrule
+        E01 & 4  & 4  & 32  & 32  & 0 \\
+        E02 & 11 & 10 & 88  & 86  & 2 \\
+        E03 & 4  & 4  & 32  & 32  & 0 \\
+        E04 & 6  & 6  & 48  & 48  & 0 \\
+        E05 & 17 & 15 & 136 & 132 & 4 \\
+        \midrule
+        Total & \experimentActiveVertexCount{} &
+            \experimentCommonSampleVertexCount{} &
+            \experimentPlannedObservationCount{} &
+            \experimentConfirmedObservationCount{} &
+            \experimentPendingObservationCount{} \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+\subsection{Configurações experimentais e pontos de verificação}
+\label{sec:data-delineamento}
+
+O delineamento da interseção reuniu os subconjuntos de duas a oito
+fotografias do bloco, num total de \experimentConfigurationCount{}
+combinações. Entre elas, as configurações C01--C08, de duas a seis
+fotografias, também foram usadas na reconstrução das superfícies e
+na produção das ortofotos (Tabela~\ref{tab:cfg}).
+
+A série iniciada em C01 passa por C03, C05, C07 e C08 e se estende a
+C09 e C10, usadas exclusivamente na interseção. A série iniciada em
+C02 passa por C04 e C06. A cada passo, acrescenta-se uma fotografia
+às do conjunto anterior. Os pares C01/C02, C03/C04 e C05/C06 permitem
+comparar composições com o mesmo número de imagens. C01, por
+exemplo, tem maior área comum e menor abertura representativa
+que C02. Assim, mesmo com a quantidade de vistas fixa, os contrastes podem
+envolver mudanças tanto de recobrimento quanto de geometria.
+
+\begin{table*}[tbp]
+    \caption{Composição, geometria e disponibilidade das configurações
+    selecionadas. C01--C08 são compartilhadas pelos dois procedimentos.
+    A área comum refere-se às pegadas no plano
+    $Z=\overlapReferencePlaneM$~m. $R_{\min}$ é o menor recobrimento
+    entre pares. Para cada par, o recobrimento é a área comum em
+    porcentagem da área da menor pegada.
+    $B_{\max}$ é a maior distância horizontal entre centros de perspectiva
+    na configuração. A abertura representativa é a mediana, nos
+    \experimentCommonSampleVertexCount{} vértices medidos nas oito
+    fotografias, da maior abertura aguda entre pares de raios de cada vértice
+    (Eq.~\eqref{eq:angle}).
+    A última coluna conta, entre os \experimentActiveVertexCount{}
+    vértices ativos, aqueles com medidas em todas as vistas da configuração.}
+    \label{tab:cfg}
+    \centering\small\setlength{\tabcolsep}{3.5pt}
+    \sisetup{round-mode=places,round-precision=0}
+    \begin{tabularx}{\linewidth}{@{}lr>{\raggedright\arraybackslash}Xrrrrr@{}}
+        \toprule
+        Config. & $n$ & Fotografias & \shortstack{Área comum\\(m$^2$)} &
+        \shortstack{$R_{\min}$\\(\%)} & \shortstack{$B_{\max}$\\(m)} &
+        \shortstack{Abertura\\($^\circ$)} & \shortstack{Vértices\\disponíveis} \\
+        \midrule
+        C01 & \experimentConfigurationOnePhotographCount{} &
+            \experimentConfigurationOneImages{} &
+            \grouped{\experimentConfigurationOneCommonAreaSquareMeters} &
+            \num[round-precision=1]{73.3} & \num[round-precision=1]{110.0} &
+            \num[round-precision=1]{\experimentConfigurationOneRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationOneAvailableVertexCount{} \\
+        C02 & \experimentConfigurationTwoPhotographCount{} &
+            \experimentConfigurationTwoImages{} &
+            \grouped{\experimentConfigurationTwoCommonAreaSquareMeters} &
+            \num[round-precision=1]{49.8} & \num[round-precision=1]{315.5} &
+            \num[round-precision=1]{\experimentConfigurationTwoRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationTwoAvailableVertexCount{} \\
+        C03 & \experimentConfigurationThreePhotographCount{} &
+            \experimentConfigurationThreeImages{} &
+            \grouped{\experimentConfigurationThreeCommonAreaSquareMeters} &
+            \num[round-precision=1]{66.5} & \num[round-precision=1]{203.1} &
+            \num[round-precision=1]{\experimentConfigurationThreeRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationThreeAvailableVertexCount{} \\
+        C04 & \experimentConfigurationFourPhotographCount{} &
+            \experimentConfigurationFourImages{} &
+            \grouped{\experimentConfigurationFourCommonAreaSquareMeters} &
+            \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
+            \num[round-precision=1]{\experimentConfigurationFourRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationFourAvailableVertexCount{} \\
+        C05 & \experimentConfigurationFivePhotographCount{} &
+            \experimentConfigurationFiveImages{} &
+            \grouped{\experimentConfigurationFiveCommonAreaSquareMeters} &
+            \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+            \num[round-precision=1]{\experimentConfigurationFiveRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationFiveAvailableVertexCount{} \\
+        C06 & \experimentConfigurationSixPhotographCount{} &
+            \experimentConfigurationSixImages{} &
+            \grouped{\experimentConfigurationSixCommonAreaSquareMeters} &
+            \num[round-precision=1]{45.1} & \num[round-precision=1]{315.5} &
+            \num[round-precision=1]{\experimentConfigurationSixRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationSixAvailableVertexCount{} \\
+        C07 & \experimentConfigurationSevenPhotographCount{} &
+            \experimentConfigurationSevenImages{} &
+            \grouped{\experimentConfigurationSevenCommonAreaSquareMeters} &
+            \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+            \num[round-precision=1]{\experimentConfigurationSevenRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationSevenAvailableVertexCount{} \\
+        C08 & \experimentConfigurationEightPhotographCount{} &
+            \experimentConfigurationEightImages{} &
+            \grouped{\experimentConfigurationEightCommonAreaSquareMeters} &
+            \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+            \num[round-precision=1]{\experimentConfigurationEightRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationEightAvailableVertexCount{} \\
+        \midrule
+        \multicolumn{8}{@{}l@{}}{\textit{Somente interseção fotogramétrica}} \\
+        C09 & \experimentConfigurationNinePhotographCount{} &
+            \experimentConfigurationNineImages{} &
+            \grouped{\experimentConfigurationNineCommonAreaSquareMeters} &
+            \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+            \num[round-precision=1]{\experimentConfigurationNineRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationNineAvailableVertexCount{} \\
+        C10 & \experimentConfigurationTenPhotographCount{} &
+            \experimentConfigurationTenImages{} &
+            \grouped{\experimentConfigurationTenCommonAreaSquareMeters} &
+            \num[round-precision=1]{15.8} & \num[round-precision=1]{467.9} &
+            \num[round-precision=1]{\experimentConfigurationTenRepresentativeAcuteAngleDeg} &
+            \experimentConfigurationTenAvailableVertexCount{} \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+As coordenadas fornecidas de P33, P35 e P36 foram reservadas à
+avaliação posicional, sem impor restrições nos ajustamentos deste
+trabalho (Seção~\ref{sec:quality}). Os \checkPointCount{} pontos de
+terreno somam \checkPointValidationObservationCount{} posições
+medidas nas fotografias, correspondentes a
+\checkPointValidationCoordinateCount{} coordenadas escalares de
+imagem (Tabela~\ref{tab:data-verificadores}). A documentação
+disponível é insuficiente para estabelecer a incerteza das
+coordenadas fornecidas e sua independência em relação à determinação
+original das orientações exteriores.
+
+\begin{table}[tbp]
+    \caption{Coordenadas fornecidas dos pontos de verificação no sistema
+    cartesiano local e número de fotografias com medidas registradas.}
+    \label{tab:data-verificadores}
+    \centering\small\setlength{\tabcolsep}{2.5pt}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+        \toprule
+        Ponto & $X$ (m) & $Y$ (m) & $Z$ (m) &
+            \shortstack{Fotografias\\medidas} \\
+        \midrule
+        P33 & \num{1373.022} & \num{873.959} & \num{2.338} &
+            \checkPointValidationThirtyThreePhotoCount{} \\
+        P35 & \num{1509.091} & \num{919.975} & \num{2.586} &
+            \checkPointValidationThirtyFivePhotoCount{} \\
+        P36 & \num{1338.604} & \num{1362.036} & \num{3.757} &
+            \checkPointValidationThirtySixPhotoCount{} \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+Os três pontos permitem verificar as coordenadas obtidas por
+interseção. Apenas P33 se encontra no domínio dos oito MDTs e das
+oito ortofotos. As verificações de cota nos MDTs e de posição
+planimétrica nas ortofotos referem-se, portanto, à mesma localização
+física (Eq.~\eqref{eq:checks}). A avaliação externa se restringe a
+essas feições de terreno. Para as bordas dos telhados, as
+comparações usam a interseção como referência operacional
+(Seção~\ref{sec:outlines}).
