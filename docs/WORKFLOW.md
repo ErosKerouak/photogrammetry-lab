@@ -15,8 +15,9 @@ flowchart LR
     cmp --> relevo["12B · Relevo"]
     mdt --> relevo
     relevo --> sint["12C · Síntese"]
-    geo --> figuras["13 · Figuras de Dados"]
+    geo --> figuras["13 · Figuras do artigo"]
     obs --> figuras
+    sint --> figuras
 ```
 
 As verificações com pontos reservados de 07B, 09C e 10B alimentam a síntese em paralelo. Os ensaios da 07A, os pilotos de 08 e 09, a revisão auxiliar de sementes e os diagnósticos de sensibilidade têm seus próprios produtos. Sua função na recuperação depende das aprovações e dos manifestos. Por exemplo, a produção 08G adotou o piloto C01 da 08F. As versões de 06 e 07C–E podem ser revistas após 07F, com rodadas anteriores preservadas.
@@ -97,9 +98,9 @@ As verificações com pontos reservados de 07B, 09C e 10B alimentam a síntese e
 
 | Etapa e notebook | Entradas | Módulos principais | Operação e produtos | Intervenção | Uso seguinte |
 |---|---|---|---|---|---|
-| [13 · Produzir figuras científicas para o artigo](../code/13-figuras_artigo.ipynb) | POEs 00, polígonos 05, seleção 06, verificadores fornecidos e JPEG I_357 para os recortes | `figuras_artigo`, `notebook_display`, `publicacao` | Compor o mapa do bloco e os recortes com os vértices ativos. Exportar PDF, PNG e manifesto, com publicação opcional em `paper/figures/` | Execução automática e conferência visual | Seção Dados |
+| [13 · Produzir figuras científicas para o artigo](../code/13-figuras_artigo.ipynb) | Dados de 00, 05 e 06, JPEG I_357 para os recortes, parâmetros de 01 e produtos persistidos de 07–12C para os Resultados | `figuras_artigo`, `figuras_resultados`, `catalogo_produtos`, `notebook_display`, `publicacao` | Compor os dois mapas e recortes de Dados, três novas figuras de Resultados e oito revisões. Exportar pares PDF e PNG com manifesto e publicação opcional em `paper/figures/` | Execução por grupo ou figura e conferência visual | Seções Dados e Resultados |
 
-Para a seção Dados, a etapa 13 parte diretamente de 00, 05 e 06. Dimensões, resolução, rótulos, prévias e publicação são configuráveis no notebook.
+Os Resultados usam os rasters vigentes das etapas 09C e 10, as subamostras originais da 08G e os diagnósticos e tabelas de 07C, 07D, 07E e 12A–12C. Cada figura verifica as próprias entradas. A etapa 13 usa os experimentos persistidos e a publicação atualiza apenas os arquivos gráficos selecionados. Consulte as opções em [Reproduzir as figuras do artigo](../REPRODUCING.md#reproduzir-as-figuras-do-artigo).
 
 ## Retomada dos modos de produção
 

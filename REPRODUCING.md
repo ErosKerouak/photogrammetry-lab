@@ -46,9 +46,13 @@ python -m unittest discover -s tests -v
 
 Uma nova sessão de medição pode gerar coordenadas subpixel diferentes, mudar correspondências ou resolver ambiguidades de outro modo. Para reproduzir numericamente a análise em sua amostra de origem, restaure as medições, as decisões e os históricos persistidos. Para consultar uma execução histórica, use a revisão compatível do código e as autoridades apontadas no manifesto.
 
-## Reproduzir as figuras da seção Dados
+## Reproduzir as figuras do artigo
 
-No ambiente `photogrammetry` existente, execute o [notebook 13](code/13-figuras_artigo.ipynb) a partir da raiz ou de `code/`. O mapa usa `eop_conferidos.csv` da etapa 00, `pegadas_wkt.csv`, `regiao_comum_zref.wkt`, `zona_triagem_com_margem.wkt` e a configuração da etapa 05, além das coordenadas fornecidas em `fotogrametria.CHECK_POINTS`. Ambos os produtos usam as candidatas, as aprovações e a configuração da etapa 06. Os recortes também usam `vertices_referencia.csv` e a cópia local de `data/raw/i_357.jpg`. Sem o JPEG, a execução informa sua ausência e gera o mapa quando ele estiver habilitado.
+No ambiente `photogrammetry` existente, execute o [notebook 13](code/13-figuras_artigo.ipynb) a partir da raiz ou de `code/`. Por padrão, `GERAR_NOVAS_RESULTADOS` e `GERAR_REVISOES_RESULTADOS` estão habilitados e `GERAR_DADOS` está desabilitado. Use `SOMENTE_RESULTADOS = ("distortion-fields",)` para selecionar um identificador curto, ou a tupla vazia para gerar todos os produtos dos grupos habilitados. Consulte `NEW_RESULTS` e `REVISED_RESULTS` para os identificadores. As figuras que necessitarem de entradas ausentes ou incompatíveis aparecerão na tabela de avisos.
+
+Para gerar Dados, habilite `GERAR_DADOS` e selecione o mapa e os recortes com `GERAR_BLOCO` e `GERAR_TELHADOS`. O mapa usa `eop_conferidos.csv` da etapa 00, `pegadas_wkt.csv`, `regiao_comum_zref.wkt`, `zona_triagem_com_margem.wkt` e a configuração da etapa 05, além das coordenadas em `fotogrametria.CHECK_POINTS`. Ambos os produtos usam a seleção consolidada da etapa 06. Os recortes usam também `vertices_referencia.csv` e a cópia local de `data/raw/i_357.jpg`.
+
+Para Resultados, restaure os rastros da calibração 01, a triagem 05, as tabelas 07C–E e 12A–C e os rasters e máscaras vigentes de 09C e 10, com seus manifestos e catálogo. A figura de nuvens também requer o manifesto e as tabelas do lote 08G que originou a figura do artigo e as três subamostras `preview.npy` verificadas por seus `stage.json`. A execução depende desses produtos locais. As demais figuras são geradas quando suas próprias entradas estão disponíveis.
 
 O comando a seguir executa o notebook em um kernel limpo a partir da raiz do repositório.
 
@@ -57,4 +61,4 @@ conda activate photogrammetry
 jupyter nbconvert --to notebook --execute --output-dir="$(mktemp -d)" code/13-figuras_artigo.ipynb
 ```
 
-Os pares `13-data-photogrammetric-block` e `13-data-selected-roofs` são exportados em PDF e PNG. O [manifesto e os recibos](data/results/README.md#figuras-da-seção-dados) identificam os arquivos e suas fontes. Com `PUBLICAR = True`, as figuras também são copiadas para `paper/figures/`. A distribuição da composição fotográfica segue as [condições de uso dos dados](data/README.md#origem-e-redistribuição).
+Os pares `13-data-photogrammetric-block`, `13-data-selected-roofs` e `13-results-*` são exportados em PDF e PNG. Com `PUBLICAR = True`, as figuras também são copiadas para `paper/figures/`. A distribuição dos recortes e mosaicos segue as condições de uso dos dados. [Manifestos e recibos](data/results/README.md#figuras-do-artigo), [condições de uso](data/README.md#origem-e-redistribuição).

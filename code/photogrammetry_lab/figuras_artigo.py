@@ -980,13 +980,13 @@ def export_article_figures(paths, figures, *, formats, dpi, style):
             "Selecione figuras, formatos PDF/PNG distintos e uma resolução válida."
         )
     stage = paths.diagnostic_stage(ARTICLE_STAGES["13"])
-    code = _source_records(
-        paths,
-        {
-            "notebook": (NOTEBOOK, "13"),
-            "modulo": (module_path("figuras_artigo"), "13"),
-        },
-    )
+    source_code = {
+        "notebook": (NOTEBOOK, "13"),
+        "modulo": (module_path("figuras_artigo"), "13"),
+    }
+    if any(item.name.startswith("13-results-") for item in figures):
+        source_code["modulo_resultados"] = (module_path("figuras_resultados"), "13")
+    code = _source_records(paths, source_code)
     manifest = {
         "schema": 1,
         "stage": "13",
@@ -1059,7 +1059,7 @@ def publish_article_figures(paths, snapshot):
             snapshot,
             files,
             manifest=manifest_path,
-            slot=name.removeprefix("13-data-"),
+            slot=name.removeprefix("13-data-").removeprefix("13-"),
         )
         published.extend(
             publisher.publish(

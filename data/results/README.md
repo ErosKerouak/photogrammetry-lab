@@ -73,6 +73,8 @@ No QGIS, adicione os GeoPackages como camadas vetoriais e as ortofotos ou MDTs c
 
 A estratégia A tem 312 pares válidos, com 39 vértices disponíveis em cada uma das oito configurações. B tem 336 e C, 333. O subconjunto de A elegível à modelagem tem 304 pares. A amostra modelada estrita, com previsão elegível nas três estratégias nas configurações comuns, contém 272 pares em A. O estudo também conserva a amostra primária de 12 medidas de controle da 11B. Consulte as [limitações](../../docs/LIMITATIONS.md) antes de relacionar os indicadores de conjuntos diferentes.
 
-## Figuras da seção Dados
+## Figuras do artigo
 
 A [etapa 13](../../code/13-figuras_artigo.ipynb) grava o manifesto e os arquivos PDF e PNG em `diagnostics/13_figuras_artigo/runs/<id>/`. O identificador deriva do hash do manifesto, que registra entradas por figura, parâmetros, verificações e hashes de saída. As figuras ficam em `figures/` dentro da execução. Para recuperar a origem das figuras publicadas em `paper/figures/`, consulte `ArticlePublisher().current("13", slot="photogrammetric-block")` ou use o grupo `selected-roofs`. Cada recibo indica o manifesto de origem da publicação local.
+
+Para os pares `13-results-*.pdf` e `13-results-*.png`, o recibo usa o nome-base sem `13-`. Por exemplo, `ArticlePublisher().current("13", slot="results-distortion-fields")`. O manifesto identifica também o rótulo LaTeX e os arquivos gráficos anteriores das revisões. Os outros recibos ficam disponíveis quando uma execução publica apenas as figuras selecionadas. Consulte o [procedimento de reprodução da etapa 13](../../REPRODUCING.md#reproduzir-as-figuras-do-artigo).
