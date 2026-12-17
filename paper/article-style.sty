@@ -76,9 +76,9 @@
  \ifdefempty{\Corresponding}{}{\smallskip{\footnotesize\Corresponding\par}}
  \ifdefempty{\AuthorORCIDs}{}{\smallskip{\footnotesize ORCID\enspace\AuthorORCIDs\par}}
  \medskip{\color{articleaccent}\hrule height .7pt}\medskip
- \ifdefempty{\SecondAbstract}{\ed@summary{\ed@lang}{\ed@label}{\MainAbstract}{\Keywords}}{%
- \begin{minipage}[t]{\dimexpr(\textwidth-\columnsep)/2\relax}\ed@summary{\ed@lang}{\ed@label}{\MainAbstract}{\Keywords}\end{minipage}\hfill
- \begin{minipage}[t]{\dimexpr(\textwidth-\columnsep)/2\relax}\ed@summary{\ed@second}{\ed@alt}{\SecondAbstract}{\SecondKeywords}\end{minipage}}%
+ \ed@summary{\ed@lang}{\ed@label}{\MainAbstract}{\Keywords}%
+ \ifdefempty{\SecondAbstract}{}{%
+ \par\medskip\ed@summary{\ed@second}{\ed@alt}{\SecondAbstract}{\SecondKeywords}}%
  \ifdefempty{\PlainAbstract}{}{\par\medskip{\small\textbf{\iflanguage{english}{Plain language abstract}{Resumo em linguagem acessível}}\enspace\input{\PlainAbstract}\par}}
  \par\medskip\hrule height .25pt\vspace{1em}
  \end{@twocolumnfalse}}]\thispagestyle{opening}}

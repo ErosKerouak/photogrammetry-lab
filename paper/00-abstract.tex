@@ -1,26 +1,34 @@
-A posição aparente de uma borda de telhado em uma ortofoto convencional depende
-da perspectiva da fotografia e da superfície de retificação. Este estudo
-comparou a extração de bordas de \experimentBuildingCount{} edificações urbanas
-por interseção fotogramétrica e por digitalização em ortofotos. Com orientações
-fixas, ajustaram-se interseções de dois a oito raios e produziram-se
-\sfmExperimentsCompleted{} mosaicos de duas a seis fotografias, cada qual com
-seu modelo digital do terreno (MDT). As medianas das incertezas formais
-diminuíram nos grupos com mais raios. O teste global rejeitou
+Em ortofotos convencionais, a posição aparente das bordas de telhados depende
+da visada e da superfície de retificação. Neste estudo, comparou-se a extração
+dessas bordas por interseção fotogramétrica e por digitalização de ortofotos
+convencionais, considerando diferentes configurações de um mesmo bloco aéreo.
+Com orientações fixas,
+ajustaram-se interseções de dois a oito raios em \experimentBuildingCount{}
+edificações urbanas e geraram-se \sfmExperimentsCompleted{} mosaicos de duas a
+seis fotografias, cada qual com um modelo digital do terreno (MDT) derivado
+das imagens. Embora as medianas das incertezas formais tenham diminuído nos
+grupos com mais raios, o teste global rejeitou
 \num[round-mode=places,round-precision=1]{\analysisExtendedRejectedPercent}\%
-dos ajustamentos válidos. Nos \planimetricEightRaysCommonConfigurationsVertices{}
-vértices comuns, o erro médio quadrático (EMQ) planimétrico da digitalização
-foi de \num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseXyMetres}~m
-frente à solução de oito raios. As interseções de cada configuração
-compartilham medidas com essa referência e apresentaram EMQs menores em
-todas as configurações. Nos \planimetricAvailableRaysCompleteHomologousContours{}
-contornos completos comparados às interseções com todos os raios disponíveis,
-a translação média por contorno respondeu por
+dos ajustes válidos. Nos \planimetricEightRaysCommonConfigurationsPairs{} pares
+configuração--vértice, o erro médio quadrático (EMQ) planimétrico da
+digitalização foi de
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseXyMetres}~m
+frente à referência de oito raios. As interseções experimentais apresentaram
+EMQs menores em todas as configurações, embora o compartilhamento de
+observações com a referência possa favorecer essa concordância.
+As discrepâncias variaram entre configurações com igual número de fotografias.
+Nos \planimetricAvailableRaysCompleteHomologousContours{} contornos completos
+comparados às interseções com todos os raios disponíveis por vértice, a
+translação média por contorno respondeu por
 \num[round-mode=places,round-precision=2]{\synthesisAvailableRaysContourShiftMsePercent}\%
-da soma quadrática das discrepâncias. A previsão do deslocamento de relevo com
-o MDT bilinear produziu EMQ residual de
-\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m
-nos \reliefEightRaysCommonConfigurationsModeledPairs{} pares modeláveis.
-As discrepâncias variaram entre configurações com igual número de fotos, e
-a concordância com a previsão foi condicionada pelo uso de observações e
-superfície compartilhadas com a digitalização assistida. A verificação
-externa restringiu-se a pontos de terreno.
+da soma quadrática das discrepâncias. Diferenças internas e dimensionais
+persistiram após o alinhamento. Nos
+\reliefEightRaysCommonConfigurationsModeledPairs{} pares modeláveis com
+referência de oito raios, a previsão do deslocamento de relevo pela
+interseção dos raios com o MDT bilinear teve EMQ residual de
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m.
+Essa concordância está condicionada pelo compartilhamento de observações e da
+superfície de retificação com a digitalização assistida, enquanto a verificação
+externa se restringiu a pontos de terreno. A interpretação métrica
+das bordas depende da geometria de aquisição, da fotografia contribuinte,
+da superfície de retificação e da referência de avaliação.

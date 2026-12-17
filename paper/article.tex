@@ -3,6 +3,7 @@
 \usepackage[brazil]{article-style}
 \usepackage{placeins}
 \renewcommand{\MainAbstract}{00-abstract}
+\IfFileExists{00-abstract-en.tex}{\renewcommand{\SecondAbstract}{00-abstract-en}}{}
 \input{variables_all}
 \sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4,group-digits=integer}
 \renewcommand{\dblfloatpagefraction}{.84}
