@@ -203,6 +203,9 @@ FUNCTION {emphasize}
 
 INTEGERS { nameptr namesleft numnames }
 
+FUNCTION {name.conjunction}
+{ " \iflanguage{brazil}{e}{and} " }
+
 FUNCTION {format.names}
 { 's :=
   #1 'nameptr :=
@@ -214,12 +217,12 @@ FUNCTION {format.names}
         { namesleft #1 >
             { ", " * t * }
             { numnames #2 >
-                { "," * }
+                { "\iflanguage{brazil}{}{,}" * }
                 'skip$
               if$
               t "others" =
                 { " et~al." * }
-                { " and " * t * }
+                { name.conjunction * t * }
               if$
             }
           if$
@@ -251,7 +254,7 @@ FUNCTION {format.editors}
     { "" }
     { editor format.names
       editor num.names$ #1 >
-        { ", editors" * }
+        { ", \iflanguage{brazil}{editores}{editors}" * }
         { ", editor" * }
       if$
     }
@@ -315,7 +318,7 @@ FUNCTION {format.bvolume}
     { "volume" volume tie.or.space.connect
       series empty$
         'skip$
-        { " of " * series emphasize * }
+        { " \iflanguage{brazil}{de}{of} " * series emphasize * }
       if$
       "volume and number" number either.or.check
     }
@@ -346,8 +349,8 @@ FUNCTION {format.edition}
 { edition empty$
     { "" }
     { output.state mid.sentence =
-        { edition "l" change.case$ " edition" * }
-        { edition "t" change.case$ " edition" * }
+        { edition "l" change.case$ "\iflanguage{brazil}{\textordfeminine~ed}{ edition}" * }
+        { edition "t" change.case$ "\iflanguage{brazil}{\textordfeminine~ed}{ edition}" * }
       if$
     }
   if$
@@ -379,8 +382,8 @@ FUNCTION {format.pages}
 { pages empty$
     { "" }
     { pages multi.page.check
-        { "pages" pages n.dashify tie.or.space.connect }
-        { "page" pages tie.or.space.connect }
+        { "\iflanguage{brazil}{p.}{pages}" pages n.dashify tie.or.space.connect }
+        { "\iflanguage{brazil}{p.}{page}" pages tie.or.space.connect }
       if$
     }
   if$
@@ -427,8 +430,8 @@ FUNCTION {format.in.ed.booktitle}
 { booktitle empty$
     { "" }
     { editor empty$
-        { "In " booktitle emphasize * }
-        { "In " format.editors * ", " * booktitle emphasize * }
+        { "\iflanguage{brazil}{Em}{In} " booktitle emphasize * }
+        { "\iflanguage{brazil}{Em}{In} " format.editors * ", " * booktitle emphasize * }
       if$
     }
   if$
@@ -898,7 +901,7 @@ FUNCTION {format.lab.names}
         'skip$
         { s #2 "{ff }{vv }{ll}{ jj}" format.name$ "others" =
             { " et~al." * }
-            { " and " * s #2 "{vv~}{ll}" format.name$ * }
+            { name.conjunction * s #2 "{vv~}{ll}" format.name$ * }
           if$
         }
       if$

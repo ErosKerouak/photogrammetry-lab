@@ -13,10 +13,12 @@ de câmera na determinação dos raios e na projeção dos pontos do espaço-obj
 nas fotografias originais.
 
 As coordenadas do espaço-objeto pertencem a um sistema cartesiano local, em
-metros. Na fotografia, a coluna $c$ cresce para a direita e a linha $r$ para
-baixo, a partir do centro do pixel superior esquerdo, com índices iniciados em
-zero. Para uma matriz de $W$ colunas e $H$ linhas, o passo $p$, em milímetros
-por pixel, permite expressar a posição observada em relação ao centro da matriz,
+metros. O bloco de \photoCount{} fotografias aéreas foi adquirido com uma
+câmera Phase One de sensor CCD. As imagens têm $W=\grouped{\sensorWidthPx}$
+colunas, $H=\grouped{\sensorHeightPx}$ linhas e passo de pixel
+$p=\num{\sensorPixelSizeMm}$~mm. A coluna $c$ cresce para a direita e a linha
+$r$ para baixo, a partir do centro do primeiro pixel, com índices iniciados em
+zero. A posição observada, em milímetros em relação ao centro da matriz, é dada por
 \begin{equation}
     \begin{aligned}
         x_d &= p[c-(W-1)/2],\\
@@ -55,9 +57,10 @@ $\symbf x_d^{(k+1)}=\symbf x+\symbf\Delta(\symbf x_d^{(k)})$ até a convergênci
 Na fotografia $i$, a orientação exterior transforma para o referencial da câmera
 o vetor que liga o centro de perspectiva $\symbf C_i$ ao ponto $\symbf P$.
 Denotam-se por $(X_{0i},Y_{0i},Z_{0i})$ as coordenadas do centro e por $(X,Y,Z)$
-as do ponto. Para a distância principal calibrada $f$, a condição de
-colinearidade entre esses pontos e a imagem ideal
-\citep{Andrade2003,Forstner2016} fornece
+as do ponto. Para a distância principal calibrada $f=\num{\cameraFocalLengthMm}$~mm,
+a condição de colinearidade entre esses pontos e a imagem ideal
+\citep{Andrade2003,Forstner2016} fornece, com a sequência de rotações
+prescrita no enunciado,
 \begin{equation}
     \begin{aligned}
         \symbf M_i&=\symbf R_z(\kappa_i)\symbf R_y(\phi_i)
@@ -124,8 +127,8 @@ Eq.~\eqref{eq:init} e pelo menos um par com abertura angular suficiente.
 Verificou-se também a posição da solução à frente das câmeras, com $\symbf
 d_i^\top(\symbf P_0-\symbf C_i)>0$ e $q_{iz}<0$.
 
-A Eq.~\eqref{eq:init} mede distâncias no espaço-objeto. Para ajustar o vértice
-no espaço em que se realizaram as medidas \citep{Hartley1997}, reuniram-se as
+Essa aproximação minimiza distâncias às retas no espaço-objeto. Para ajustar o
+vértice no espaço em que se realizaram as medidas \citep{Hartley1997}, reuniram-se as
 colunas e linhas observadas nas $n$ fotografias em $\symbf\ell$ e suas
 projeções, na mesma ordem, em $\symbf g(\symbf P)$. Atribuiu-se a cada
 coordenada o desvio padrão nominal de $\sigma_{\rm
@@ -187,14 +190,13 @@ de $\symbf A$. Para avaliar a estabilidade, compararam-se as soluções de um
 mesmo vértice à solução de oito raios, quando disponível, excluindo-se a
 comparação desta consigo mesma.
 
-Em todas as soluções ajustadas válidas, examinaram-se os resíduos por coordenada
-e a raiz do erro quadrático médio (EMQ) de reprojeção, calculado como $(\symbf
-r^\top\symbf r/n)^{1/2}$, em pixels (Seção~\ref{sec:quality}). Sob as hipóteses
-do modelo estocástico, normalidade dos erros e linearização local adequada,
-comparou-se $Q$ aos quantis bilaterais da distribuição $\chi^2_\nu$. A rejeição
-do teste global sinaliza incompatibilidade com essas hipóteses, mas não implica
-necessariamente uma solução geometricamente inválida. Por isso, mantiveram-se
-essas soluções nas análises de discrepância.
+Para cada ajuste válido, examinaram-se os resíduos por coordenada e o EMQ
+bidimensional de reprojeção $(\symbf r^\top\symbf r/n)^{1/2}$, em pixels
+(Seção~\ref{sec:quality}). Sob o modelo estocástico adotado, com erros normais
+e linearização local adequada, aplicou-se a $Q$ o teste bilateral da distribuição
+$\chi^2_\nu$, ao nível de 5\%. A rejeição sinaliza incompatibilidade com as
+hipóteses conjuntas do teste. As comparações incluíram todas as soluções
+convergentes que satisfizeram os critérios geométricos.
 
 \subsection{Reconstrução fotogramétrica tridimensional}
 \label{sec:reconstruction}
@@ -431,13 +433,12 @@ pixels válidos de origens distintas delimitam as costuras do mosaico, nas quais
 podem ocorrer descontinuidades na representação dos objetos elevados
 \citep{Zhang2018}.
 
-Uma projeção válida permite consultar a imagem, mas não garante a visibilidade
-do ponto do terreno. Uma cobertura pode, entretanto, ocultar o terreno naquela
-direção. Como o MDT representa o solo, a ortofoto convencional preserva o
-deslocamento aparente das feições elevadas. Para representá-las em sua posição
-planimétrica ortogonal, a geração de ortofotos verdadeiras requer também a
-representação das superfícies elevadas e a análise de sua visibilidade
-\citep{Gharibi2018}.
+Mesmo com uma projeção válida, uma cobertura pode ocultar o ponto do terreno
+naquela direção. Como o MDT representa o solo, a ortofoto convencional preserva
+o deslocamento aparente das feições elevadas. Para representá-las em sua
+posição planimétrica ortogonal, a geração de ortofotos verdadeiras requer
+também a representação das superfícies elevadas e a análise de sua visibilidade
+\citep{Gharibi2018,Wang2012}.
 
 Na digitalização, procurou-se a borda aparente do telhado correspondente ao
 vértice medido nas fotografias. Para auxiliar sua identificação,
@@ -474,7 +475,8 @@ Na análise principal (A), manteve-se fixa a solução de oito raios. Desse modo
 as diferenças entre ortofotos de um mesmo vértice independem de mudanças na
 referência. Para incluir vértices sem medidas nas oito fotografias, a estratégia
 B fixou, para cada um, a solução com todos os raios disponíveis. Na estratégia
-C, a interseção empregou exatamente as fotografias que deram origem à ortofoto.
+C, a interseção empregou todas as fotografias da configuração usada para
+gerar a ortofoto, independentemente da contribuição radiométrica de cada vista.
 Neste último caso, ambos os procedimentos respondem à mudança de configuração.
 Uma referência indisponível em determinada estratégia deixou o par fora daquela
 comparação.
@@ -487,7 +489,7 @@ amostra comum estrita,
     \mathcal C_*=\bigcap_s\mathcal C_s .
     \label{eq:samples}
 \end{equation}
-A primeira permite comparar recobrimentos sobre os mesmos vértices. A segunda
+A primeira permite comparar configurações sobre os mesmos vértices. A segunda
 mantém o pareamento também entre estratégias. Em cada síntese, a unidade de
 comparação é o par configuração--vértice. Assim, o mesmo vértice pode participar
 de vários pares. Como a composição das imagens também varia, as diferenças entre
@@ -577,17 +579,18 @@ minimiza distâncias entre vértices, a sobreposição pode aumentar ou diminuir
 \subsection{Modelagem geométrica do deslocamento de relevo}
 \label{sec:relief}
 
-Para investigar quanto da discrepância entre os contornos é compatível com a
-perspectiva preservada na ortofoto, estimou-se onde apareceria a imagem do
-vértice ajustado se fosse atribuída ao terreno. A posição digitalizada $\symbf
+Para comparar a discrepância observada à previsão geométrica, estimou-se
+onde apareceria a imagem do vértice ajustado se fosse atribuída ao terreno.
+A posição digitalizada $\symbf
 O$ identifica, pelo mapa de proveniência, a fotografia contribuinte
 $i_O=S(\symbf O)$. A identificação da fotografia de origem é fundamental para a
 previsão do deslocamento \citep{Methakullachat2004}. Fixada essa fotografia,
-definiu-se o raio pelo centro $\symbf C=\symbf C_{i_O}$ e pelo vértice
-tridimensional $\symbf I$, com direção unitária $\symbf d=(\symbf I-\symbf
-C)/\|\symbf I-\symbf C\|$. Na assistência à digitalização, o raio passa pela
-medida original. Aqui, passa pela reprojeção do vértice ajustado, que pode
-diferir daquela medida pelo resíduo de reprojeção.
+definiu-se o raio pelo centro $\symbf C=\symbf C_{i_O}=(X_0,Y_0,Z_0)^\top$ e pelo
+vértice tridimensional $\symbf I$, de cota $Z^I$. A direção unitária é dada por
+$\symbf d=(\symbf I-\symbf C)/\|\symbf I-\symbf C\|$. Na assistência à
+digitalização, o raio passa pela medida original. Na previsão, passa pela
+reprojeção do vértice ajustado, que pode diferir daquela medida pelo resíduo de
+reprojeção.
 
 Considere-se inicialmente um plano horizontal de cota $Z_g=T_b(\symbf I_{XY})$.
 A separação vertical entre o vértice e esse plano é $h_I=Z^I-Z_g$. A partir de
@@ -603,7 +606,7 @@ discrepância prevista são, portanto,
     \label{eq:horizontal}
 \end{equation}
 Para um ângulo $\theta$ com a vertical, $\tan\theta=\|\symbf d_{XY}\|/|d_Z|$. A
-magnitude do deslocamento é $D_H=|h_I|\tan\theta$ \citep{Zhang2018}. Quando o
+magnitude do deslocamento é $D_H=|h_I|\tan\theta$. Quando o
 telhado está acima do plano, sua representação se afasta da projeção vertical da
 câmera. Pela convenção da Eq.~\eqref{eq:planimetric}, a discrepância aponta no
 sentido oposto.
@@ -622,9 +625,8 @@ sentido oposto.
 Na presença de declividade, a cota sob o vértice pode diferir daquela em que o
 raio alcança o terreno (Figura~\ref{fig:relief-model}). Para representar essa
 variação, empregou-se a mesma superfície bilinear consultada na
-ortorretificação. A interseção com uma superfície irregular depende de seu
-perfil ao longo do raio \citep{Wang2012}. No MDT, procuraram-se os zeros da
-diferença vertical
+ortorretificação. Para localizar as interseções ao longo do raio, procuraram-se
+os zeros da diferença vertical
 \begin{equation}
     \begin{aligned}
         F(t)&=Z_0+td_Z\\
@@ -731,8 +733,8 @@ modeláveis. Nessa amostra, os vetores observado, previsto e residual satisfazem
     \end{aligned}
     \label{eq:relief}
 \end{equation}
-Para os mesmos $N$ pares, o quadrado médio da discrepância observada inclui o
-produto entre a previsão e o resíduo,
+Para os mesmos $N$ pares, a média dos quadrados da discrepância observada
+(MSE, Eq.~\eqref{eq:mse}) inclui o produto entre a previsão e o resíduo,
 \begin{equation}
     \begin{aligned}
         \mathrm{MSE}_{\rm obs}

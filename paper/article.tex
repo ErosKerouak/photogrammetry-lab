@@ -1,9 +1,10 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
 \input{information}
 \usepackage[brazil]{article-style}
+\renewcommand{\MainAbstract}{00-abstract}
 \input{variables_all}
-% \renewcommand{\SecondAbstract}{abstract-en}
 \sisetup{output-decimal-marker={,},group-separator={\,},group-minimum-digits=4,group-digits=integer}
+\renewcommand{\dblfloatpagefraction}{.84}
 % Normalize the grouped integers exported as 1{,}234 before typesetting.
 \ExplSyntaxOn
 \NewDocumentCommand{\grouped}{m}{
@@ -22,8 +23,7 @@
 }
 \ExplSyntaxOff
 \renewcommand{\bibfont}{\small\raggedright}
-
-
+\setlength{\bibspacing}{2pt}
 
 \begin{document}
 \ArticleOpening

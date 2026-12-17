@@ -6,7 +6,9 @@ Nos \planimetricEightRaysCommonConfigurationsVertices{} vértices
 comuns, o EMQ horizontal das posições obtidas por interseção foi
 menor que o das posições digitalizadas nas ortofotos, frente à
 solução de oito raios, em todas as configurações
-(Tabela~\ref{tab:res}). A inclusão de I\_265 em C05 ilustra a
+(Tabela~\ref{tab:res}). As interseções experimentais incorporam parte das
+observações da referência, condição que pode favorecer sua concordância.
+A inclusão de I\_265 em C05 ilustra a
 diferença entre as respostas dos dois procedimentos. Em C07, a
 interseção se aproximou da referência e a borda digitalizada se
 afastou em termos de EMQ. De C07 a C08, as variações
@@ -28,9 +30,9 @@ variação da abertura máxima mediana, acompanhada da queda das
 incertezas formais, é compatível com o ganho de redundância em
 geometrias semelhantes \citep{Fraser2005}.
 
-A maior redundância também ajuda a entender por que as incertezas
-formais diminuíram nos grupos em que os resíduos de reprojeção foram
-maiores (Tabela~\ref{tab:aj}). Com duas fotos, quatro coordenadas de
+A maior redundância também ajuda a entender por que as medianas das
+incertezas formais diminuíram nos grupos em que a mediana do EMQ de
+reprojeção aumentou (Tabela~\ref{tab:aj}). Com duas fotos, quatro coordenadas de
 imagem e três incógnitas deixam apenas um grau de liberdade. Parte da
 inconsistência entre medidas pode ser absorvida por um deslocamento do
 ponto. Com mais raios, a mesma posição precisa conciliar mais
@@ -44,18 +46,14 @@ dos ajustes. A frequência de rejeições indica incompatibilidade com
 as hipóteses conjuntas do teste, que incluem a precisão nominal de
 \num{\assumedImageSigmaPx}~px por coordenada. Ambiguidades de borda,
 dependência entre marcações e incertezas de calibração ou de orientação
-omitidas no ajuste são explicações possíveis. O ciclo de correção e
-inversão verifica a consistência numérica da operação. A calibração e
-as orientações fixas permanecem condições das precisões calculadas.
+omitidas no ajuste são explicações possíveis.
 
 A redução do EMQ interno entre os grupos de dois a sete raios mede a
 aproximação à solução de oito raios nos vértices com medidas completas
-(Figura~\ref{fig:prec}). As soluções de sete raios compartilham sete
-medidas com essa referência, o que pode favorecer a concordância
-e reduzir a expressão de tendências comuns nas discrepâncias. Esse
-compartilhamento também deve ser considerado ao comparar a interseção
-e a ortofoto com a referência operacional. O resultado expressa a
-concordância com a referência nos vértices selecionados para o cotejo.
+(Figura~\ref{fig:prec}). À medida que as soluções reutilizam mais vistas
+da referência, cresce a possibilidade de que tendências comuns se
+cancelem nas discrepâncias. O EMQ expressa a estabilidade interna sob
+essas condições de comparação.
 
 \subsection{Posição e forma das bordas no mosaico convencional}
 
@@ -65,25 +63,26 @@ B, a maior parcela da soma quadrática correspondeu à translação média
 de cada contorno (Figura~\ref{fig:iou}). A variação entre essas
 translações superou a contribuição do vetor médio global
 (Eq.~\eqref{eq:between}), o que limita a utilidade de um único
-deslocamento para representar o conjunto. A maior sobreposição após o
-alinhamento mostra que parte da geometria relativa foi preservada.
-Uma translação conserva exatamente a área e o perímetro. As diferenças
-dimensionais remanescentes, como a redução da área de E01 em C06,
-indicam que a discrepância também varia entre vértices de um mesmo
-telhado. A parcela interna pode reunir diferenças de orientação, escala,
-forma e identificação de feições homólogas.
+deslocamento para representar o conjunto. O alinhamento por translação
+aumentou a sobreposição e conservou a área e o perímetro de cada
+polígono. Por isso, diferenças dimensionais como a redução de área da
+E01 em C06 persistiram após o alinhamento. A parcela interna pode reunir
+diferenças de orientação, escala, forma e identificação de feições
+homólogas.
 
 A magnitude agregada da discrepância também depende da representação
-dos telhados na amostra. Na estratégia A, E05 contribuiu com 15
-vértices de referência completa por configuração, enquanto E03
-contribuiu com quatro. A ponderação igual por edificação deu
-maior peso a telhados como E03, cujas discrepâncias foram maiores
-que as de E05, e elevou o EMQ agregado. A escolha da referência é uma questão distinta.
-Quando o cotejo entre estratégias usa os mesmos pares, A e B coincidem
+dos telhados na amostra. Na estratégia A, E05 contribuiu com 15 dos
+seus 17 vértices por configuração, enquanto E03 contribuiu com quatro.
+A ponderação igual por edificação aumentou a contribuição relativa de
+telhados como E03, cujas discrepâncias foram maiores que as de E05,
+e elevou o EMQ agregado.
+
+Para avaliar a escolha da referência, o cotejo entre estratégias
+manteve os mesmos pares. Nesse conjunto, A e B coincidem
 por construção e o EMQ de C permanece próximo. Essa proximidade
 indica que, nos vértices em comum, a discrepância métrica persiste
-mesmo quando a interseção de referência acompanha as fotografias da
-ortofoto.
+mesmo quando a interseção de referência usa as fotografias da
+configuração do mosaico.
 
 A troca de I\_264 por I\_358 entre C05 e C06 liga a posição das
 bordas à formação do mosaico. As duas configurações usam quatro fotos
@@ -112,7 +111,7 @@ a comparação com o problema de implantação tratado por
 produzir deslocamentos diferentes nos extremos de uma aresta
 (Eq.~\eqref{eq:edge}). A seleção pelo menor ângulo atua pixel a pixel,
 e a E01 ilustra a dificuldade de acompanhar a geometria de uma borda
-que cruza costuras (Figura~\ref{fig:e04}). Com previsão em apenas
+que cruza costuras (Figura~\ref{fig:costuras}). Com previsão em apenas
 parte dos vértices, a análise se restringe às arestas com ambos os
 extremos modeláveis. Manter o MDT fixo e variar o traçado das
 costuras, como nas abordagens que procuram evitar edificações
@@ -131,11 +130,11 @@ de A, o EMQ residual foi de
 \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m
 para o bilinear e
 \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsPairedHorizontalResidualRmseMetres}~m
-para o plano. O plano produziu resíduos menores em 71 pares. A
-redução do MSE expressa a concordância
-quadrática entre o observado e o previsto nesse conjunto. Na
-Eq.~\eqref{eq:cross}, o termo cruzado entre previsão e resíduo impede
-interpretar a redução como a parcela da discrepância causada pelo relevo.
+para o plano. A vantagem agregada do MDT bilinear coexistiu com
+resíduos menores do plano em parte dos pares. Como o MSE observado
+inclui o termo cruzado entre previsão e resíduo (Eq.~\eqref{eq:cross}),
+sua redução ao descontar a previsão expressa o grau de concordância
+quadrática no conjunto modelável.
 
 A origem das medidas condiciona essa concordância. A proposta de
 digitalização traça o raio da medida na fotografia contribuinte. A
@@ -165,19 +164,16 @@ O resíduo pequeno indica concordância com a superfície empregada
 na ortorretificação. A identificação da superfície sob a cobertura
 depende de verificação altimétrica específica.
 
-A E02 evidencia outra distinção. Sua retirada exploratória aumenta
-o EMQ de posição entre os procedimentos e reduz o EMQ residual da
-previsão nas respectivas amostras. Uma borda relativamente próxima
-da referência pode, portanto, contribuir para um resíduo elevado.
-No controle da digitalização, V06 da E02 em C08 concentra a maior
-parte da soma dos quadrados. A inspeção desse caso sugere a
-possibilidade de terem sido identificadas feições distintas. No
-controle, a queda do EMQ após as retiradas, com pouca alteração
-da mediana, mostra o peso de diferenças pontuais na medida
-quadrática. Os registros situam o primeiro controle antes ou no
-momento da primeira assistência, sem exposição prévia declarada
-às propostas. O ensaio caracteriza a concordância de um operador
-nas condições registradas.
+Na análise exploratória, a retirada de E02 aumentou o EMQ das
+discrepâncias planimétricas e reduziu o EMQ residual da previsão, cada
+um em sua amostra (Seção~\ref{sec:res-relevo}). Uma borda relativamente
+próxima da referência pode, portanto, contribuir para um resíduo
+elevado. No controle da digitalização, V06 da E02 em C08 concentrou a
+maior parte da soma dos quadrados. A inspeção do caso sugere que as
+duas medidas podem corresponder a feições distintas. A queda do EMQ com
+pouca alteração da mediana após as exclusões exploratórias mostra
+quanto os casos influentes pesam no resultado quadrático de um único
+operador (Seção~\ref{sec:res-verificacao}).
 
 A verificação em terreno mostra onde foi possível confrontar as
 estimativas com coordenadas externas, condição relevante para
