@@ -1,39 +1,52 @@
-.ipynb_checkpoints
-__pycache__
+
+# Python and Jupyter
+__pycache__/
+*.py[cod]
 *.egg-info/
+.ipynb_checkpoints/
+
+# Generated documents and archives
 *.pdf
-data/raw/*jpg
-chatgpt_sources/
-rascunho.md
-paper/figures/
-paper/variables/
-!/paper/variables_all.tex
-/tools/*
-!/tools/export_chatgpt_sources.py
 *.zip
 *.log
 
+# Original aerial photographs
+/data/raw/**/*.[jJ][pP][gG]
+/data/raw/**/*.[jJ][pP][eE][gG]
+
+# LaTeX generated files
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.out
+/paper/*.toc
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+/paper/variables/
 
 # Runtime checkpoints and locks
 .07d-checkpoints/
 .review.lock
 
-
-# Stage 08 camera models, native clouds, depth maps, batch journals and publications
+# Photogrammetric processing products
 /data/processed/08_sfm/
 /data/processed/09_mdt/
 /data/processed/10_ortofotos/
 /data/processed/11_digitalizacao/
 /data/processed/12_comparacao/
 
-# Derived inventory, relative aliases, reports and publication transactions
+# Derived results and product catalog
 /data/results/catalog.json
 /data/results/experiments/
 /data/results/11_digitalizacao/
 /data/results/12_comparacao/
 /data/results/.catalog-update/
+
+# Diagnostics and execution reports
 /diagnostics/*
 !/diagnostics/README.md
 !/diagnostics/AUDITORIA.md
+
+# Publication transactions
 /paper/.publication-update/
-/paper/REVISION_LOG.md
