@@ -124,7 +124,8 @@ retas suporte é mínima em $\symbf P_0$ quando
     \label{eq:init}
 \end{equation}
 Exigiram-se posto três, condicionamento admissível da matriz da
-Eq.~\eqref{eq:init} e pelo menos um par com abertura angular suficiente.
+Eq.~\eqref{eq:init} e pelo menos um par com abertura angular suficiente
+(Tabela~\ref{tab:method-computational-parameters}).
 Verificou-se também a posição da solução à frente das câmeras, com $\symbf
 d_i^\top(\symbf P_0-\symbf C_i)>0$ e $q_{iz}<0$.
 
@@ -159,7 +160,8 @@ inadmissível ou aumentava $Q$, reduzia-se o passo sucessivamente à metade. Par
 reconhecer a convergência, exigiram-se simultaneamente uma correção integral
 pequena, a proximidade de um ponto estacionário e a estabilidade relativa de
 $Q$. Esse critério evita aceitar como convergência um deslocamento pequeno
-decorrente apenas da redução do passo.
+decorrente apenas da redução do passo. As tolerâncias e os limites de
+iteração constam da Tabela~\ref{tab:method-computational-parameters}.
 
 Na solução ajustada de posto três, a decomposição reduzida $\symbf A=\symbf
 U\symbf S\symbf V^\top$ fornece as aproximações de primeira ordem das matrizes
@@ -195,7 +197,7 @@ Para cada ajuste válido, examinaram-se os resíduos por coordenada e o EMQ
 bidimensional de reprojeção $(\symbf r^\top\symbf r/n)^{1/2}$, em pixels
 (Seção~\ref{sec:quality}). Sob o modelo estocástico adotado, com erros normais
 e linearização local adequada, aplicou-se a $Q$ o teste bilateral da distribuição
-$\chi^2_\nu$, ao nível de 5\%. A rejeição sinaliza incompatibilidade com as
+$\chi^2_\nu$. A rejeição sinaliza incompatibilidade com as
 hipóteses conjuntas do teste. As comparações incluíram todas as soluções
 convergentes que satisfizeram os critérios geométricos.
 
@@ -245,7 +247,8 @@ distância entre descritores, a razão das distâncias aos dois vizinhos mais
 próximos e a reciprocidade das associações. Após a verificação geométrica
 robusta dos pares, avaliou-se a distância de Sampson em relação à geometria
 epipolar imposta pelas orientações conhecidas. Essa segunda verificação
-restringiu as associações às posições compatíveis com as câmeras do bloco.
+restringiu as associações às posições compatíveis com as câmeras do bloco
+(Tabela~\ref{tab:method-computational-parameters}).
 
 Agruparam-se as correspondências de uma mesma feição nas diferentes vistas. A
 triangulação e o refinamento de suas coordenadas consideraram a abertura dos
@@ -311,7 +314,8 @@ local. Exigiram-se suporte mínimo de pontos e de células, vizinhos nos dois
 sentidos de cada eixo e pares opostos válidos. Quando a mediana das medianas
 vizinhas excedeu $L_g$ em mais que a tolerância local, considerou-se ambígua a
 referência. Nas demais células com suporte, rejeitaram-se os pontos cuja cota
-ficou abaixo de $Z_{{\rm ref},g}$ por mais que essa tolerância.
+ficou abaixo de $Z_{{\rm ref},g}$ por mais que essa tolerância
+(Tabela~\ref{tab:method-computational-parameters}).
 
 Em seguida, o filtro de mínimos locais (\textit{Extended Local Minimum}, ELM)
 comparou cotas consecutivas em ordem crescente dentro de cada célula
@@ -342,8 +346,10 @@ extrapolar além do fecho convexo dos pontos agregados. A distância ao vértice
 triangulação mais próximo, a maior aresta e a área do triângulo caracterizaram o
 suporte da interpolação, sem impor cortes adicionais.
 
-Para avaliar a predição de cotas, distribuíram-se blocos espaciais em grupos. Em
-cada rodada, retiraram-se os pontos de um grupo antes da agregação e
+Para avaliar a predição de cotas, permutaram-se aleatoriamente os blocos da grade
+espacial e atribuíram-se os blocos ciclicamente aos grupos
+(Tabela~\ref{tab:method-computational-parameters}). Em cada rodada, retiraram-se
+os pontos de um grupo antes da agregação e
 reconstruiu-se a triangulação com os demais. As medianas dos pontos retidos em
 células fixas de avaliação forneceram os resíduos $\widetilde
 Z_j-T^{(-k)}(\widetilde X_j,\widetilde Y_j)$, em que $k$ identifica o grupo
@@ -428,7 +434,9 @@ recebeu a radiometria de uma única vista. Registraram-se sua origem, o ângulo
 selecionado e a quantidade de vistas admissíveis. As arestas compartilhadas por
 pixels válidos de origens distintas delimitam as costuras do mosaico, nas quais
 podem ocorrer descontinuidades na representação dos objetos elevados
-\citep{Zhang2018}.
+\citep{Zhang2018}. O passo da grade de saída e os parâmetros das etapas
+que lhe deram origem estão reunidos na
+Tabela~\ref{tab:method-computational-parameters}.
 
 Mesmo com uma projeção válida, uma cobertura pode ocultar o ponto do terreno
 naquela direção. Como o MDT representa o solo, a ortofoto convencional preserva
@@ -452,6 +460,69 @@ visualizar as propostas. Calculou-se a diferença entre a posição manual e a
 definitiva, nessa ordem. A sequência das medições e a exposição anterior à
 assistência foram examinadas por caso. Essa comparação descreve a concordância
 entre medições do operador e não permite isolar o efeito da assistência.
+
+\begin{table*}[tb]
+    \centering
+    \small
+    \caption{Parâmetros das interseções ajustadas, da reconstrução e
+    classificação das nuvens de pontos, da modelagem do terreno e da
+    ortorretificação. C01 a C08 compartilharam os parâmetros da preparação
+    das imagens à ortorretificação. As dimensões dos recortes variaram por
+    fotografia, e o limiar do SOR foi calculado para cada nuvem.}
+    \label{tab:method-computational-parameters}
+    \begin{tabularx}{\textwidth}{@{}p{.19\textwidth}>{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}p{.35\textwidth}@{}}
+    \toprule
+    Procedimento & Parâmetro ou critério & Valor adotado \\
+    \midrule
+    Interseção & Abertura aguda mínima na triagem & \(1^\circ\) \\
+    & Limites do número de condição da matriz inicial e da jacobiana ponderada
+    & \(2^{26}\) e \(2^{13}\) \\
+    Ajustamento & Desvio padrão nominal por coordenada
+    & \num{\assumedImageSigmaPx}~px \\
+    & Passo das diferenças centrais, máximo de iterações e de reduções por tentativa
+    & \num{0.001}~m, 30 e 12 \\
+    & Tolerâncias da correção, da norma escalada do gradiente e da variação relativa de \(Q\)
+    & \num{1e-6}~m, \num[exponent-mode=scientific]{\reconstructionOptimalityTolerancePx}~px e \num{1e-10} \\
+    Teste global & Nível de significância bilateral & 5\% \\
+    \addlinespace
+    Imagens ideais & Faixa de cotas, margem em planta e margem na imagem
+    & \num{\sfmPreparationFullMinHeight} a \num{\sfmPreparationFullMaxHeight}~m,
+      \num{\sfmPreparationFullHorizontalBuffer}~m e \num{\sfmPreparationFullPixelMargin}~px \\
+    Detecção SIFT & Resolução de entrada e limite nominal de feições
+    & Nativa e \num{16384} \\
+    Pareamento & Razão e distância máximas entre descritores & \num{0.8} e \num{0.7} \\
+    & Verificação robusta por RANSAC & 4~px e pelo menos 15 correspondências \\
+    & Distância máxima de Sampson com orientações fixas & 2~px \\
+    Triangulação esparsa & Vistas por feição, abertura e erro de reprojeção
+    & \(\geq 2\) vistas, \(\geq\)\,\ang{1.5} e \(\leq 4\)~px \\
+    Reconstrução densa & Nível inicial e limites de resolução dos mapas de profundidade
+    & Nível 0, \num{640} a \num{5000}~px \\
+    & Suporte mínimo, diferença relativa de profundidade e erro de reprojeção na fusão
+    & \sfmExperimentsMinimumViews{} vistas, 1\% e \num{1.2}~px \\
+    \addlinespace
+    SOR & Número de vizinhos \(k\) e multiplicador \(\alpha\)
+    & \sfmFilteringKNeighbors{} e \sfmFilteringMultiplier \\
+    Triagem de cotas & Célula e alcance da vizinhança
+    & 1~m e 2 células por eixo \\
+    & Suporte mínimo da referência local & 10 pontos por célula vizinha e 8 vizinhas válidas \\
+    & Tolerância altimétrica e de ambiguidade & \num{\groundClassificationLocalToleranceMetres}~m \\
+    ELM & Célula e limiar de diferença de cota
+    & \num{\groundClassificationElmCell}~m e \num{\groundClassificationElmThreshold}~m \\
+    SMRF & Célula e janela máxima
+    & \num{\groundClassificationSmrfCell}~m e \num{\groundClassificationSmrfWindow}~m \\
+    & Declividade, limiar altimétrico e fator escalar
+    & \num{\groundClassificationSmrfSlope}~m/m, \num{\groundClassificationSmrfThreshold}~m
+      e \num{\groundClassificationSmrfScalar} \\
+    \addlinespace
+    MDT & Célula de agregação e espaçamento da grade
+    & \num{\mdtAggregationMetres}~m e \num[round-mode=places,round-precision=2]{\mdtResolutionMetres}~m \\
+    Validação cruzada & Bloco espacial e célula de avaliação & 5~m e 1~m \\
+    & Número de grupos e semente da permutação & 5 e 42 \\
+    Ortorretificação & Espaçamento da grade de saída & \num{\orthoResolutionMetres}~m \\
+    \bottomrule
+    \end{tabularx}
+\end{table*}
 
 \subsection{Comparação geométrica de contornos}
 \label{sec:outlines}

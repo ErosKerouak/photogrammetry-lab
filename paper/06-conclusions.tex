@@ -3,31 +3,39 @@
 Nas \experimentBuildingCount{} edificações estudadas, a interseção
 fotogramétrica apresentou menor EMQ planimétrico que a
 digitalização das ortofotos convencionais frente à solução de
-oito raios em todas as configurações comparadas. As interseções
-experimentais compartilham observações com essa referência. Nos
-grupos com mais raios, foram menores as medianas das incertezas
-formais e, entre dois e sete raios, as discrepâncias frente à
-referência interna. A abertura dos raios e a redundância das
-observações ajudam a interpretar essas tendências, condicionadas
-à calibração, às orientações fixas e ao modelo de observação.
+oito raios em todas as configurações comparadas. Na digitalização, o
+EMQ foi de
+\num[round-mode=places,round-precision=3]{\planimetricEightRaysCommonConfigurationsPerPairRmseXyMetres}~m
+nos \planimetricEightRaysCommonConfigurationsPairs{} pares
+configuração--vértice. O compartilhamento de observações com a
+referência pode favorecer a concordância das interseções. As
+incertezas formais foram menores nos grupos com mais raios, e a
+concordância interna aumentou de dois a sete raios. Essas tendências
+refletem a influência conjunta da abertura dos raios e da redundância,
+sob as orientações fixas e o modelo de observação adotados.
 
 A posição aparente das bordas variou mesmo entre configurações
-com igual número de fotografias. Nos
+com igual número de fotografias, nas quais também variaram a superfície
+de retificação e a contribuição das vistas. Nos
 \planimetricAvailableRaysCompleteHomologousContours{} contornos
 completos, avaliados com a referência fixa de todos os raios
 disponíveis por vértice, a translação média de cada contorno
 respondeu por
 \num[round-mode=places,round-precision=2]{\synthesisAvailableRaysContourShiftMsePercent}\%
-da soma quadrática das discrepâncias. O alinhamento aumentou a
-sobreposição entre os contornos, com diferenças internas e
-dimensionais ainda detectáveis.
+da soma quadrática das discrepâncias. A remoção da translação
+aumentou a sobreposição, e as diferenças internas e dimensionais
+persistiram após o alinhamento.
 
 Nos \reliefEightRaysCommonConfigurationsModeledPairs{} pares
-modeláveis da comparação principal, a interseção do raio da
-fotografia contribuinte com o MDT bilinear reproduziu os
-deslocamentos com menor EMQ residual que o plano horizontal local.
-Essa concordância caracteriza sobretudo as posições digitalizadas
-com assistência, que compartilham observações e superfície com a
-previsão. As verificações externas se restringiram a feições de
-terreno. A exatidão das bordas elevadas permanece em aberto e requer
-coordenadas independentes de vértices nos telhados.
+modeláveis frente à referência de oito raios, o EMQ residual da previsão
+foi de
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m
+com o MDT bilinear, ante
+\num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsPairedHorizontalResidualRmseMetres}~m
+com o plano horizontal local. A concordância refere-se sobretudo às
+posições assistidas, que compartilham observações, orientações e
+superfície com a previsão. A verificação externa abrangeu feições de
+terreno, e a exatidão das bordas elevadas permanece em aberto. Neste
+bloco, a interpretação métrica dessas bordas depende da visada que
+fornece a imagem da feição, da superfície de retificação e da
+referência usada na comparação.

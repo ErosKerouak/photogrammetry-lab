@@ -128,11 +128,11 @@ diminuir.
 
 Entre os grupos de menor a maior número de raios, a mediana do EMQ de
 reprojeção aumentou. Em todos os grupos, a mediana de $\sigma_H$ a posteriori
-excedeu a correspondente a priori. No teste bilateral de $Q$
-ao nível de significância de 5\%, houve
+excedeu a correspondente a priori. No teste bilateral de $Q$, houve
 \grouped{\reconstructionGlobalTestRejectedCount} rejeições em
 \grouped{\reconstructionGlobalTestCount} ajustes
 (\num[round-mode=places,round-precision=1]{\analysisExtendedRejectedPercent}\%).
+Predominaram as rejeições pelo limite superior de $Q$.
 Entre as \analysisEightRayReferencesTests{} soluções de oito raios, 33 foram
 rejeitadas e a mediana de $Q/\nu$ foi
 \num[round-mode=places,round-precision=2]{\analysisEightRayReferencesMedianVarianceFactor}.
@@ -235,8 +235,7 @@ As orientações das câmeras empregadas nas interseções também foram mantida
 fixas nas \sfmExperimentsCompleted{} configurações de reconstrução esparsa e
 densa (Tabela~\ref{tab:superficies}). As feições da nuvem esparsa foram
 identificadas automaticamente a partir dos recortes das fotografias corrigidos
-das distorções. Na reconstrução densa, a fusão exigiu suporte de pelo menos
-\sfmExperimentsMinimumViews{} vistas. Entre as configurações de duas
+das distorções. Entre as configurações de duas
 fotografias, C02 produziu menos pontos densos que C01. C08, com seis fotografias,
 produziu a maior nuvem. O número de fotografias disponíveis, contudo, não
 equivale ao número de vistas que sustentam cada ponto. Apenas
@@ -272,11 +271,10 @@ diminuíram em extensão nas nuvens de C06 e C08, sobretudo no setor norte
     \label{fig:res-ortofotos}
 \end{figure*}
 
-O filtro SOR adotou \sfmFilteringKNeighbors{} vizinhos e um limiar de
-\sfmFilteringMultiplier{} desvios padrão acima da média das distâncias
-médias à vizinhança (Seção~\ref{sec:terrain}). A remoção máxima foi de
+O filtro SOR removeu no máximo
 \num[round-mode=places,round-precision=2]{\sfmFilteringCTwoRemovedPercent}\%
-dos pontos de uma nuvem. Como esse filtro identifica pontos isolados, a nuvem retida ainda continha
+dos pontos de uma nuvem. Como esse filtro identifica pontos isolados, a nuvem
+retida ainda continha
 superfícies elevadas, incluindo as coberturas das edificações. Após a triagem
 das cotas baixas e a classificação por
 ELM e SMRF, C02 apresentou a menor fração da área de triagem com células
@@ -287,9 +285,8 @@ observados, acima do limiar operacional de 40\% para esse denominador.
 Nos ensaios de C01, C02 e C08, a agregação das cotas em células de
 \num{\mdtAggregationMetres}~m produziu superfícies menos rugosas que a
 agregação em células de \num{0.50}~m, com resultados semelhantes na validação
-cruzada. Adotou-se, assim, a primeira escala de agregação, mantendo-se o passo de
-\num[round-mode=places,round-precision=2]{\mdtResolutionMetres}~m na grade
-final. A interpolação cobriu pelo menos
+cruzada. Adotou-se, assim, a primeira escala de agregação. A interpolação cobriu
+pelo menos
 \num{\mdtConfigurationTwoCoveragePercent}\% da região de triagem, inclusive
 em trechos sem observações diretas do solo. Em C01, que cobriu toda a região,
 o percentil 95 da maior aresta dos triângulos de suporte atingiu
@@ -308,10 +305,9 @@ independente da exatidão altimétrica exigiria cotas de referência obtidas
 separadamente. Sob os telhados, a cota atribuída ao terreno depende da
 classificação e da interpolação dos pontos do entorno.
 
-As ortofotos convencionais amostraram esses MDTs em uma grade planimétrica
-de \num{\orthoResolutionMetres}~m. Os mosaicos cobrem a região de triagem
-no mesmo enquadramento das superfícies que os originaram
-(Figuras~\ref{fig:res-mdts} e~\ref{fig:res-ortofotos}).
+Os oito mosaicos cobriram quase toda a região de triagem.
+A Figura~\ref{fig:res-ortofotos} os apresenta no mesmo enquadramento gráfico
+dos respectivos MDTs (Figura~\ref{fig:res-mdts}).
 Nas configurações com três ou mais
 fotografias, apenas parte das vistas usadas na reconstrução forneceu
 radiometria à região de triagem. Em C05 e C06, por exemplo, contribuíram

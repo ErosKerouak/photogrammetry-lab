@@ -7,97 +7,97 @@ comuns, o EMQ horizontal das posições obtidas por interseção foi
 menor que o das posições digitalizadas nas ortofotos, frente à
 solução de oito raios, em todas as configurações
 (Tabela~\ref{tab:res}). As interseções experimentais incorporam parte das
-observações da referência, condição que pode favorecer sua concordância.
-A inclusão de I\_265 em C05 ilustra a
-diferença entre as respostas dos dois procedimentos. Em C07, a
-interseção se aproximou da referência e a borda digitalizada se
-afastou em termos de EMQ. De C07 a C08, as variações
-ocorreram em sentido inverso. Na interseção, a medida em uma nova vista
-acrescenta uma restrição à posição tridimensional do vértice. Na
-ortofoto, a mesma vista pode alterar a superfície de retificação e
-substituir a perspectiva de alguns pixels, preservando a de outros.
+observações da referência. Desvios de posição comuns às duas soluções
+podem se cancelar nas discrepâncias, favorecendo a concordância com a
+referência adotada.
+
+De C05 a C07, a inclusão de I\_265 aproximou a interseção da referência
+e aumentou o EMQ da digitalização. Na interseção, uma medida adicional
+restringe a posição tridimensional do vértice. No mosaico, a mesma vista
+pode alterar o MDT e mudar a perspectiva de parte dos pixels. A
+divergência entre as respostas mostra por que o número de fotografias,
+por si só, é insuficiente para avaliar as duas restituições.
 
 A distribuição das câmeras ajuda a interpretar a resposta da interseção.
 C01 e C02 têm duas fotografias, mas a maior área comum de C01 coincide
 com uma base menor e raios mais próximos do paralelismo
 (Tabela~\ref{tab:cfg}). Nessa geometria, a posição estimada pode variar
 mais em profundidade com pequenas mudanças na reprojeção. A abertura
-maior de C02 é compatível com sua menor incerteza vertical prevista sobre
-o plano de cota hipotética. A distinção entre área comum e geometria de
+maior de C02 é compatível com sua menor incerteza vertical prevista
+sob o modelo nominal, nas posições aproximadas sobre o plano de cota
+hipotética. A distinção entre área comum e geometria de
 interseção também importa no desenho de redes de curta distância
 \citep{DallAsta2015}. Já nos grupos de cinco a oito raios, a pequena
 variação da abertura máxima mediana, acompanhada da queda das
 incertezas formais, é compatível com o ganho de redundância em
-geometrias semelhantes \citep{Fraser2005}.
+geometrias semelhantes \citep{Fraser2005}. As combinações variam também
+na composição das vistas, de modo que o contraste entre grupos reúne
+efeitos de geometria e redundância.
 
-A maior redundância também ajuda a entender por que as medianas das
-incertezas formais diminuíram nos grupos em que a mediana do EMQ de
-reprojeção aumentou (Tabela~\ref{tab:aj}). Com duas fotos, quatro coordenadas de
-imagem e três incógnitas deixam apenas um grau de liberdade. Parte da
-inconsistência entre medidas pode ser absorvida por um deslocamento do
-ponto. Com mais raios, a mesma posição precisa conciliar mais
-observações. As covariâncias a priori expressam a precisão sob pesos
-nominais. A posteriori, o fator $Q/\nu$ incorpora a discrepância entre
-as observações e as projeções ajustadas (Eq.~\eqref{eq:cov})
-\citep{Forstner2016}. Entre as soluções que convergiram e passaram
-pela triagem geométrica, o teste global rejeitou
+A redundância pode reduzir a incerteza formal mesmo onde aumenta o EMQ
+de reprojeção, como nas medianas dos grupos da Tabela~\ref{tab:aj}.
+Com duas fotos, há apenas um grau de liberdade. Um deslocamento do
+ponto pode absorver parte da inconsistência entre medidas. Com mais
+raios, a mesma posição precisa conciliar mais observações, o que torna
+essas inconsistências mais visíveis nos resíduos.
+As medianas da incerteza horizontal a posteriori excederam as a priori
+em todos os grupos. Na covariância a posteriori, o fator $Q/\nu$ ajusta
+a escala das incertezas à magnitude dos resíduos
+(Eq.~\eqref{eq:cov}) \citep{Forstner2016}. O teste global rejeitou
 \num[round-mode=places,round-precision=1]{\analysisExtendedRejectedPercent}\%
-dos ajustes. A frequência de rejeições indica incompatibilidade com
-as hipóteses conjuntas do teste, que incluem a precisão nominal de
-\num{\assumedImageSigmaPx}~px por coordenada. Ambiguidades de borda,
-dependência entre marcações e incertezas de calibração ou de orientação
-omitidas no ajuste são explicações possíveis.
+dos ajustes válidos, sobretudo pelo limite superior de $Q$. Os resíduos
+excederam o esperado sob as hipóteses conjuntas do teste, sem que seja
+possível distinguir as contribuições de ambiguidades de borda,
+dependência entre marcações e incertezas de calibração ou orientação.
 
-A redução do EMQ interno entre os grupos de dois a sete raios mede a
-aproximação à solução de oito raios nos vértices com medidas completas
-(Figura~\ref{fig:prec}). À medida que as soluções reutilizam mais vistas
-da referência, cresce a possibilidade de que tendências comuns se
-cancelem nas discrepâncias. O EMQ expressa a estabilidade interna sob
-essas condições de comparação.
+Entre dois e sete raios, a redução do EMQ frente à solução de oito raios
+caracteriza a estabilidade interna nos vértices com medidas completas,
+sob compartilhamento crescente das observações (Figura~\ref{fig:prec}).
+Neste bloco, interpretar essa estabilidade requer considerar a distribuição
+das câmeras, a abertura dos raios, a redundância e a qualidade das medidas.
 
 \subsection{Posição e forma das bordas no mosaico convencional}
 
-A discrepância em planta tem consequências distintas para a posição
-e para as dimensões dos telhados. Nos contornos completos da estratégia
+A discrepância em planta afeta a posição, as dimensões e a forma dos
+contornos. Nos contornos completos da estratégia
 B, a maior parcela da soma quadrática correspondeu à translação média
 de cada contorno (Figura~\ref{fig:iou}). A variação entre essas
 translações superou a contribuição do vetor médio global
 (Eq.~\eqref{eq:between}), o que limita a utilidade de um único
-deslocamento para representar o conjunto. O alinhamento por translação
-aumentou a sobreposição e conservou a área e o perímetro de cada
-polígono. Por isso, diferenças dimensionais como a redução de área da
-E01 em C06 persistiram após o alinhamento. A parcela interna pode reunir
-diferenças de orientação, escala, forma e identificação de feições
-homólogas.
+deslocamento para representar o conjunto. O aumento da IoU após a
+translação mostra quanto a sobreposição depende da posição relativa
+dos polígonos. Como a translação conserva a área e o perímetro, diferenças
+como a redução de área da E01 em C06 persistiram após o alinhamento. A
+parcela interna reúne possíveis diferenças de orientação, escala e forma,
+além de discrepâncias na identificação de vértices homólogos. Essa
+decomposição distingue componentes geométricos das discrepâncias. A
+atribuição ao relevo depende da geometria de visada e da superfície.
 
 A magnitude agregada da discrepância também depende da representação
-dos telhados na amostra. Na estratégia A, E05 contribuiu com 15 dos
-seus 17 vértices por configuração, enquanto E03 contribuiu com quatro.
-A ponderação igual por edificação aumentou a contribuição relativa de
-telhados como E03, cujas discrepâncias foram maiores que as de E05,
-e elevou o EMQ agregado.
+dos telhados na amostra. Na estratégia A, ponderar igualmente as edificações
+elevou o EMQ ao ampliar a contribuição de telhados como E03, com menos
+vértices completos e maiores discrepâncias que E05. Cada ponderação
+responde, assim, à distribuição das discrepâncias por vértice ou por telhado.
 
-Para avaliar a escolha da referência, o cotejo entre estratégias
-manteve os mesmos pares. Nesse conjunto, A e B coincidem
-por construção e o EMQ de C permanece próximo. Essa proximidade
-indica que, nos vértices em comum, a discrepância métrica persiste
-mesmo quando a interseção de referência usa as fotografias da
-configuração do mosaico.
+No conjunto estritamente emparelhado, todos os vértices dispunham de oito
+raios. Por isso, a referência fixa de oito raios (A) e a referência
+fixa de todos os raios disponíveis por vértice (B) coincidem por
+construção. O EMQ de C, cuja referência usa as fotografias da configuração
+do mosaico, permaneceu próximo. O contraste mostra que a discrepância
+persiste mesmo quando os procedimentos partem das mesmas fotografias,
+em uma comparação entre referências com observações em comum.
 
 A troca de I\_264 por I\_358 entre C05 e C06 liga a posição das
-bordas à formação do mosaico. As duas configurações usam quatro fotos
-na reconstrução, mas apenas três fornecem pixels em cada mosaico na
-região de triagem. C06 apresentou menor EMQ na validação cruzada do
+bordas à formação do mosaico. Com quatro fotografias em ambas
+as configurações, C06 apresentou menor EMQ na validação cruzada do
 MDT e maior discrepância nas bordas
 (Tabelas~\ref{tab:superficies} e~\ref{tab:res}). A validação cruzada
-avalia a predição de cotas classificadas como terreno. Sob as
-coberturas, a cota depende da classificação e da interpolação, cujo
-suporte pode ser desigual mesmo onde a grade apresenta cobertura
-contínua. A distinção entre a extensão da superfície recuperada e
-sua qualidade posicional também importa nos ensaios de densificação
-terrestre de \citet{Bruno2022}. Neste bloco, a troca de fonte
-radiométrica e a mudança de superfície ocorrem juntas. O contraste
-entre os EMQs das bordas descreve a resposta à configuração como um todo.
+avalia a predição das cotas a partir de pontos já classificados como
+terreno. Sob os telhados, a cota atribuída depende da classificação e
+do suporte da interpolação, que varia mesmo onde a grade é contínua.
+Ensaios de densificação terrestre também distinguem completude de
+qualidade posicional \citep{Bruno2022}. Neste bloco, a mudança de
+configuração combinou a alteração do MDT com a da fonte radiométrica.
 
 Quando a altura relativa à superfície e a direção de visada variam
 pouco ao longo da cobertura, os vértices tendem a se deslocar em
@@ -109,50 +109,49 @@ distintas, inclusive pela presença de beirais. Essa distinção delimita
 a comparação com o problema de implantação tratado por
 \citet{Chen2022}. Dentro de um telhado, uma mudança de visada pode
 produzir deslocamentos diferentes nos extremos de uma aresta
-(Eq.~\eqref{eq:edge}). A seleção pelo menor ângulo atua pixel a pixel,
-e a E01 ilustra a dificuldade de acompanhar a geometria de uma borda
-que cruza costuras (Figura~\ref{fig:costuras}). Com previsão em apenas
-parte dos vértices, a análise se restringe às arestas com ambos os
-extremos modeláveis. Manter o MDT fixo e variar o traçado das
-costuras, como nas abordagens que procuram evitar edificações
-\citep{Zhang2018}, permitiria testar esse mecanismo separadamente.
+(Eq.~\eqref{eq:edge}). A seleção pixel a pixel por ângulo de visada
+faz com que trechos da borda sejam vistos de perspectivas distintas
+ao cruzar uma costura, como ilustra a E01 (Figura~\ref{fig:costuras}).
+O deslocamento diferencial pôde ser avaliado nas arestas com os dois
+extremos modeláveis. Isolar o efeito das costuras exigiria variar seu
+traçado com o MDT fixo, por exemplo para evitar edificações
+\citep{Zhang2018}. Mesmo em mosaicos com ampla cobertura, grade fina e
+bordas identificáveis, a restituição em planta depende da visada e da
+superfície de retificação.
 
 \subsection{Alcance da previsão do relevo e da verificação posicional}
 
-A comparação entre as duas previsões mostra em que medida a superfície
-ao longo do raio ajuda a reproduzir a posição aparente das bordas.
-O plano horizontal usa a cota do MDT sob o vértice, enquanto a
-interseção com o MDT bilinear encontra a cota no ponto em que o raio
-alcança a superfície (Eqs.~\eqref{eq:horizontal}
-e~\eqref{eq:terrain-ray}). Nos
+Nos
 \reliefEightRaysCommonConfigurationsModeledPairs{} pares comparáveis
 de A, o EMQ residual foi de
 \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsBilinearResidualRmseMetres}~m
 para o bilinear e
 \num[round-mode=places,round-precision=3]{\reliefEightRaysCommonConfigurationsPairedHorizontalResidualRmseMetres}~m
-para o plano. A vantagem agregada do MDT bilinear coexistiu com
-resíduos menores do plano em parte dos pares. Como o MSE observado
-inclui o termo cruzado entre previsão e resíduo (Eq.~\eqref{eq:cross}),
-sua redução ao descontar a previsão expressa o grau de concordância
-quadrática no conjunto modelável.
+para o plano. Ao consultar o MDT onde o raio alcança o terreno, o
+modelo bilinear incorpora as variações de cota entre a vertical do
+vértice e a posição aparente (Eqs.~\eqref{eq:horizontal}
+e~\eqref{eq:terrain-ray}). Isso aproxima a previsão da geometria da
+ortorretificação, embora o plano tenha produzido resíduos menores
+em parte dos pares. A redução do MSE descreve a concordância no conjunto
+modelável. Sua magnitude depende também do termo cruzado entre previsão
+e resíduo no MSE observado (Eq.~\eqref{eq:cross}).
 
-A origem das medidas condiciona essa concordância. A proposta de
-digitalização traça o raio da medida na fotografia contribuinte. A
-previsão traça o raio da reprojeção do vértice ajustado na mesma vista,
-com a mesma orientação e o mesmo MDT. Quando o operador confirma a
-proposta, o resíduo compara duas posições obtidas com parte das
-mesmas informações, o que ajuda a interpretar a associação entre o
-resíduo da reprojeção e o da previsão
-(Figura~\ref{fig:assistencia}). Todas as propostas confirmadas de A
-foram modeláveis, assim como
+A origem das medidas condiciona essa concordância. Nas propostas
+confirmadas, a digitalização usa o raio da medida original e a previsão
+usa o da reprojeção do vértice ajustado. Os dois raios partem da mesma
+fotografia contribuinte e usam as mesmas orientações e o mesmo MDT.
+A elevada correlação entre as magnitudes da discrepância de reprojeção
+e do resíduo da previsão é compatível com a informação compartilhada
+(Figura~\ref{fig:assistencia}). Todas as
+\synthesisEightRaysCommonConfirmedProposalsModeledPairs{} propostas
+confirmadas de A foram modeláveis, assim como
 \synthesisEightRaysCommonManualDigitizationsModeledPairs{} das
 \synthesisEightRaysCommonManualDigitizationsPairs{} posições
 digitalizadas manualmente (Tabela~\ref{tab:modelagem}). O critério
-de compatibilidade da fonte favoreceu, portanto, as medidas
-assistidas. A concordância caracteriza principalmente a capacidade
-de reproduzir essas posições no produto efetivamente usado. Uma
-avaliação independente exigiria digitalizações sem acesso às
-propostas nos mesmos vértices.
+de compatibilidade da fonte concentrou, assim, a comparação nos pares
+assistidos. O resultado sustenta a consistência da previsão com a
+geometria da ortorretificação nas condições em que essas posições foram
+obtidas.
 
 A E04 mostra por que a concordância em planta oferece evidência
 limitada sobre a cota do terreno. O pequeno resíduo da previsão
@@ -160,30 +159,33 @@ coexiste com cotas internas ao contorno cerca de \num{4}~m acima das
 do entorno em algumas configurações (Figura~\ref{fig:e04}). Se o
 MDT retiver parte de uma superfície elevada, a menor separação
 vertical em relação ao telhado pode reduzir o deslocamento aparente.
-O resíduo pequeno indica concordância com a superfície empregada
-na ortorretificação. A identificação da superfície sob a cobertura
-depende de verificação altimétrica específica.
+O pequeno resíduo pode persistir porque a mesma superfície é usada
+na ortorretificação e na previsão. O contraste funciona como diagnóstico
+e a cota do terreno sob a cobertura requer verificação própria.
 
 Na análise exploratória, a retirada de E02 aumentou o EMQ das
 discrepâncias planimétricas e reduziu o EMQ residual da previsão, cada
-um em sua amostra (Seção~\ref{sec:res-relevo}). Uma borda relativamente
-próxima da referência pode, portanto, contribuir para um resíduo
-elevado. No controle da digitalização, V06 da E02 em C08 concentrou a
-maior parte da soma dos quadrados. A inspeção do caso sugere que as
-duas medidas podem corresponder a feições distintas. A queda do EMQ com
-pouca alteração da mediana após as exclusões exploratórias mostra
-quanto os casos influentes pesam no resultado quadrático de um único
-operador (Seção~\ref{sec:res-verificacao}).
+um em sua amostra (Seção~\ref{sec:res-relevo}). A proximidade da borda à
+referência e a concordância com a previsão respondem, portanto, de
+modo distinto à retirada de uma edificação. O resultado principal
+inclui os cinco telhados.
 
-A verificação em terreno mostra onde foi possível confrontar as
-estimativas com coordenadas externas, condição relevante para
-avaliar exatidão \citep{Monico2009}. P33, P35 e P36 permitem
-avaliar a interseção em planta e em cota. Somente P33 está no
-domínio dos produtos regionais. As oito avaliações dos MDTs em
-cota e as oito das ortofotos em planta descrevem a variação entre
-configurações em um único local (Tabela~\ref{tab:verificacao}).
-Os EMQs centimétricos dizem respeito às feições de terreno
-verificadas, com documentação parcial da incerteza das coordenadas
-e de sua independência em relação às orientações fornecidas. Para
-avaliar a exatidão das bordas elevadas, seria preciso verificar
-as posições de vértices identificáveis nos próprios telhados.
+No controle da digitalização, a queda do EMQ após as exclusões
+exploratórias, com pouca variação da mediana, mostra a influência
+de poucas medidas no indicador quadrático. Em V06 da E02, em C08,
+as duas medidas podem corresponder a feições distintas
+(Seção~\ref{sec:res-verificacao}). A ausência de exposição prévia à
+assistência foi declarada nos registros. O ensaio descreve a concordância
+entre medições do mesmo operador nas condições documentadas. Isolar
+o efeito da assistência exigiria um delineamento próprio.
+
+A verificação em terreno confrontou as estimativas com coordenadas
+externas, condição relevante para avaliar exatidão \citep{Monico2009}.
+Os EMQs centimétricos referem-se aos três pontos físicos na interseção
+e a P33 nos produtos regionais. As avaliações em oito MDTs e oito
+ortofotos nesse ponto descrevem diferenças entre configurações em um
+único local (Tabela~\ref{tab:verificacao}). A incerteza das coordenadas
+fornecidas e sua independência em relação às orientações estão
+parcialmente documentadas. Assim, a verificação em terreno delimita o
+alcance da concordância observada na modelagem. A exatidão das bordas
+elevadas requer coordenadas independentes de vértices nos telhados.
